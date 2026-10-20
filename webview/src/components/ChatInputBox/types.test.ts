@@ -1,52 +1,44 @@
 import { describe, expect, it } from 'vitest';
 import {
-  CLAUDE_MODELS,
+  CLAUDE_ROLE_MODEL_IDS,
   DEFAULT_CLAUDE_MODEL_ID,
-  normalizeClaudeModelId,
+  strip1MContextSuffix,
 } from './types';
 
-describe('normalizeClaudeModelId', () => {
-  it('falls back to the default model for empty input', () => {
-    expect(normalizeClaudeModelId(null)).toBe(DEFAULT_CLAUDE_MODEL_ID);
-    expect(normalizeClaudeModelId(undefined)).toBe(DEFAULT_CLAUDE_MODEL_ID);
-    expect(normalizeClaudeModelId('')).toBe(DEFAULT_CLAUDE_MODEL_ID);
+// 业务归一化(id→role 推导、退役 id 迁移)已于 A3 下沉后端,前端不再持有该逻辑;
+// 迁移行为的真相源测试在后端 SessionStateTest(setModelMigratesRetired*/setModelVerbatim*)。
+// 此处只测模块现存导出的前端契约。
+
+describe('DEFAULT_CLAUDE_MODEL_ID', () => {
+  it('points at the sonnet role id', () => {
+    expect(DEFAULT_CLAUDE_MODEL_ID).toBe(CLAUDE_ROLE_MODEL_IDS.sonnet);
   });
 
-  it('keeps the default model inside CLAUDE_MODELS', () => {
-    // The fallback must always be selectable — deriving it from CLAUDE_MODELS[0]
-    // (the newest tier) broke users whose API relay lacks that model.
-    expect(CLAUDE_MODELS.some((m) => m.id === DEFAULT_CLAUDE_MODEL_ID)).toBe(true);
+  it('stays inside the known role model ids', () => {
+    // 默认值必须始终是合法 role id——role 由后端 registry 解析实际请求模型,
+    // 前端回退到未知 id 会让后端解析失败。
+    expect(Object.values(CLAUDE_ROLE_MODEL_IDS)).toContain(DEFAULT_CLAUDE_MODEL_ID);
+  });
+});
+
+describe('strip1MContextSuffix', () => {
+  it('returns empty for nullish input', () => {
+    expect(strip1MContextSuffix(null)).toBe('');
+    expect(strip1MContextSuffix(undefined)).toBe('');
+    expect(strip1MContextSuffix('')).toBe('');
   });
 
-  it('migrates retired Sonnet 4.6 to the current default', () => {
-    // Saved by versions <= 0.4.7 where sonnet-4-6 was the default model.
-    expect(normalizeClaudeModelId('claude-sonnet-4-6')).toBe('claude-sonnet-5');
+  it('strips a trailing [1m] suffix case-insensitively', () => {
+    expect(strip1MContextSuffix('claude-role-sonnet[1m]')).toBe('claude-role-sonnet');
+    expect(strip1MContextSuffix('claude-sonnet-5[1M]')).toBe('claude-sonnet-5');
   });
 
-  it('migrates retired Sonnet 4.7 to the current default', () => {
-    // Saved by versions <= 0.5.2 where sonnet-4-7 was the default model (#1678).
-    expect(normalizeClaudeModelId('claude-sonnet-4-7')).toBe('claude-sonnet-5');
+  it('leaves ids without the suffix untouched', () => {
+    expect(strip1MContextSuffix('claude-role-sonnet')).toBe('claude-role-sonnet');
+    expect(strip1MContextSuffix('my-relay-model')).toBe('my-relay-model');
   });
 
-  it('migrates retired Opus generations to Opus 5', () => {
-    expect(normalizeClaudeModelId('claude-opus-4-6')).toBe('claude-opus-5');
-    expect(normalizeClaudeModelId('claude-opus-4-8')).toBe('claude-opus-5');
-  });
-
-  it('migrates retired IDs carrying a [1m] suffix', () => {
-    expect(normalizeClaudeModelId('claude-sonnet-4-6[1m]')).toBe('claude-sonnet-5');
-    expect(normalizeClaudeModelId('claude-sonnet-4-7[1m]')).toBe('claude-sonnet-5');
-    expect(normalizeClaudeModelId('claude-opus-4-6[1m]')).toBe('claude-opus-5');
-    expect(normalizeClaudeModelId('claude-opus-4-8[1m]')).toBe('claude-opus-5');
-  });
-
-  it('leaves current models untouched', () => {
-    for (const model of CLAUDE_MODELS) {
-      expect(normalizeClaudeModelId(model.id)).toBe(model.id);
-    }
-  });
-
-  it('leaves unknown custom model IDs untouched', () => {
-    expect(normalizeClaudeModelId('qwen3.5-plus')).toBe('qwen3.5-plus');
+  it('does not strip a [1m] that is not at the end', () => {
+    expect(strip1MContextSuffix('claude[1m]-sonnet')).toBe('claude[1m]-sonnet');
   });
 });
