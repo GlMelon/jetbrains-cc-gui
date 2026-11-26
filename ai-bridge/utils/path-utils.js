@@ -47,11 +47,32 @@ export function getCodemossDir() {
 }
 
 /**
- * Get the .claude configuration directory path.
- * @returns {string} The ~/.claude directory path
+ * The directory named by CLAUDE_CONFIG_DIR, or null when the variable is unset or blank.
+ * @returns {string|null}
+ */
+function configDirOverride() {
+  const override = process.env.CLAUDE_CONFIG_DIR;
+  return typeof override === 'string' && override.trim() ? resolve(override.trim()) : null;
+}
+
+/**
+ * Get the .claude configuration directory path (CLAUDE_CONFIG_DIR when set, ~/.claude by default).
+ * The Java side resolves the directory the same way and hands it to this process through
+ * CLAUDE_CONFIG_DIR, so both sides read the same Claude data directory.
+ * @returns {string} The Claude config directory path
  */
 export function getClaudeDir() {
-  return join(getRealHomeDir(), '.claude');
+  return configDirOverride() ?? join(getRealHomeDir(), '.claude');
+}
+
+/**
+ * Path of the Claude CLI's global state file (.claude.json: account, MCP servers, project trust).
+ * It sits in the home directory by default and moves into CLAUDE_CONFIG_DIR when that is set.
+ * @returns {string}
+ */
+export function getClaudeJsonPath() {
+  const override = configDirOverride();
+  return override ? join(override, '.claude.json') : join(getRealHomeDir(), '.claude.json');
 }
 
 const CLAUDE_SESSION_ID_PATTERN = /^[A-Za-z0-9._-]+$/;

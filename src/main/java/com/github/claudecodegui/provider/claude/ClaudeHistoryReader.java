@@ -1,6 +1,6 @@
 package com.github.claudecodegui.provider.claude;
 
-import com.github.claudecodegui.util.PlatformUtils;
+import com.github.claudecodegui.util.ClaudeConfigDir;
 import com.github.claudecodegui.util.GsonHolder;
 import com.google.gson.Gson;
 import com.intellij.openapi.diagnostic.Logger;
@@ -25,11 +25,6 @@ public class ClaudeHistoryReader {
 
     private static final Logger LOG = Logger.getInstance(ClaudeHistoryReader.class);
 
-    private static final String HOME_DIR = PlatformUtils.getHomeDirectory();
-    private static final Path CLAUDE_DIR = Paths.get(HOME_DIR, ".claude");
-    private static final Path HISTORY_FILE = CLAUDE_DIR.resolve("history.jsonl");
-    static final Path PROJECTS_DIR = CLAUDE_DIR.resolve("projects");
-
     private final Gson gson = GsonHolder.GSON;
 
     // Sub-services
@@ -39,8 +34,10 @@ public class ClaudeHistoryReader {
 
     public ClaudeHistoryReader() {
         this.parser = new ClaudeHistoryParser();
-        this.indexService = new ClaudeHistoryIndexService(PROJECTS_DIR, parser);
-        this.searchService = new ClaudeHistorySearchService(PROJECTS_DIR, this, indexService);
+        // Resolve at construction so a changed Claude config directory is honoured on the next read.
+        Path projectsDir = ClaudeConfigDir.projectsDir();
+        this.indexService = new ClaudeHistoryIndexService(projectsDir, parser);
+        this.searchService = new ClaudeHistorySearchService(projectsDir, this, indexService);
     }
 
     // ==================== DTO Inner Classes ====================
@@ -243,11 +240,12 @@ public class ClaudeHistoryReader {
     public List<HistoryEntry> readHistory() throws IOException {
         List<HistoryEntry> history = new ArrayList<>();
 
-        if (!Files.exists(HISTORY_FILE)) {
+        Path historyFile = ClaudeConfigDir.current().resolve("history.jsonl");
+        if (!Files.exists(historyFile)) {
             return history;
         }
 
-        try (BufferedReader reader = Files.newBufferedReader(HISTORY_FILE, java.nio.charset.StandardCharsets.UTF_8)) {
+        try (BufferedReader reader = Files.newBufferedReader(historyFile, java.nio.charset.StandardCharsets.UTF_8)) {
             String line;
             while ((line = reader.readLine()) != null) {
                 if (!line.trim().isEmpty()) {

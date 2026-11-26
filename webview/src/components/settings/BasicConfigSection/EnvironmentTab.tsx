@@ -14,6 +14,10 @@ const EnvironmentTab = ({
   onWorkingDirectoryChange = () => {},
   onSaveWorkingDirectory = () => {},
   savingWorkingDirectory = false,
+  claudeConfigDir = '',
+  onClaudeConfigDirChange = () => {},
+  onSaveClaudeConfigDir = () => {},
+  savingClaudeConfigDir = false,
 }: {
   nodePath: string;
   onNodePathChange: (path: string) => void;
@@ -25,6 +29,10 @@ const EnvironmentTab = ({
   onWorkingDirectoryChange?: (dir: string) => void;
   onSaveWorkingDirectory?: () => void;
   savingWorkingDirectory?: boolean;
+  claudeConfigDir?: string;
+  onClaudeConfigDirChange?: (dir: string) => void;
+  onSaveClaudeConfigDir?: () => void;
+  savingClaudeConfigDir?: boolean;
 }) => {
   const { t } = useTranslation();
 
@@ -117,6 +125,39 @@ const EnvironmentTab = ({
           <InfoIcon size={16} />
           <span>
             {t('settings.basic.workingDirectory.hint')}
+          </span>
+        </small>
+      </div>
+
+      {/* Claude config directory (CLAUDE_CONFIG_DIR follow) */}
+      <div className={styles.workingDirSection}>
+        <div className={styles.fieldHeader}>
+          <FolderIcon size={16} />
+          <span className={styles.fieldLabel}>{t('settings.basic.claudeConfigDir.label')}</span>
+        </div>
+        <div className={styles.nodePathInputWrapper}>
+          <input
+            type="text"
+            className={styles.nodePathInput}
+            placeholder={t('settings.basic.claudeConfigDir.placeholder')}
+            value={claudeConfigDir}
+            onChange={(e) => onClaudeConfigDirChange(e.target.value)}
+          />
+          <button
+            className={styles.saveBtn}
+            onClick={onSaveClaudeConfigDir}
+            disabled={savingClaudeConfigDir}
+          >
+            {savingClaudeConfigDir && (
+              <UnifiedLoader type="spin" size={14} />
+            )}
+            {t('common.save')}
+          </button>
+        </div>
+        <small className={styles.formHint}>
+          <InfoIcon size={16} />
+          <span>
+            {t('settings.basic.claudeConfigDir.hint')}
           </span>
         </small>
       </div>

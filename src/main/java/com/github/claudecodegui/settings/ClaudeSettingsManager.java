@@ -1,6 +1,6 @@
 package com.github.claudecodegui.settings;
 
-import com.github.claudecodegui.bridge.NodeDetector;
+import com.github.claudecodegui.util.ClaudeConfigDir;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -156,10 +156,8 @@ public class ClaudeSettingsManager {
      */
     public void syncMcpToClaudeSettings() throws IOException {
         try {
-            String homeDir = NodeDetector.resolveHomeForFileOps();
-
-            // Read ~/.claude.json
-            Path claudeJsonPath = Paths.get(homeDir, ".claude.json");
+            // Read .claude.json (follows the configured Claude config directory)
+            Path claudeJsonPath = ClaudeConfigDir.claudeJson();
             File claudeJsonFile = claudeJsonPath.toFile();
 
             if (!claudeJsonFile.exists()) {
@@ -237,8 +235,7 @@ public class ClaudeSettingsManager {
      */
     public JsonObject readCliLoginAccountInfo() {
         try {
-            String homeDir = NodeDetector.resolveHomeForFileOps();
-            Path claudeJsonPath = Paths.get(homeDir, ".claude.json");
+            Path claudeJsonPath = ClaudeConfigDir.claudeJson();
             File claudeJsonFile = claudeJsonPath.toFile();
 
             if (!claudeJsonFile.exists()) {

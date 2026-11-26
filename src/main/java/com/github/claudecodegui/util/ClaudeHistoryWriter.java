@@ -10,7 +10,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 import java.time.Instant;
 import java.util.UUID;
@@ -23,8 +22,6 @@ import java.util.UUID;
 public final class ClaudeHistoryWriter {
 
     private static final Logger LOG = Logger.getInstance(ClaudeHistoryWriter.class);
-    private static final String HOME_DIR = PlatformUtils.getHomeDirectory();
-    private static final Path PROJECTS_DIR = Paths.get(HOME_DIR, ".claude", "projects");
     private static final Gson GSON = GsonHolder.GSON;
 
     private ClaudeHistoryWriter() {
@@ -39,7 +36,7 @@ public final class ClaudeHistoryWriter {
      * @param content     the message content (may be an I18N placeholder or plain text)
      */
     public static boolean appendAssistantMessage(String projectPath, String sessionId, String content) {
-        return appendAssistantMessage(projectPath, sessionId, content, PROJECTS_DIR);
+        return appendAssistantMessage(projectPath, sessionId, content, ClaudeConfigDir.projectsDir());
     }
 
     static boolean appendAssistantMessage(String projectPath, String sessionId, String content, Path projectsDir) {
@@ -143,7 +140,7 @@ public final class ClaudeHistoryWriter {
             String details,
             Integer exitCode
     ) {
-        return appendProviderError(projectPath, sessionId, summary, details, exitCode, PROJECTS_DIR);
+        return appendProviderError(projectPath, sessionId, summary, details, exitCode, ClaudeConfigDir.projectsDir());
     }
 
     static boolean appendProviderError(

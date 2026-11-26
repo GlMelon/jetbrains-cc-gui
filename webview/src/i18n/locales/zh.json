@@ -528,6 +528,11 @@
         "placeholder": "例如 project1 或留空使用项目根目录",
         "hint": "指定 Claude 工作的目录。可以使用相对路径（相对于项目根目录）或绝对路径。留空则使用项目根目录。"
       },
+      "claudeConfigDir": {
+        "label": "Claude 配置目录",
+        "placeholder": "自定义 Claude 数据目录，留空使用 ~/.claude",
+        "hint": "跟随 CLI 的 CLAUDE_CONFIG_DIR：会话历史、settings.json、skills 与 Claude CLI 子进程均使用该目录。留空使用 ~/.claude。保存后立即生效，无需重启 IDE。"
+      },
       "fontSize": {
         "label": "字体大小",
         "level1": "小（80%）",

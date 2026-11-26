@@ -105,6 +105,7 @@ public enum DownstreamEvent implements ProtocolValue {
 
     // ── Config/Settings ──
     CONFIG_WORKING_DIRECTORY("config.working_directory"),
+    CONFIG_CLAUDE_CONFIG_DIR("config.claude_config_dir"),
     CONFIG_CODEX_SANDBOX_MODE("config.codex_sandbox_mode"),
     CONFIG_COMMIT_PROMPT("config.commit_prompt"),
     CONFIG_PROMPT_ENHANCER("config.prompt_enhancer"),

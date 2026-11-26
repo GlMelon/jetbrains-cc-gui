@@ -57,6 +57,22 @@ public final class CliEnvironmentBuilder {
     }
 
     /**
+     * 注入 {@code CLAUDE_CONFIG_DIR}(跟随插件解析的 Claude 配置目录:插件设置 → IDE env →
+     * {@code ~/.claude}),让 claude CLI 子进程与插件文件读取方看到同一数据目录。未显式选择
+     * 时不注入,保持 CLI 默认 {@code ~/.claude};本构建器面向原生 CLI 子进程,不做 WSL 路径
+     * 转换(WSL 形式由 {@code EnvironmentConfigurator} 的桥接环境负责)。
+     */
+    public static void configureClaudeConfigDir(Map<String, String> env) {
+        if (env == null) {
+            return;
+        }
+        java.nio.file.Path override = com.github.claudecodegui.util.ClaudeConfigDir.override();
+        if (override != null) {
+            env.put(com.github.claudecodegui.util.ClaudeConfigDir.ENV_VAR, override.toString());
+        }
+    }
+
+    /**
      * 合并请求级 extraEnv 到 CLI 进程环境。
      * <p>
      * 三 provider(Claude/Codex/OpenCode)对称调用:CLI 模式下把 {@code request.extraEnv()}

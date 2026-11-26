@@ -40,15 +40,35 @@ function getCodemossDir() {
 }
 
 /**
- * Get the .claude configuration directory path.
- * @returns {string} ~/.claude directory path
+ * The directory named by CLAUDE_CONFIG_DIR, or null when the variable is unset or blank.
+ * @returns {string|null}
+ */
+function configDirOverride() {
+  const override = process.env.CLAUDE_CONFIG_DIR;
+  return typeof override === 'string' && override.trim() ? path.resolve(override.trim()) : null;
+}
+
+/**
+ * Get the .claude configuration directory path (CLAUDE_CONFIG_DIR when set, ~/.claude by default).
+ * @returns {string} Claude config directory path
  */
 function getClaudeDir() {
-  return path.join(getRealHomeDir(), '.claude');
+  return configDirOverride() ?? path.join(getRealHomeDir(), '.claude');
+}
+
+/**
+ * Path of the Claude CLI's global state file (.claude.json). Sits in the home directory by
+ * default and moves into CLAUDE_CONFIG_DIR when that is set.
+ * @returns {string}
+ */
+function getClaudeJsonPath() {
+  const override = configDirOverride();
+  return override ? path.join(override, '.claude.json') : path.join(getRealHomeDir(), '.claude.json');
 }
 
 module.exports = {
   getRealHomeDir,
   getCodemossDir,
-  getClaudeDir
+  getClaudeDir,
+  getClaudeJsonPath
 };

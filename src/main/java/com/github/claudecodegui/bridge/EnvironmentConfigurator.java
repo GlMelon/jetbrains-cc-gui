@@ -4,6 +4,7 @@ package com.github.claudecodegui.bridge;
 import com.github.claudecodegui.cli.common.UserPathResolver;
 import com.github.claudecodegui.common.CommonConstants;
 import com.github.claudecodegui.settings.CodemossSettingsService;
+import com.github.claudecodegui.util.ClaudeConfigDir;
 import com.github.claudecodegui.util.PlatformUtils;
 import com.github.claudecodegui.util.ShellExecutor;
 import com.intellij.openapi.diagnostic.Logger;
@@ -36,6 +37,7 @@ public class EnvironmentConfigurator {
     private static final String CLAUDE_SESSION_ID_ENV = "CLAUDE_SESSION_ID";
     private static final String CLAUDE_PERMISSION_SAFETY_NET_ENV = "CLAUDE_PERMISSION_SAFETY_NET_MS";
     private static final String CODEX_HOME_ENV = "CODEX_HOME";
+    private static final String CLAUDE_CONFIG_DIR_ENV = com.github.claudecodegui.util.ClaudeConfigDir.ENV_VAR;
     private static final String HOME_ENV = "HOME";
     private static final Pattern WSL_MOUNT_PATH_PATTERN = Pattern.compile("^/mnt/([a-zA-Z])(?:/(.*))?$");
 
@@ -186,6 +188,17 @@ public class EnvironmentConfigurator {
             env.put(CODEX_HOME_ENV, normalizePathForNodeEnvironment(codexHome, isWslNode));
         }
 
+        // 6. Point CLAUDE_CONFIG_DIR at the plugin-resolved Claude data directory (plugin setting
+        // → IDE env → ~/.claude) so the node child process and the plugin's file readers see the
+        // same directory. Cleared when unset so an inherited IDE value cannot desync them; the
+        // claude CLI child inherits it from this environment.
+        Path claudeConfigOverride = ClaudeConfigDir.override();
+        if (claudeConfigOverride != null) {
+            env.put(CLAUDE_CONFIG_DIR_ENV, ClaudeConfigDir.forNode(claudeConfigOverride, isWslNode));
+        } else {
+            env.remove(CLAUDE_CONFIG_DIR_ENV);
+        }
+
         configurePermissionEnv(env, nodeExecutable);
     }
 
@@ -274,7 +287,8 @@ public class EnvironmentConfigurator {
     private static final String[] WSL_PROPAGATED_KEYS = {
             CLAUDE_PERMISSION_ENV,
             CLAUDE_SESSION_ID_ENV,
-            CLAUDE_PERMISSION_SAFETY_NET_ENV
+            CLAUDE_PERMISSION_SAFETY_NET_ENV,
+            CLAUDE_CONFIG_DIR_ENV
     };
 
     /** Appends permission-bridge keys to WSLENV so they reach the CLI child process inside WSL. */

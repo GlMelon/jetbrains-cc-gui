@@ -26,6 +26,8 @@ export interface SettingsWindowCallbacksDeps {
   setNodeVersion: (version: string | null) => void;
   setMinNodeVersion?: (version: number) => void;
   setWorkingDirectory: (dir: string) => void;
+  setClaudeConfigDir: (dir: string) => void;
+  setSavingClaudeConfigDir: (saving: boolean) => void;
   addToast: (message: string, type: 'success' | 'error') => void;
   setEditorFontConfig: (config: any) => void;
   setUiFontConfig: (config: any) => void;
@@ -119,6 +121,7 @@ export function useSettingsWindowCallbacks(deps: SettingsWindowCallbacksDeps) {
     registerLegacyAlias('showSuccessI18n', DOWNSTREAM.TOAST_SUCCESS_I18N);
     registerLegacyAlias('updateNodePath', DOWNSTREAM.NODE_PATH);
     registerLegacyAlias('updateWorkingDirectory', DOWNSTREAM.CONFIG_WORKING_DIRECTORY);
+    registerLegacyAlias('updateClaudeConfigDir', DOWNSTREAM.CONFIG_CLAUDE_CONFIG_DIR);
     registerLegacyAlias('onEditorFontConfigReceived', DOWNSTREAM.FONT_EDITOR_CONFIG_RECEIVED);
     registerLegacyAlias('onUiFontConfigReceived', DOWNSTREAM.FONT_UI_CONFIG_RECEIVED);
     registerLegacyAlias('onCodeFontConfigReceived', DOWNSTREAM.FONT_CODE_CONFIG_RECEIVED);
@@ -153,6 +156,7 @@ export function useSettingsWindowCallbacks(deps: SettingsWindowCallbacksDeps) {
       d().setLoading(false);
       d().setSavingNodePath(false);
       d().setSavingWorkingDirectory(false);
+      d().setSavingClaudeConfigDir(false);
       d().setSavingCommitPrompt(false);
       d().setSavingProjectCommitPrompt(false);
     }));
@@ -185,6 +189,17 @@ export function useSettingsWindowCallbacks(deps: SettingsWindowCallbacksDeps) {
       } catch (error) {
         console.error('[SettingsView] Failed to parse working directory:', error);
         d().setSavingWorkingDirectory(false);
+      }
+    }));
+
+    unsubs.push(subscribeEvent(DOWNSTREAM.CONFIG_CLAUDE_CONFIG_DIR, (jsonStr) => {
+      try {
+        const data = JSON.parse(jsonStr as string);
+        d().setClaudeConfigDir(data.path || '');
+        d().setSavingClaudeConfigDir(false);
+      } catch (error) {
+        console.error('[SettingsView] Failed to parse Claude config dir:', error);
+        d().setSavingClaudeConfigDir(false);
       }
     }));
 
@@ -566,6 +581,7 @@ export function useSettingsWindowCallbacks(deps: SettingsWindowCallbacksDeps) {
     d().loadPrompts?.();
     sendAction(UPSTREAM.GET_NODE_PATH);
     sendAction(UPSTREAM.GET_WORKING_DIRECTORY);
+    sendAction(UPSTREAM.GET_CLAUDE_CONFIG_DIR);
     sendAction(UPSTREAM.GET_EDITOR_FONT_CONFIG);
     sendAction(UPSTREAM.GET_UI_FONT_CONFIG);
     sendAction(UPSTREAM.GET_STREAMING_ENABLED);

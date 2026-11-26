@@ -772,6 +772,7 @@ public class ClaudeCliSession implements CliSession {
                 getPermissionSessionId(request),
                 getPermissionSafetyNetMs()
         );
+        CliEnvironmentBuilder.configureClaudeConfigDir(cliEnv);
         CliEnvironmentBuilder.configureProjectPath(cliEnv, request.cwd());
         CliEnvironmentBuilder.applyExtraEnv(cliEnv, request.extraEnv());
         if (gatewayConfig != null && gatewayConfig.usable()) {

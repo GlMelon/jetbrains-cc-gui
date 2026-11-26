@@ -45,6 +45,10 @@ interface BasicConfigSectionProps {
   onWorkingDirectoryChange?: (dir: string) => void;
   onSaveWorkingDirectory?: () => void;
   savingWorkingDirectory?: boolean;
+  claudeConfigDir?: string;
+  onClaudeConfigDirChange?: (dir: string) => void;
+  onSaveClaudeConfigDir?: () => void;
+  savingClaudeConfigDir?: boolean;
   editorFontConfig?: {
     fontFamily: string;
     fontSize: number;
@@ -234,6 +238,10 @@ const BasicConfigSection = (props: BasicConfigSectionProps) => {
           onWorkingDirectoryChange={props.onWorkingDirectoryChange}
           onSaveWorkingDirectory={props.onSaveWorkingDirectory}
           savingWorkingDirectory={props.savingWorkingDirectory}
+          claudeConfigDir={props.claudeConfigDir}
+          onClaudeConfigDirChange={props.onClaudeConfigDirChange}
+          onSaveClaudeConfigDir={props.onSaveClaudeConfigDir}
+          savingClaudeConfigDir={props.savingClaudeConfigDir}
         />
       )}
     </div>

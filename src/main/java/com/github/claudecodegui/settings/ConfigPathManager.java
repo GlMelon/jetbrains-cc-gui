@@ -1,6 +1,7 @@
 package com.github.claudecodegui.settings;
 
 import com.github.claudecodegui.bridge.NodeDetector;
+import com.github.claudecodegui.util.ClaudeConfigDir;
 import com.github.claudecodegui.util.PlatformUtils;
 import com.intellij.openapi.diagnostic.Logger;
 
@@ -23,7 +24,6 @@ public class ConfigPathManager {
     private static final String AGENT_FILE_NAME = "agent.json";
     private static final String PROMPT_FILE_NAME = "prompt.json";
     private static final String CLAUDE_DIR_NAME = ".claude";
-    private static final String CLAUDE_SETTINGS_FILE_NAME = "settings.json";
     private static final String MANAGED_SETTINGS_FILE_NAME = "managed-settings.json";
     private static final String AVATAR_DIR_NAME = "avatars";
     private static final String AVATAR_SETTINGS_FILE_NAME = "avatar-settings.json";
@@ -119,11 +119,10 @@ public class ConfigPathManager {
         }
     }
     /**
-     * Get the Claude settings.json path.
+     * Get the Claude settings.json path (follows the configured Claude config directory).
      */
     public Path getClaudeSettingsPath() {
-        String homeDir = NodeDetector.resolveHomeForFileOps();
-        return Paths.get(homeDir, CLAUDE_DIR_NAME, CLAUDE_SETTINGS_FILE_NAME);
+        return ClaudeConfigDir.settingsJson();
     }
 
     /**

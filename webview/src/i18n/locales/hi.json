@@ -294,6 +294,11 @@
         "placeholder": "e.g. project1 or leave empty to use project root",
         "hint": "Specify the directory where Claude works. Can use relative path (relative to project root) or absolute path. Leave empty to use project root."
       },
+      "claudeConfigDir": {
+        "label": "Claude Config Directory",
+        "placeholder": "Custom Claude data directory, leave empty to use ~/.claude",
+        "hint": "Follows the CLI's CLAUDE_CONFIG_DIR: session history, settings.json, skills and the Claude CLI child process all use this directory. Leave empty for ~/.claude. Changes apply immediately, no IDE restart needed."
+      },
       "fontSize": {
         "label": "फ़ॉन्ट आकार",
         "level1": "छोटा (80%)",

@@ -159,6 +159,10 @@ const SettingsView = ({
     setWorkingDirectory,
     savingWorkingDirectory,
     setSavingWorkingDirectory,
+    claudeConfigDir,
+    setClaudeConfigDir,
+    savingClaudeConfigDir,
+    setSavingClaudeConfigDir,
     editorFontConfig,
     setEditorFontConfig,
     uiFontConfig,
@@ -188,6 +192,7 @@ const SettingsView = ({
     setSkipNewSessionConfirm,
     handleSaveNodePath,
     handleSaveWorkingDirectory,
+    handleSaveClaudeConfigDir,
     handleUiFontSelectionChange,
     handleSaveUiFontCustomPath,
     handleBrowseUiFontFile,
@@ -365,6 +370,8 @@ const SettingsView = ({
     setSavingNodePath,
     setWorkingDirectory,
     setSavingWorkingDirectory,
+    setClaudeConfigDir,
+    setSavingClaudeConfigDir,
     setCommitPrompt,
     setSavingCommitPrompt,
     setCommitAiConfig,
@@ -546,6 +553,10 @@ const SettingsView = ({
               onWorkingDirectoryChange={setWorkingDirectory}
               onSaveWorkingDirectory={handleSaveWorkingDirectory}
               savingWorkingDirectory={savingWorkingDirectory}
+              claudeConfigDir={claudeConfigDir}
+              onClaudeConfigDirChange={setClaudeConfigDir}
+              onSaveClaudeConfigDir={handleSaveClaudeConfigDir}
+              savingClaudeConfigDir={savingClaudeConfigDir}
               editorFontConfig={editorFontConfig}
               uiFontConfig={uiFontConfig}
               codeFontConfig={codeFontConfig}

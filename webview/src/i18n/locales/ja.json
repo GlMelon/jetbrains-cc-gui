@@ -294,6 +294,11 @@
         "placeholder": "例: project1 または空欄でプロジェクトルートを使用",
         "hint": "Claudeが作業するディレクトリを指定します。相対パス(プロジェクトルートからの相対)または絶対パスを使用できます。空欄の場合はプロジェクトルートを使用します。"
       },
+      "claudeConfigDir": {
+        "label": "Claude 設定ディレクトリ",
+        "placeholder": "カスタム Claude データディレクトリ、空欄で ~/.claude を使用",
+        "hint": "CLI の CLAUDE_CONFIG_DIR に追従します:セッション履歴、settings.json、skills、Claude CLI 子プロセスがこのディレクトリを使用します。空欄の場合は ~/.claude を使用します。保存後すぐに反映され、IDE の再起動は不要です。"
+      },
       "fontSize": {
         "label": "フォントサイズ",
         "level1": "小 (80%)",

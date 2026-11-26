@@ -4,7 +4,7 @@
  * Handles path rewriting (/tmp → project root) and dangerous path detection.
  */
 import { basename, resolve, sep } from 'path';
-import { getRealHomeDir } from './utils/path-utils.js';
+import { getClaudeDir, getRealHomeDir } from './utils/path-utils.js';
 
 /** @type {readonly string[]} */
 const TEMP_PATH_PREFIXES = ['/tmp', '/var/tmp', '/private/tmp'];
@@ -141,7 +141,7 @@ export function isDangerousPath(filePath) {
     `${userHomeDir}/.docker/`,
     `${userHomeDir}/.config/`,
     `${userHomeDir}/.local/`,
-    `${userHomeDir}/.claude/.credentials.json`,
+    `${getClaudeDir()}/.credentials.json`,
   ];
 
   if (isWindows) {

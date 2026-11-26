@@ -1,7 +1,7 @@
 package com.github.claudecodegui.service;
 
+import com.github.claudecodegui.util.ClaudeConfigDir;
 import com.github.claudecodegui.util.HashingUtil;
-import com.github.claudecodegui.util.PlatformUtils;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
@@ -42,9 +42,9 @@ public class SkillLockService {
         return Paths.get(homeDir, ".claude", "skills-lock.json");
     }
 
-    /** 生产:从真实 home 解析锁文件路径。 */
+    /** 生产:跟随 Claude 配置目录解析锁文件路径(与 global skill 安装目录同根)。 */
     static Path resolveLockPath() {
-        return defaultLockPath(PlatformUtils.getHomeDirectory());
+        return ClaudeConfigDir.current().resolve("skills-lock.json");
     }
 
     /** 构造空锁骨架。 */

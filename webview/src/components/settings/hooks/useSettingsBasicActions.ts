@@ -55,6 +55,10 @@ export function useSettingsBasicActions({
   const [workingDirectory, setWorkingDirectory] = useState('');
   const [savingWorkingDirectory, setSavingWorkingDirectory] = useState(false);
 
+  // Claude config directory (plugin setting for CLAUDE_CONFIG_DIR; empty = default ~/.claude)
+  const [claudeConfigDir, setClaudeConfigDir] = useState('');
+  const [savingClaudeConfigDir, setSavingClaudeConfigDir] = useState(false);
+
   // IDEA editor font configuration (read-only display)
   const [editorFontConfig, setEditorFontConfig] = useState<
     | {
@@ -188,6 +192,12 @@ export function useSettingsBasicActions({
     const payload = { customWorkingDir: (workingDirectory || '').trim() };
     sendAction(UPSTREAM.SET_WORKING_DIRECTORY, JSON.stringify(payload));
   }, [workingDirectory]);
+
+  const handleSaveClaudeConfigDir = useCallback(() => {
+    setSavingClaudeConfigDir(true);
+    const payload = { path: (claudeConfigDir || '').trim() };
+    sendAction(UPSTREAM.SET_CLAUDE_CONFIG_DIR, JSON.stringify(payload));
+  }, [claudeConfigDir]);
 
   const handleUiFontSelectionChange = useCallback(
     (selection: string) => {
@@ -510,6 +520,10 @@ export function useSettingsBasicActions({
     setWorkingDirectory,
     savingWorkingDirectory,
     setSavingWorkingDirectory,
+    claudeConfigDir,
+    setClaudeConfigDir,
+    savingClaudeConfigDir,
+    setSavingClaudeConfigDir,
     editorFontConfig,
     setEditorFontConfig,
     uiFontConfig,
@@ -542,6 +556,7 @@ export function useSettingsBasicActions({
     setSkipNewSessionConfirm,
     handleSaveNodePath,
     handleSaveWorkingDirectory,
+    handleSaveClaudeConfigDir,
     handleUiFontSelectionChange,
     handleSaveUiFontCustomPath,
     handleBrowseUiFontFile,

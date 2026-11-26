@@ -7,7 +7,7 @@
 import { existsSync, statSync } from 'fs';
 import { readFile } from 'fs/promises';
 import { join } from 'path';
-import { getRealHomeDir } from '../../../utils/path-utils.js';
+import { getClaudeDir, getClaudeJsonPath } from '../../../utils/path-utils.js';
 import { log } from './logger.js';
 
 /**
@@ -42,11 +42,6 @@ import { log } from './logger.js';
 const CACHE_TTL_MS = 30_000; // 30 seconds
 /** @type {Map<string, CacheEntry>} */
 const configCache = new Map(); // cwd -> { parsed, mtimeMs, cachedAt }
-
-/** @returns {string} */
-function getClaudeJsonPath() {
-  return join(getRealHomeDir(), '.claude.json');
-}
 
 /** @returns {number} */
 function getConfigMtimeMs() {
@@ -123,7 +118,7 @@ async function loadEnvExpansionSources(cwd) {
   /** @type {Array<{label: string, file: string | null, into: Record<string, unknown>}>} */
   const sources = [
     { label: 'project settings.local.json', file: cwd ? join(cwd, '.claude', 'settings.local.json') : null, into: projectEnv },
-    { label: 'user settings.json', file: join(getRealHomeDir(), '.claude', 'settings.json'), into: userEnv }
+    { label: 'user settings.json', file: join(getClaudeDir(), 'settings.json'), into: userEnv }
   ];
 
   for (const source of sources) {

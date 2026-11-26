@@ -1,6 +1,7 @@
 package com.github.claudecodegui.handler.history;
 
 import com.github.claudecodegui.bridge.NodeDetector;
+import com.github.claudecodegui.util.ClaudeConfigDir;
 import com.github.claudecodegui.util.PathUtils;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
@@ -38,7 +39,7 @@ public final class ClaudeSessionEntrypointRewriter {
 
     public ClaudeSessionEntrypointRewriter() {
         this(
-                () -> Paths.get(NodeDetector.resolveHomeForFileOps(), ".claude", "projects"),
+                ClaudeConfigDir::projectsDir,
                 ClaudeSessionEntrypointRewriter::resolveProjectPathForFileOps
         );
     }

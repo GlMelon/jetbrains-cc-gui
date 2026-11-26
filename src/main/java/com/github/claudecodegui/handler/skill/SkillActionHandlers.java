@@ -334,10 +334,11 @@ public class SkillActionHandlers {
         try {
             Path normalized = Paths.get(path).toAbsolutePath().normalize();
             String userHome = com.github.claudecodegui.util.PlatformUtils.getHomeDirectory();
+            Path claudeConfigDir = com.github.claudecodegui.util.ClaudeConfigDir.current();
             String projectBase = context.getProject().getBasePath();
             List<Path> validBases = new ArrayList<>();
-            validBases.add(Paths.get(userHome, ".claude", "skills"));
-            validBases.add(Paths.get(userHome, ".claude", "commands"));
+            validBases.add(claudeConfigDir.resolve("skills"));
+            validBases.add(claudeConfigDir.resolve("commands"));
             validBases.add(Paths.get(userHome, ".codemoss", "skills"));
             validBases.add(Paths.get(userHome, ".agents", "skills"));
             validBases.add(Paths.get(userHome, ".codex", "skills"));

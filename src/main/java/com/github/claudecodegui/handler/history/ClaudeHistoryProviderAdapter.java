@@ -5,9 +5,9 @@ import com.github.claudecodegui.cache.SessionIndexManager;
 import com.github.claudecodegui.common.CommonConstants;
 import com.github.claudecodegui.provider.claude.ClaudeHistoryReader;
 import com.github.claudecodegui.session.runtime.ProviderType;
+import com.github.claudecodegui.util.ClaudeConfigDir;
 import com.github.claudecodegui.util.GsonHolder;
 import com.github.claudecodegui.util.PathUtils;
-import com.github.claudecodegui.util.PlatformUtils;
 import com.intellij.openapi.diagnostic.Logger;
 
 import java.io.BufferedReader;
@@ -15,7 +15,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -83,7 +82,7 @@ final class ClaudeHistoryProviderAdapter implements HistoryProviderAdapter {
         if (projectPath == null || projectPath.isBlank() || sessionId == null || sessionId.isBlank()) {
             return null;
         }
-        Path projectsDir = Paths.get(PlatformUtils.getHomeDirectory(), ".claude", "projects");
+        Path projectsDir = ClaudeConfigDir.projectsDir();
         // Follow symlinked project paths like the CLI: try the canonical key
         // first, then the legacy raw key (issue #1789).
         for (String candidate : PathUtils.getSanitizedPathCandidates(projectPath)) {
@@ -103,9 +102,7 @@ final class ClaudeHistoryProviderAdapter implements HistoryProviderAdapter {
             return HistoryDeleteResult.none();
         }
 
-        String homeDir = PlatformUtils.getHomeDirectory();
-        Path claudeDir = Paths.get(homeDir, ".claude");
-        Path projectsDir = claudeDir.resolve("projects");
+        Path projectsDir = ClaudeConfigDir.projectsDir();
         List<Path> sessionDirs = PathUtils.getSanitizedPathCandidates(projectPath).stream()
                 .map(projectsDir::resolve)
                 .filter(Files::isDirectory)

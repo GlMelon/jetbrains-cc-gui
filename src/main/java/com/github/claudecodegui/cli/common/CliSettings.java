@@ -4,6 +4,7 @@ import com.github.claudecodegui.common.CommonConstants;
 import com.github.claudecodegui.settings.ConfigPathManager;
 import com.github.claudecodegui.settings.CodemossSettingsService;
 import com.github.claudecodegui.settings.CodexSettingsManager;
+import com.github.claudecodegui.util.ClaudeConfigDir;
 import com.github.claudecodegui.util.PlatformUtils;
 import com.github.claudecodegui.util.GsonHolder;
 import com.google.gson.JsonObject;
@@ -131,7 +132,7 @@ public final class CliSettings {
     private static String claudeEnvCacheKey() {
         try {
             Path cliSettingsPath = new ConfigPathManager().getCliSettingsFilePath();
-            Path homeSettingsPath = Paths.get(PlatformUtils.getHomeDirectory(), CommonConstants.DIR_CLAUDE, CommonConstants.FILE_SETTINGS_JSON);
+            Path homeSettingsPath = ClaudeConfigDir.settingsJson();
             long cliMtime = Files.exists(cliSettingsPath) ? Files.getLastModifiedTime(cliSettingsPath).toMillis() : 0L;
             long homeMtime = Files.exists(homeSettingsPath) ? Files.getLastModifiedTime(homeSettingsPath).toMillis() : 0L;
             return cliSettingsPath + "|" + cliMtime + "|" + homeSettingsPath + "|" + homeMtime;
@@ -146,7 +147,7 @@ public final class CliSettings {
         mergeJsonEnvObject(env, cliOnlyEnv);
 
         try {
-            Path settingsPath = Paths.get(PlatformUtils.getHomeDirectory(), CommonConstants.DIR_CLAUDE, CommonConstants.FILE_SETTINGS_JSON);
+            Path settingsPath = ClaudeConfigDir.settingsJson();
             if (!Files.exists(settingsPath)) {
                 return env;
             }
