@@ -52,6 +52,7 @@ public class CodemossSettingsService {
     private static final String DEFAULT_COMMIT_AI_CODEX_MODEL = "";
     private static final String DEFAULT_AI_FEATURE_OPENCODE_MODEL = "";
     private static final String USER_LANGUAGE_CONFIG_KEY = "language";
+    private static final String SESSION_GIT_MATCHING_CONFIG_KEY = "sessionGitRepositoryMatchingEnabled";
 
     private final Gson gson;
     private final PasswordStore passwordStore;
@@ -1087,6 +1088,25 @@ public class CodemossSettingsService {
      */
     public void setAiTitleGenerationEnabled(boolean enabled) throws IOException {
         aiFeatureToggleSettingsService.setAiTitleGenerationEnabled(enabled);
+    }
+
+    /**
+     * Whether session history may match by full Git remote identity (opt-in, default off).
+     * When enabled, sessions recorded in other checkouts of the same repository appear in
+     * the history list flagged with {@code requiresCwdConfirmation}.
+     */
+    public boolean getSessionGitRepositoryMatchingEnabled() throws IOException {
+        JsonObject config = readConfig();
+        return config.has(SESSION_GIT_MATCHING_CONFIG_KEY)
+                && !config.get(SESSION_GIT_MATCHING_CONFIG_KEY).isJsonNull()
+                && config.get(SESSION_GIT_MATCHING_CONFIG_KEY).getAsBoolean();
+    }
+
+    public void setSessionGitRepositoryMatchingEnabled(boolean enabled) throws IOException {
+        JsonObject config = readConfig();
+        config.addProperty(SESSION_GIT_MATCHING_CONFIG_KEY, enabled);
+        writeConfig(config);
+        LOG.info("[CodemossSettings] Set session git repository matching: " + enabled);
     }
 
     // ==================== Prompt Enhancer Config Management ====================

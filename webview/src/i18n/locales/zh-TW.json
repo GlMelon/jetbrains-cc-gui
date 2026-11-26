@@ -253,6 +253,12 @@
     },
     "basic": {
       "title": "基礎配置",
+      "sessionGitMatching": {
+        "label": "按 Git 儲存庫比對歷史",
+        "enabled": "開 — 同一儲存庫其他檢出目錄的工作階段也會列出",
+        "disabled": "關 — 僅列出目前目錄下記錄的工作階段",
+        "hint": "以 Git remote 識別同一儲存庫其他 clone/worktree 中記錄的工作階段並列出;載入前會確認,並還原到其原始目錄。"
+      },
       "description": "配置頁面主題、語言和 Node.js 執行環境",
       "tabs": {
         "appearance": "外觀",
@@ -1080,6 +1086,9 @@
   },
   "history": {
     "sessionDeleted": "會話已刪除",
+    "confirmDirectoryTitle": "在另一個目錄中開啟工作階段？",
+    "confirmDirectoryMessage": "指令與檔案修改將在下方目錄中執行。",
+    "executionDirectory": "執行目錄",
     "confirmDelete": "確認刪除",
     "deleteMessage": "確定要刪除這個會話嗎?此操作無法撤銷。",
     "deleteSession": "刪除此會話",

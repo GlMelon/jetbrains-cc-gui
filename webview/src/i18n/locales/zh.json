@@ -627,6 +627,12 @@
         "disabled": "已关闭",
         "hint": "启用常驻 MCP 预热进程以加速每个会话的首次请求；关闭后改用直连 MCP（首次请求会略慢）。"
       },
+      "sessionGitMatching": {
+        "label": "按 Git 仓库匹配历史",
+        "enabled": "开 — 同一仓库其他检出目录的会话也会列出",
+        "disabled": "关 — 仅列出当前目录下记录的会话",
+        "hint": "按 Git remote 识别同一仓库的其他克隆/worktree 中记录的会话并列出;加载前会确认,并恢复到其原目录。"
+      },
       "cliPersistent": {
         "label": "CLI 长驻会话",
         "enabled": "已开启",
@@ -1649,6 +1655,9 @@
   },
   "history": {
     "sessionDeleted": "会话已删除",
+    "confirmDirectoryTitle": "在另一个目录中打开会话？",
+    "confirmDirectoryMessage": "命令和文件修改将在下方目录中执行。",
+    "executionDirectory": "运行目录",
     "confirmDelete": "确认删除",
     "deleteMessage": "确定要删除这个会话吗?此操作无法撤销。",
     "deleteSession": "删除此会话",

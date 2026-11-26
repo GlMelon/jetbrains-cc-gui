@@ -838,6 +838,28 @@ public class ProjectConfigHandler {
             "Failed to get CLI persistent enabled");
     }
 
+    /** 历史列表按 Git remote identity 匹配开关读取(默认关闭)。 */
+    public void handleGetSessionGitMatchingEnabled() {
+        respondWithJson(DownstreamEvent.CONFIG_SESSION_GIT_MATCHING.value(),
+            () -> jsonOf("sessionGitMatchingEnabled", settingsService.getSessionGitRepositoryMatchingEnabled()),
+            jsonOf("sessionGitMatchingEnabled", false),
+            "Failed to get session git matching enabled");
+    }
+
+    /** 历史列表按 Git remote identity 匹配开关写入(存盘 + 下行回灌,无副作用)。 */
+    public void handleSetSessionGitMatchingEnabled(String content) {
+        try {
+            JsonObject json = gson.fromJson(content, JsonObject.class);
+            boolean enabled = readBoolean(json, "sessionGitMatchingEnabled", false);
+            settingsService.setSessionGitRepositoryMatchingEnabled(enabled);
+            LOG.info("[ProjectConfigHandler] Set session git matching enabled: " + enabled);
+            pushJson(DownstreamEvent.CONFIG_SESSION_GIT_MATCHING.value(), jsonOf("sessionGitMatchingEnabled", enabled));
+        } catch (Exception e) {
+            LOG.error("[ProjectConfigHandler] Failed to set session git matching enabled: " + e.getMessage(), e);
+            showError("Failed to save session git matching config");
+        }
+    }
+
     /**
      * 行为菜单 CLI 长驻会话开关写入。
      * 存盘 + 下行回灌 + 副作用:关闭时立即回收 IDLE 长驻进程(STREAMING 轮自然收尾后

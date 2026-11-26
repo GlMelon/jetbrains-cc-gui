@@ -8,6 +8,7 @@ import {
   CommentIcon,
   DiffIcon,
   FileIcon,
+  FolderIcon,
   GitCommitIcon,
   InfoIcon,
   KeyboardIcon,
@@ -32,6 +33,8 @@ const BehaviorTab = ({
   onCommitGenerationEnabledChange = () => {},
   mcpGatewayEnabled = true,
   onMcpGatewayEnabledChange = () => {},
+  sessionGitMatchingEnabled = false,
+  onSessionGitMatchingEnabledChange = () => {},
   cliPersistentEnabled = true,
   onCliPersistentEnabledChange = () => {},
   statusBarWidgetEnabled = true,
@@ -63,6 +66,8 @@ const BehaviorTab = ({
   onCommitGenerationEnabledChange?: (enabled: boolean) => void;
   mcpGatewayEnabled?: boolean;
   onMcpGatewayEnabledChange?: (enabled: boolean) => void;
+  sessionGitMatchingEnabled?: boolean;
+  onSessionGitMatchingEnabledChange?: (enabled: boolean) => void;
   cliPersistentEnabled?: boolean;
   onCliPersistentEnabledChange?: (enabled: boolean) => void;
   statusBarWidgetEnabled?: boolean;
@@ -287,6 +292,32 @@ const BehaviorTab = ({
         <small className={styles.formHint}>
           <InfoIcon size={16} />
           <span>{t('settings.basic.mcpGateway.hint')}</span>
+        </small>
+      </div>
+
+      {/* History Git remote identity matching toggle — 会话历史按 Git remote 匹配(opt-in) */}
+      <div className={styles.streamingSection}>
+        <div className={styles.fieldHeader}>
+          <FolderIcon size={16} />
+          <span className={styles.fieldLabel}>{t('settings.basic.sessionGitMatching.label')}</span>
+        </div>
+        <label className={styles.toggleWrapper}>
+          <input
+            type="checkbox"
+            className={styles.toggleInput}
+            checked={sessionGitMatchingEnabled}
+            onChange={(e) => onSessionGitMatchingEnabledChange(e.target.checked)}
+          />
+          <span className={styles.toggleSlider} />
+          <span className={styles.toggleLabel}>
+            {sessionGitMatchingEnabled
+              ? t('settings.basic.sessionGitMatching.enabled')
+              : t('settings.basic.sessionGitMatching.disabled')}
+          </span>
+        </label>
+        <small className={styles.formHint}>
+          <InfoIcon size={16} />
+          <span>{t('settings.basic.sessionGitMatching.hint')}</span>
         </small>
       </div>
 

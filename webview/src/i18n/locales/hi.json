@@ -252,6 +252,12 @@
     },
     "basic": {
       "title": "बुनियादी कॉन्फ़िगरेशन",
+      "sessionGitMatching": {
+        "label": "Match History by Git Repository",
+        "enabled": "On — sessions from other checkouts of this repository are listed",
+        "disabled": "Off — only sessions recorded under the current directory are listed",
+        "hint": "Lists sessions recorded in other clones/worktrees of the same repository (matched by Git remote). Loading one asks for confirmation and restores it in its original directory."
+      },
       "description": "पेज थीम, भाषा और Node.js रनटाइम वातावरण कॉन्फ़िगर करें",
       "tabs": {
         "appearance": "दिखावट",
@@ -1109,6 +1115,9 @@
   },
   "history": {
     "sessionDeleted": "सत्र हटा दिया गया",
+    "confirmDirectoryTitle": "सत्र को दूसरी डायरेक्टरी में खोलें?",
+    "confirmDirectoryMessage": "कमांड और फ़ाइल बदलाव नीचे दिखाई गई डायरेक्टरी में चलेंगे।",
+    "executionDirectory": "यहाँ चलाएँ",
     "confirmDelete": "हटाने की पुष्टि करें",
     "deleteMessage": "क्या आप इस सत्र को हटाना चाहते हैं? यह क्रिया पूर्ववत नहीं की जा सकती।",
     "deleteSession": "इस सत्र को हटाएं",

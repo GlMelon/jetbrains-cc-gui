@@ -54,6 +54,8 @@ public class CodexHistoryReader {
         public long firstTimestamp;
         public String cwd;
         public long fileSize;
+        /** True when the row matched by Git remote identity rather than the current cwd. */
+        public boolean requiresCwdConfirmation;
     }
 
     /**
@@ -109,6 +111,18 @@ public class CodexHistoryReader {
      * @param projectPath The project path to filter by
      */
     public String getSessionsForProjectAsJson(String projectPath) {
+        return getSessionsForProjectAsJson(projectPath, null);
+    }
+
+    /**
+     * Get sessions filtered by project path, additionally including sessions from other
+     * directories whose recorded cwd satisfies {@code additionalMatch} (Git remote identity).
+     * Those rows are flagged with {@code requiresCwdConfirmation}.
+     *
+     * @param projectPath     The project path to filter by
+     * @param additionalMatch Extra cwd predicate for cross-checkout matches (may be null)
+     */
+    public String getSessionsForProjectAsJson(String projectPath, java.util.function.Predicate<String> additionalMatch) {
         try {
             List<SessionInfo> allSessions = readAllSessions();
 
@@ -130,6 +144,10 @@ public class CodexHistoryReader {
                                                                                        normalizedCwd.startsWith(normalizedProjectPath + "/");
                                                              if (matches) {
                                                                  LOG.debug("[CodexHistoryReader] Session " + session.sessionId + " matches (cwd: " + session.cwd + ")");
+                                                             }
+                                                             if (!matches && additionalMatch != null && additionalMatch.test(session.cwd)) {
+                                                                 session.requiresCwdConfirmation = true;
+                                                                 return true;
                                                              }
                                                              return matches;
                                                          })

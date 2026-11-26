@@ -252,6 +252,12 @@
     },
     "basic": {
       "title": "基本設定",
+      "sessionGitMatching": {
+        "label": "Git リポジトリで履歴を一致",
+        "enabled": "オン — 同一リポジトリの他のチェックアウトのセッションも表示",
+        "disabled": "オフ — 現在のディレクトリで記録されたセッションのみ表示",
+        "hint": "Git remote によって同一リポジトリの他の clone/worktree で記録されたセッションを表示します。読み込み前に確認し、元のディレクトリで復元します。"
+      },
       "description": "ページテーマ、言語、Node.js環境を設定",
       "tabs": {
         "appearance": "外観",
@@ -1114,6 +1120,9 @@
   },
   "history": {
     "sessionDeleted": "セッションが削除されました",
+    "confirmDirectoryTitle": "別のディレクトリでセッションを開きますか？",
+    "confirmDirectoryMessage": "コマンドとファイルの変更は下記のディレクトリで実行されます。",
+    "executionDirectory": "実行ディレクトリ",
     "confirmDelete": "削除を確認",
     "deleteMessage": "このセッションを削除してもよろしいですか? この操作は元に戻せません。",
     "deleteSession": "このセッションを削除",

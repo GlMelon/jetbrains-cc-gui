@@ -58,7 +58,7 @@ interface UseSessionManagementReturn {
   handleCancelNewSession: () => void;
   handleConfirmInterrupt: () => void;
   handleCancelInterrupt: () => void;
-  loadHistorySession: (sessionId: string, provider?: string) => void;
+  loadHistorySession: (sessionId: string, provider?: string, cwdOverride?: string) => void;
   deleteHistorySession: (sessionId: string) => void;
   deleteHistorySessions: (sessionIds: string[]) => void;
   archiveHistorySessions: (sessionIds: string[]) => void;
@@ -311,7 +311,7 @@ export function useSessionManagement({
   }, []);
 
   // Load history session
-  const loadHistorySession = useCallback((sessionId: string, provider?: string) => {
+  const loadHistorySession = useCallback((sessionId: string, provider?: string, cwdOverride?: string) => {
     // [FIX] Send interrupt signal if AI is responding
     if (loading) {
       sendAction(UPSTREAM.INTERRUPT_SESSION);
@@ -322,6 +322,8 @@ export function useSessionManagement({
     sendAction(UPSTREAM.LOAD_SESSION, JSON.stringify({
       sessionId,
       provider: provider || session?.provider || 'claude',
+      // Git remote identity matches: the confirmed original checkout cwd.
+      ...(cwdOverride ? { cwd: cwdOverride } : {}),
     }));
     setCurrentView('chat');
   }, [beginSessionTransition, loading, setCurrentView]);

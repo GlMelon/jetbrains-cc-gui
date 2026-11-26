@@ -216,6 +216,8 @@ const SettingsView = ({
     mcpGatewayEnabled,
     setMcpGatewayEnabled,
     handleMcpGatewayEnabledChange,
+    sessionGitMatchingEnabled,
+    handleSessionGitMatchingEnabledChange,
     cliPersistentEnabled,
     setCliPersistentEnabled,
     handleCliPersistentEnabledChange,
@@ -591,6 +593,8 @@ const SettingsView = ({
               }}
               mcpGatewayEnabled={mcpGatewayEnabled}
               onMcpGatewayEnabledChange={handleMcpGatewayEnabledChange}
+              sessionGitMatchingEnabled={sessionGitMatchingEnabled}
+              onSessionGitMatchingEnabledChange={handleSessionGitMatchingEnabledChange}
               cliPersistentEnabled={cliPersistentEnabled}
               onCliPersistentEnabledChange={handleCliPersistentEnabledChange}
               statusBarWidgetEnabled={statusBarWidgetEnabled}

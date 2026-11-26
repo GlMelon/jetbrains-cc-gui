@@ -94,6 +94,8 @@ interface BasicConfigSectionProps {
   onCommitGenerationEnabledChange?: (enabled: boolean) => void;
   mcpGatewayEnabled?: boolean;
   onMcpGatewayEnabledChange?: (enabled: boolean) => void;
+  sessionGitMatchingEnabled?: boolean;
+  onSessionGitMatchingEnabledChange?: (enabled: boolean) => void;
   cliPersistentEnabled?: boolean;
   onCliPersistentEnabledChange?: (enabled: boolean) => void;
   // Status bar widget configuration
@@ -203,6 +205,8 @@ const BasicConfigSection = (props: BasicConfigSectionProps) => {
           onCommitGenerationEnabledChange={props.onCommitGenerationEnabledChange}
           mcpGatewayEnabled={props.mcpGatewayEnabled}
           onMcpGatewayEnabledChange={props.onMcpGatewayEnabledChange}
+          sessionGitMatchingEnabled={props.sessionGitMatchingEnabled}
+          onSessionGitMatchingEnabledChange={props.onSessionGitMatchingEnabledChange}
           cliPersistentEnabled={props.cliPersistentEnabled}
           onCliPersistentEnabledChange={props.onCliPersistentEnabledChange}
           statusBarWidgetEnabled={props.statusBarWidgetEnabled}

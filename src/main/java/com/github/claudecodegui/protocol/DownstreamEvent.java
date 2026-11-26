@@ -117,6 +117,7 @@ public enum DownstreamEvent implements ProtocolValue {
     CONFIG_TASK_COMPLETION_NOTIFICATION("config.task_completion_notification"),
     CONFIG_ASK_USER_QUESTION_NOTIFICATION("config.ask_user_question_notification"),
     CONFIG_MCP_GATEWAY("config.mcp_gateway"),
+    CONFIG_SESSION_GIT_MATCHING("config.session_git_matching"),
     CONFIG_CLI_PERSISTENT("config.cli_persistent"),
     CONFIG_SMITHERY_API_KEY("config.smithery_api_key"),
 

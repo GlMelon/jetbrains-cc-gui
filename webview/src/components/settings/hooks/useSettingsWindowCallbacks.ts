@@ -46,6 +46,7 @@ export interface SettingsWindowCallbacksDeps {
   setProjectCommitPrompt: (prompt: string) => void;
   setCommitGenerationEnabled?: (enabled: boolean) => void;
   setMcpGatewayEnabled?: (enabled: boolean) => void;
+  setSessionGitMatchingEnabled?: (enabled: boolean) => void;
   setCliPersistentEnabled?: (enabled: boolean) => void;
   setAiTitleGenerationEnabled?: (enabled: boolean) => void;
   setStatusBarWidgetEnabled?: (enabled: boolean) => void;
@@ -376,6 +377,16 @@ export function useSettingsWindowCallbacks(deps: SettingsWindowCallbacksDeps) {
       }
     }));
 
+    // History Git remote identity matching config callback
+    unsubs.push(subscribeEvent(DOWNSTREAM.CONFIG_SESSION_GIT_MATCHING, (jsonStr) => {
+      try {
+        const data = JSON.parse(jsonStr as string);
+        d().setSessionGitMatchingEnabled?.(data.sessionGitMatchingEnabled ?? false);
+      } catch (error) {
+        console.error('[SettingsView] Failed to parse session git matching config:', error);
+      }
+    }));
+
     // CLI persistent sessions config callback
     unsubs.push(subscribeEvent(DOWNSTREAM.CONFIG_CLI_PERSISTENT, (jsonStr) => {
       try {
@@ -592,6 +603,7 @@ export function useSettingsWindowCallbacks(deps: SettingsWindowCallbacksDeps) {
     sendAction(UPSTREAM.GET_PROMPT_ENHANCER_CONFIG);
     sendAction(UPSTREAM.GET_COMMIT_GENERATION_ENABLED);
     sendAction(UPSTREAM.GET_MCP_GATEWAY_ENABLED);
+    sendAction(UPSTREAM.GET_SESSION_GIT_MATCHING_ENABLED);
     sendAction(UPSTREAM.GET_CLI_PERSISTENT_ENABLED);
     sendAction(UPSTREAM.GET_AI_TITLE_GENERATION_ENABLED);
     sendAction(UPSTREAM.GET_STATUS_BAR_WIDGET_ENABLED);

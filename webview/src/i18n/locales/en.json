@@ -625,6 +625,12 @@
         "disabled": "Disabled",
         "hint": "Keeps a resident MCP prewarm process to speed up the first request of each session. Turning it off falls back to direct MCP connections (the first request may be slightly slower)."
       },
+      "sessionGitMatching": {
+        "label": "Match History by Git Repository",
+        "enabled": "On — sessions from other checkouts of this repository are listed",
+        "disabled": "Off — only sessions recorded under the current directory are listed",
+        "hint": "Lists sessions recorded in other clones/worktrees of the same repository (matched by Git remote). Loading one asks for confirmation and restores it in its original directory."
+      },
       "cliPersistent": {
         "label": "CLI Persistent Sessions",
         "enabled": "Enabled",
@@ -1608,6 +1614,9 @@
   },
   "history": {
     "sessionDeleted": "Session deleted",
+    "confirmDirectoryTitle": "Open session in another directory?",
+    "confirmDirectoryMessage": "Commands and file changes will run in the directory shown below.",
+    "executionDirectory": "Run in",
     "confirmDelete": "Confirm Delete",
     "deleteMessage": "Are you sure you want to delete this session? This action cannot be undone.",
     "deleteSession": "Delete this session",

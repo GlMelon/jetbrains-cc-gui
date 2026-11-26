@@ -274,7 +274,14 @@ export const HistoryListItem = memo(({
             highlightText(extractCommandMessageContent(session.title), searchQuery)
           )}
         </div>
-        <div className="history-item-time">{formatTimeAgo(session.lastTimestamp, t)}</div>
+        <div className="history-item-time">
+          {session.requiresCwdConfirmation && session.cwd && (
+            <span className="history-cwd-override" title={session.cwd}>
+              {t('history.executionDirectory', 'Run in')}: {session.cwd}
+            </span>
+          )}
+          {formatTimeAgo(session.lastTimestamp, t)}
+        </div>
         {!isEditing && !isSelectionMode && (
           <div className={`history-action-buttons ${session.isFavorited ? 'has-favorite' : ''}`}>
             <button

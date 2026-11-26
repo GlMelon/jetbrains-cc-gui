@@ -163,6 +163,75 @@ class ClaudeHistoryIndexService {
         return readProjectSessions(projectPath, 0, 0);
     }
 
+    private record CachedRepositorySessions(long loadedAt, long directoryModified,
+            List<ClaudeHistoryReader.SessionInfo> sessions) { }
+    private static final java.util.concurrent.ConcurrentHashMap<Path, CachedRepositorySessions> REPOSITORY_SESSIONS =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+    private List<ClaudeHistoryReader.SessionInfo> cachedRepositorySessions(Path directory) throws IOException {
+        long now = System.currentTimeMillis();
+        long modified = Files.getLastModifiedTime(directory).toMillis();
+        CachedRepositorySessions cached = REPOSITORY_SESSIONS.get(directory);
+        if (cached != null && now - cached.loadedAt() < 30_000L && cached.directoryModified() == modified) {
+            return cached.sessions();
+        }
+        var sessions = scanProjectSessionsLite(directory, 0, 0).sessions;
+        if (REPOSITORY_SESSIONS.size() > 512) {
+            REPOSITORY_SESSIONS.clear();
+        }
+        REPOSITORY_SESSIONS.put(directory, new CachedRepositorySessions(now, modified, sessions));
+        return sessions;
+    }
+
+    /**
+     * Includes sessions from other project directories whose recorded cwd satisfies the extra
+     * predicate (Git remote identity matching). Flagged rows carry
+     * {@code requiresCwdConfirmation} plus their original cwd so the frontend can confirm
+     * before restoring a session recorded under a different checkout.
+     */
+    List<ClaudeHistoryReader.SessionInfo> readProjectSessions(String projectPath,
+            java.util.function.Predicate<String> additionalMatch) throws IOException {
+        List<ClaudeHistoryReader.SessionInfo> sessions = new ArrayList<>(readProjectSessions(projectPath));
+        if (additionalMatch == null || projectsDir == null || !Files.isDirectory(projectsDir)) {
+            return sessions;
+        }
+        Set<String> currentKeys = new HashSet<>(PathUtils.getSanitizedPathCandidates(projectPath));
+        try (Stream<Path> directories = Files.list(projectsDir)) {
+            for (Path directory : directories.filter(Files::isDirectory).toList()) {
+                if (currentKeys.contains(directory.getFileName().toString())) {
+                    continue;
+                }
+                try {
+                    for (ClaudeHistoryReader.SessionInfo session : cachedRepositorySessions(directory)) {
+                        if (additionalMatch.test(session.cwd)) {
+                            ClaudeHistoryReader.SessionInfo row = new ClaudeHistoryReader.SessionInfo();
+                            row.sessionId = session.sessionId;
+                            row.title = session.title;
+                            row.messageCount = session.messageCount;
+                            row.lastTimestamp = session.lastTimestamp;
+                            row.firstTimestamp = session.firstTimestamp;
+                            row.fileSize = session.fileSize;
+                            row.entrypoint = session.entrypoint;
+                            row.cwd = session.cwd;
+                            row.requiresCwdConfirmation = true;
+                            sessions.add(row);
+                        }
+                    }
+                } catch (IOException error) {
+                    LOG.debug("Skipping unavailable history directory " + directory, error);
+                }
+            }
+        }
+        // 去重(同一 sessionId 可能同时存在于当前目录与跨目录匹配结果);保留首见(当前目录优先)。
+        java.util.LinkedHashMap<String, ClaudeHistoryReader.SessionInfo> deduped = new java.util.LinkedHashMap<>();
+        for (ClaudeHistoryReader.SessionInfo session : sessions) {
+            if (session != null && session.sessionId != null) {
+                deduped.putIfAbsent(session.sessionId, session);
+            }
+        }
+        return new ArrayList<>(deduped.values());
+    }
+
     /**
      * Incremental scan using lite-read.
      * <p>
@@ -511,6 +580,7 @@ class ClaudeHistoryIndexService {
         session.firstTimestamp = liteInfo.createdAt;
         session.fileSize = liteInfo.fileSize;
         session.entrypoint = liteInfo.entrypoint;
+        session.cwd = liteInfo.cwd;
         return session;
     }
 

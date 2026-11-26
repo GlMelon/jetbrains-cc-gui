@@ -243,6 +243,10 @@ export interface HistorySessionSummary {
   agent?: string;
   fileSize?: number;
   entrypoint?: string; // Session entrypoint: 'cli', 'sdk-cli', 'claude-vscode', etc.
+  /** Original session cwd; present on cross-checkout Git remote identity matches. */
+  cwd?: string;
+  /** True when matched by Git remote identity rather than the current project cwd. */
+  requiresCwdConfirmation?: boolean;
   /** Runtime capabilities observed for this historical session, when available. */
   sessionCapabilities?: SessionCapabilitiesPayloadWire;
 }

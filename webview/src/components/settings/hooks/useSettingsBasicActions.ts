@@ -142,6 +142,9 @@ export function useSettingsBasicActions({
   // CLI persistent sessions toggle (default: true; off falls back to one-shot per message)
   const [cliPersistentEnabled, setCliPersistentEnabled] = useState<boolean>(true);
 
+  // History Git remote identity matching toggle (default: false; opt-in cross-checkout matches)
+  const [sessionGitMatchingEnabled, setSessionGitMatchingEnabled] = useState<boolean>(false);
+
   // AI session title generation toggle (default: true)
   const [aiTitleGenerationEnabled, setAiTitleGenerationEnabled] = useState<boolean>(true);
 
@@ -350,6 +353,13 @@ export function useSettingsBasicActions({
     setMcpGatewayEnabled(enabled);
     const payload = { mcpGatewayEnabled: enabled };
     sendAction(UPSTREAM.SET_MCP_GATEWAY_ENABLED, JSON.stringify(payload));
+  }, []);
+
+  // History Git remote identity matching toggle handler — 纯配置写入,下次加载历史即生效
+  const handleSessionGitMatchingEnabledChange = useCallback((enabled: boolean) => {
+    setSessionGitMatchingEnabled(enabled);
+    const payload = { sessionGitMatchingEnabled: enabled };
+    sendAction(UPSTREAM.SET_SESSION_GIT_MATCHING_ENABLED, JSON.stringify(payload));
   }, []);
 
   // CLI persistent sessions toggle change handler — 关闭回收 IDLE 长驻进程回 one-shot,开启无需预热
@@ -580,6 +590,9 @@ export function useSettingsBasicActions({
     mcpGatewayEnabled,
     setMcpGatewayEnabled,
     handleMcpGatewayEnabledChange,
+    sessionGitMatchingEnabled,
+    setSessionGitMatchingEnabled,
+    handleSessionGitMatchingEnabledChange,
     cliPersistentEnabled,
     setCliPersistentEnabled,
     handleCliPersistentEnabledChange,

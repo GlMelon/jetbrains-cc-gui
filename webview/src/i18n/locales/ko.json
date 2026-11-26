@@ -252,6 +252,12 @@
     },
     "basic": {
       "title": "기본 설정",
+      "sessionGitMatching": {
+        "label": "Git 저장소로 히스토리 일치",
+        "enabled": "켬 — 동일 저장소의 다른 체크아웃 세션도 표시",
+        "disabled": "끔 — 현재 디렉터리에서 기록된 세션만 표시",
+        "hint": "Git remote로 동일 저장소의 다른 clone/worktree에서 기록된 세션을 표시합니다. 불러오기 전 확인하며 원래 디렉터리에서 복원합니다."
+      },
       "description": "페이지 테마, 언어 및 Node.js 환경 설정",
       "tabs": {
         "appearance": "모양",
@@ -1198,6 +1204,9 @@
   },
   "history": {
     "sessionDeleted": "세션 삭제됨",
+    "confirmDirectoryTitle": "다른 디렉터리에서 세션을 여시겠습니까?",
+    "confirmDirectoryMessage": "명령과 파일 변경은 아래 디렉터리에서 실행됩니다.",
+    "executionDirectory": "실행 위치",
     "confirmDelete": "삭제 확인",
     "deleteMessage": "이 세션을 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.",
     "deleteSession": "이 세션 삭제",

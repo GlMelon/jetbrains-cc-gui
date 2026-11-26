@@ -56,7 +56,7 @@ interface HistoryViewProps {
   historyData: HistoryData | null;
   currentProvider?: string; // Current provider (claude or codex)
   currentSessionId?: string | null; // Active session ID; its row must not offer conversion
-  onLoadSession: (sessionId: string, provider?: string, model?: string, agent?: string) => void;
+  onLoadSession: (sessionId: string, provider?: string, model?: string, agent?: string, cwdOverride?: string) => void;
   onDeleteSession: (sessionId: string) => void; // Delete session callback
   onDeleteSessions: (sessionIds: string[]) => void; // Batch delete sessions callback
   onArchiveSessions: (sessionIds: string[]) => void; // Batch archive sessions callback
@@ -116,6 +116,7 @@ const HistoryView = ({ historyData, currentProvider, currentSessionId, onLoadSes
   const [viewportHeight, setViewportHeight] = useState(() => window.innerHeight || 600);
   const [deletingSessionId, setDeletingSessionId] = useState<string | null>(null); // Session ID pending deletion
   const [archivingSessionId, setArchivingSessionId] = useState<string | null>(null); // Session ID pending archive
+  const [pendingDirectorySession, setPendingDirectorySession] = useState<HistorySessionSummary | null>(null); // Cross-checkout match awaiting cwd confirmation
   const [convertingSessionId, setConvertingSessionId] = useState<string | null>(null); // Session ID pending conversion
   const [inputValue, setInputValue] = useState(''); // Immediate value of search input
   const [searchQuery, setSearchQuery] = useState(''); // Actual search keyword (debounced)
@@ -366,9 +367,23 @@ const HistoryView = ({ historyData, currentProvider, currentSessionId, onLoadSes
       return;
     }
     if (!isEditing) {
+      if (session.requiresCwdConfirmation && session.cwd) {
+        // Git remote identity match from another checkout: confirm before restoring,
+        // so the session loads under its original directory.
+        setPendingDirectorySession(session);
+        return;
+      }
       onLoadSession(session.sessionId, session.provider, session.model, session.agent);
     }
   }, [isSelectionMode, toggleSessionSelection, onLoadSession]);
+
+  const confirmDirectorySession = useCallback(() => {
+    if (pendingDirectorySession) {
+      onLoadSession(pendingDirectorySession.sessionId, pendingDirectorySession.provider,
+        pendingDirectorySession.model, pendingDirectorySession.agent, pendingDirectorySession.cwd);
+      setPendingDirectorySession(null);
+    }
+  }, [pendingDirectorySession, onLoadSession]);
 
   const handleDeepSearch = useCallback(() => {
     setIsDeepSearching(prev => {
@@ -562,6 +577,19 @@ const HistoryView = ({ historyData, currentProvider, currentSessionId, onLoadSes
           renderEmptyState()
         )}
       </div>
+
+      {/* Cross-checkout directory confirmation (Git remote identity match) */}
+      <ConfirmDialog
+        isOpen={!!pendingDirectorySession}
+        title={t('history.confirmDirectoryTitle')}
+        message={t('history.confirmDirectoryMessage')}
+        confirmText={t('common.confirm')}
+        cancelText={t('common.cancel')}
+        onConfirm={confirmDirectorySession}
+        onCancel={() => setPendingDirectorySession(null)}
+      >
+        <code style={{ overflowWrap: 'anywhere' }}>{pendingDirectorySession?.cwd}</code>
+      </ConfirmDialog>
 
       {/* Delete confirmation dialog */}
       <ConfirmDialog

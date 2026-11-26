@@ -192,6 +192,10 @@ public class ClaudeHistoryReader {
         public long firstTimestamp;
         public long fileSize;
         public String entrypoint;
+        /** Original session cwd; present on cross-checkout repository matches. */
+        public String cwd;
+        /** True when the row matched by Git remote identity rather than the current cwd. */
+        public boolean requiresCwdConfirmation;
     }
 
     /**
@@ -311,6 +315,10 @@ public class ClaudeHistoryReader {
 
     public String getProjectDataAsJson(String projectPath) {
         return searchService.getProjectDataAsJson(projectPath);
+    }
+
+    public String getProjectDataAsJson(String projectPath, java.util.function.Predicate<String> additionalMatch) {
+        return searchService.getProjectDataAsJson(projectPath, additionalMatch);
     }
 
     public String getSessionMessagesAsJson(String projectPath, String sessionId) {

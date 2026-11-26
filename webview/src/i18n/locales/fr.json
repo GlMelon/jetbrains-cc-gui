@@ -252,6 +252,12 @@
     },
     "basic": {
       "title": "Configuration de base",
+      "sessionGitMatching": {
+        "label": "Match History by Git Repository",
+        "enabled": "On — sessions from other checkouts of this repository are listed",
+        "disabled": "Off — only sessions recorded under the current directory are listed",
+        "hint": "Lists sessions recorded in other clones/worktrees of the same repository (matched by Git remote). Loading one asks for confirmation and restores it in its original directory."
+      },
       "description": "Configurer le thème de la page, la langue et l'environnement d'exécution Node.js",
       "tabs": {
         "appearance": "Apparence",
@@ -1109,6 +1115,9 @@
   },
   "history": {
     "sessionDeleted": "Session supprimée",
+    "confirmDirectoryTitle": "Ouvrir la session dans un autre répertoire ?",
+    "confirmDirectoryMessage": "Les commandes et les modifications de fichiers seront exécutées dans le répertoire ci-dessous.",
+    "executionDirectory": "Exécuter dans",
     "confirmDelete": "Confirmer la suppression",
     "deleteMessage": "Êtes-vous sûr de vouloir supprimer cette session ? Cette action ne peut pas être annulée.",
     "deleteSession": "Supprimer cette session",

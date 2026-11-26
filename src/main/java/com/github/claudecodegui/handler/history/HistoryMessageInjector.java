@@ -49,6 +49,7 @@ public class HistoryMessageInjector {
     void handleLoadSession(String sessionId, String currentProvider, HistoryActionHandlers.SessionLoadCallback sessionLoadCallback) {
         String provider = currentProvider;
         String resolvedSessionId = sessionId;
+        String rawPathOverride = null;
 
         try {
             JsonObject payload = GsonHolder.GSON.fromJson(sessionId, JsonObject.class);
@@ -59,12 +60,20 @@ public class HistoryMessageInjector {
                 if (payload.has("provider") && !payload.get("provider").isJsonNull()) {
                     provider = payload.get("provider").getAsString();
                 }
+                // Git remote identity matches: the user confirmed loading from the session's
+                // original checkout, so the recorded cwd overrides the effective working dir.
+                if (payload.has("cwd") && !payload.get("cwd").isJsonNull()) {
+                    String cwdOverride = payload.get("cwd").getAsString();
+                    if (cwdOverride != null && !cwdOverride.isBlank()) {
+                        rawPathOverride = cwdOverride;
+                    }
+                }
             }
         } catch (Exception ignored) {
             // Backward compatible: legacy payload is the raw sessionId string.
         }
 
-        String rawPath = context.resolveEffectiveWorkingDirectory();
+        String rawPath = rawPathOverride != null ? rawPathOverride : context.resolveEffectiveWorkingDirectory();
         String nodePath = NodeDetector.getInstance().getCachedNodePath();
         String projectPath = NodeDetector.isWslPath(nodePath) ? NodeDetector.convertToWslPath(rawPath) : rawPath;
         if (projectPath == null) {

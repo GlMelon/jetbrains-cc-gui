@@ -39,6 +39,8 @@ public class ClaudeSessionLiteReader {
         public final int messageCount;
         public final long createdAt;
         public final String entrypoint;
+        /** Session cwd from the first head record; enables cross-checkout repository matching. */
+        public final String cwd;
 
         public ClaudeLiteSessionInfo(
                 String sessionId,
@@ -49,7 +51,8 @@ public class ClaudeSessionLiteReader {
                 String firstPrompt,
                 int messageCount,
                 long createdAt,
-                String entrypoint
+                String entrypoint,
+                String cwd
         ) {
             this.sessionId = sessionId;
             this.summary = summary;
@@ -60,6 +63,7 @@ public class ClaudeSessionLiteReader {
             this.messageCount = messageCount;
             this.createdAt = createdAt;
             this.entrypoint = entrypoint;
+            this.cwd = cwd;
         }
     }
 
@@ -152,6 +156,9 @@ public class ClaudeSessionLiteReader {
         // Extract entrypoint field
         String entrypoint = this.liteReader.extractJsonStringField(lite.head, "entrypoint");
 
+        // Session cwd from the first head record (repository matching input)
+        String cwd = this.liteReader.extractJsonStringField(lite.head, "cwd");
+
         // Extract first timestamp for createdAt
         String firstTimestamp = this.liteReader.extractJsonStringField(lite.head, "timestamp");
         long createdAt = 0;
@@ -175,7 +182,8 @@ public class ClaudeSessionLiteReader {
                 firstPrompt,
                 messageCount,
                 createdAt,
-                entrypoint
+                entrypoint,
+                cwd
         );
     }
 

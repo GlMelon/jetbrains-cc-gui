@@ -418,6 +418,8 @@ nodeService.setSessionId(sessionId);
         typedHandlers.add(new SetCommitGenerationEnabledActionHandler(projectConfigHandler));
         typedHandlers.add(new GetMcpGatewayEnabledActionHandler(projectConfigHandler));
         typedHandlers.add(new SetMcpGatewayEnabledActionHandler(projectConfigHandler));
+        typedHandlers.add(new GetSessionGitMatchingEnabledActionHandler(projectConfigHandler));
+        typedHandlers.add(new SetSessionGitMatchingEnabledActionHandler(projectConfigHandler));
         typedHandlers.add(new GetCliPersistentEnabledActionHandler(projectConfigHandler));
         typedHandlers.add(new ClaudePlanUsageActionHandler());
         typedHandlers.add(new DshHostActionHandlers.GetDshStatusActionHandler());

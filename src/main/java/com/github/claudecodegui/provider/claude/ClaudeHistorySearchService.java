@@ -140,8 +140,17 @@ class ClaudeHistorySearchService {
      * Get project data as JSON string.
      */
     String getProjectDataAsJson(String projectPath) {
+        return getProjectDataAsJson(projectPath, null);
+    }
+
+    /**
+     * Get project data as JSON string, additionally including sessions from other project
+     * directories whose recorded cwd satisfies {@code additionalMatch} (Git remote identity).
+     * Those rows are flagged with {@code requiresCwdConfirmation} and carry their original cwd.
+     */
+    String getProjectDataAsJson(String projectPath, java.util.function.Predicate<String> additionalMatch) {
         try {
-            List<ClaudeHistoryReader.SessionInfo> sessions = indexService.readProjectSessions(projectPath);
+            List<ClaudeHistoryReader.SessionInfo> sessions = indexService.readProjectSessions(projectPath, additionalMatch);
 
             int totalMessages = sessions.stream()
                                         .mapToInt(s -> s.messageCount)

@@ -3,6 +3,7 @@ package com.github.claudecodegui.handler.history;
 import com.github.claudecodegui.cache.SessionIndexCache;
 import com.github.claudecodegui.cache.SessionIndexManager;
 import com.github.claudecodegui.provider.codex.CodexHistoryReader;
+import com.github.claudecodegui.provider.common.GitRepositorySessionMatcher;
 import com.github.claudecodegui.session.runtime.ProviderType;
 import com.github.claudecodegui.util.PlatformUtils;
 import com.intellij.openapi.diagnostic.Logger;
@@ -33,7 +34,9 @@ final class CodexHistoryProviderAdapter implements HistoryProviderAdapter {
 
     @Override
     public String loadSessionsJson(String projectPath) {
-        return new CodexHistoryReader().getSessionsForProjectAsJson(projectPath);
+        GitRepositorySessionMatcher matcher = ClaudeHistoryProviderAdapter.repositoryMatcher(projectPath);
+        java.util.function.Predicate<String> additionalMatch = matcher != null && matcher.hasRepository() ? matcher : null;
+        return new CodexHistoryReader().getSessionsForProjectAsJson(projectPath, additionalMatch);
     }
 
     @Override

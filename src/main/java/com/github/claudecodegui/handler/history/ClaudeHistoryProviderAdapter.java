@@ -4,6 +4,7 @@ import com.github.claudecodegui.cache.SessionIndexCache;
 import com.github.claudecodegui.cache.SessionIndexManager;
 import com.github.claudecodegui.common.CommonConstants;
 import com.github.claudecodegui.provider.claude.ClaudeHistoryReader;
+import com.github.claudecodegui.provider.common.GitRepositorySessionMatcher;
 import com.github.claudecodegui.session.runtime.ProviderType;
 import com.github.claudecodegui.util.ClaudeConfigDir;
 import com.github.claudecodegui.util.GsonHolder;
@@ -38,7 +39,19 @@ final class ClaudeHistoryProviderAdapter implements HistoryProviderAdapter {
 
     @Override
     public String loadSessionsJson(String projectPath) {
-        return new ClaudeHistoryReader().getProjectDataAsJson(projectPath);
+        GitRepositorySessionMatcher matcher = repositoryMatcher(projectPath);
+        java.util.function.Predicate<String> additionalMatch = matcher != null && matcher.hasRepository() ? matcher : null;
+        return new ClaudeHistoryReader().getProjectDataAsJson(projectPath, additionalMatch);
+    }
+
+    /** Repository matcher when the opt-in setting is on and the project has a Git remote; else null. */
+    static GitRepositorySessionMatcher repositoryMatcher(String projectPath) {
+        if (!GitRepositorySessionMatcher.isEnabled(
+                com.github.claudecodegui.settings.CodemossSettingsService.getInstance())) {
+            return null;
+        }
+        GitRepositorySessionMatcher matcher = new GitRepositorySessionMatcher(projectPath);
+        return matcher.hasRepository() ? matcher : null;
     }
 
     @Override
