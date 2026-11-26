@@ -1237,6 +1237,7 @@
     "tryOtherKeywords": "다른 검색어를 시도해보세요",
     "deepSearchTooltip": "심층 검색 (캐시 비우고 다시 로드)",
     "editTitle": "제목 편집",
+    "regenerateTitle": "대화 내용으로 제목 다시 생성",
     "saveTitleButton": "저장",
     "cancelEditButton": "취소",
     "titleUpdated": "제목 업데이트됨",

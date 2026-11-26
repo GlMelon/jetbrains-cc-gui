@@ -1119,6 +1119,7 @@
     "tryOtherKeywords": "嘗試其他搜尋關鍵詞",
     "deepSearchTooltip": "Deep Search (clear cache and reload)",
     "editTitle": "編輯標題",
+    "regenerateTitle": "根據會話內容重新產生標題",
     "saveTitleButton": "儲存",
     "cancelEditButton": "取消",
     "titleUpdated": "標題已更新",

@@ -11,6 +11,7 @@ import {
   CheckIcon,
   CloseIcon,
   EditIcon,
+  RefreshIcon,
   ToolsIcon,
 } from '../Icons';
 
@@ -26,6 +27,7 @@ export interface ChatHeaderProps {
   onOpenSearch?: () => void;
   onTitleChange?: (title: string) => void;
   titleEditable?: boolean;
+  onRegenerateTitle?: () => void;
   onOpenCapabilities?: () => void;
   capabilitiesCount?: number;
   capabilitiesTriggerRef?: React.RefObject<HTMLButtonElement | null>;
@@ -43,6 +45,7 @@ export function ChatHeader({
   onOpenSearch,
   onTitleChange,
   titleEditable = false,
+  onRegenerateTitle,
   onOpenCapabilities,
   capabilitiesCount,
   capabilitiesTriggerRef,
@@ -147,13 +150,25 @@ export function ChatHeader({
           <div className="session-title-wrapper">
             <div className="session-title">{sessionTitle}</div>
             {titleEditable && (
-              <button
-                className="session-title-edit-btn"
-                onClick={startEditing}
-                aria-label="Edit session title"
-              >
-                <EditIcon size={14} />
-              </button>
+              <>
+                <button
+                  className="session-title-edit-btn"
+                  onClick={startEditing}
+                  aria-label="Edit session title"
+                >
+                  <EditIcon size={14} />
+                </button>
+                {onRegenerateTitle && (
+                  <button
+                    className="session-title-edit-btn"
+                    onClick={onRegenerateTitle}
+                    data-tooltip={t('history.regenerateTitle')}
+                    aria-label={t('history.regenerateTitle')}
+                  >
+                    <RefreshIcon size={14} />
+                  </button>
+                )}
+              </>
             )}
           </div>
         )}

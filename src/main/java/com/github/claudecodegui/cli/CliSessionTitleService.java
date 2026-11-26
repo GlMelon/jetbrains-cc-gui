@@ -228,7 +228,16 @@ public class CliSessionTitleService {
                     gson.toJson(stdinInput),
                     TITLE_TIMEOUT_SECONDS,
                     READER_DRAIN_SECONDS,
-                    line -> handleStdoutLine(line, sessionId, callbackFacade));
+                    line -> handleStdoutLine(line, sessionId, (generatedSessionId, generatedTitle) -> {
+                        if (callbackFacade == null) {
+                            return;
+                        }
+                        JsonObject payload = new JsonObject();
+                        payload.addProperty("sessionId", generatedSessionId);
+                        payload.addProperty("title", generatedTitle);
+                        callbackFacade.notifyProtocolEvent(
+                                DownstreamEvent.SESSION_TITLE.value(), gson.toJson(payload));
+                    }));
         } catch (Exception e) {
             // 标题生成是 fire-and-forget,任何失败(超时 / 进程异常)都不影响对话。
             LOG.warn("[CliTitle] Title generation process failed: " + e.getMessage());
@@ -236,14 +245,128 @@ public class CliSessionTitleService {
     }
 
     /**
+     * 按需重新生成会话标题(上游 on-demand session title regeneration 的本地等价)。
+     *
+     * <p>与首轮自动生成({@link #maybeGenerateTitle})的差异:不要求首轮、不受 ai-title
+     * 配置开关门控(用户显式点击)、不受原生标题 provider 门控(显式重生成即意图覆写)、
+     * 以整段对话文本(调用方收集)替代首条用户消息作为生成输入。落盘语义与首轮一致:
+     * 仅 claude provider 追加 ai-title 行。
+     *
+     * @param provider         会话 provider id(决定 claude 落盘;null 视为无落盘)
+     * @param sessionId        会话 ID
+     * @param cwd              工作目录(claude 落盘定位用,可空)
+     * @param conversationText 会话对话文本(已由调用方截断,脚本侧再做 1000 字上限)
+     * @param titleListener    title_generated 事件的消费者(null 事件被忽略);由调用方决定
+     *                         下行通道(聊天窗走 callbackFacade,历史/设置域走 HandlerContext)
+     */
+    public void regenerateTitle(String provider,
+                                String sessionId,
+                                String cwd,
+                                String conversationText,
+                                TitleGeneratedListener titleListener) {
+        if (disposed || titleListener == null) {
+            return;
+        }
+        if (sessionId == null || sessionId.isEmpty() || conversationText == null || conversationText.isBlank()) {
+            LOG.debug("[CliTitle] Regeneration skipped: missing sessionId or conversation text");
+            return;
+        }
+        final String nodeExecutable = nodeService().getNodeExecutable();
+        if (nodeExecutable == null || nodeExecutable.isEmpty()) {
+            LOG.warn("[CliTitle] Regeneration skipped: Node.js executable not configured");
+            return;
+        }
+        File bridgeDir = nodeService().getBridgeDir();
+        if (bridgeDir == null || !bridgeDir.exists()) {
+            LOG.warn("[CliTitle] Regeneration skipped: ai-bridge directory unavailable");
+            return;
+        }
+
+        ProcessManager processManager = nodeService().getProcessManager();
+        String channelId = ProcessManager.newChannelId("cli-session-title");
+        PendingTitleTask pendingTask = new PendingTitleTask(processManager, channelId);
+        pendingTasks.add(pendingTask);
+        if (disposed) {
+            pendingTasks.remove(pendingTask);
+            processManager.finishChannelStart(channelId);
+            return;
+        }
+
+        CompletableFuture<Void> task = CliSessionExecutor.runAsync(() -> runRegeneration(
+                nodeExecutable, bridgeDir, conversationText, sessionId, cwd, provider,
+                titleListener, processManager, channelId));
+        pendingTask.future = task;
+        task.whenComplete((ignored, error) -> pendingTasks.remove(pendingTask));
+        if (disposed) {
+            pendingTask.cancel();
+        }
+    }
+
+    private void runRegeneration(String nodeExecutable,
+                                 File bridgeDir,
+                                 String conversationText,
+                                 String sessionId,
+                                 String cwd,
+                                 String provider,
+                                 TitleGeneratedListener titleListener,
+                                 ProcessManager processManager,
+                                 String channelId) {
+        if (disposed) {
+            processManager.finishChannelStart(channelId);
+            return;
+        }
+        List<String> command = new ArrayList<>();
+        command.add(nodeExecutable);
+        command.add(new File(bridgeDir, "services/session-title-service.js").getAbsolutePath());
+
+        ProcessBuilder pb = new ProcessBuilder(command);
+        pb.directory(bridgeDir);
+        pb.redirectErrorStream(true);
+        try {
+            new EnvironmentConfigurator().updateProcessEnvironment(pb, nodeExecutable);
+        } catch (Exception e) {
+            LOG.warn("[CliTitle] Failed to configure regeneration environment: " + e.getMessage());
+        }
+
+        JsonObject stdinInput = new JsonObject();
+        // conversationText 优先于 userMessage:脚本用它替代首条消息作为生成输入。
+        stdinInput.addProperty("conversationText", conversationText);
+        stdinInput.addProperty("sessionId", sessionId);
+        if (cwd != null && !cwd.isEmpty()) {
+            stdinInput.addProperty("cwd", cwd);
+        }
+        if (provider != null && !provider.isEmpty()) {
+            stdinInput.addProperty("provider", provider);
+        }
+
+        try {
+            PromptEnhancerProcessRunner.runWithRegisteredChannel(
+                    pb,
+                    processManager,
+                    channelId,
+                    gson.toJson(stdinInput),
+                    TITLE_TIMEOUT_SECONDS,
+                    READER_DRAIN_SECONDS,
+                    line -> handleStdoutLine(line, sessionId, titleListener));
+        } catch (Exception e) {
+            LOG.warn("[CliTitle] Title regeneration process failed: " + e.getMessage());
+        }
+    }
+
+    /** regeneration 路径的 title_generated 消费者(与聊天窗 callbackFacade 解耦)。 */
+    public interface TitleGeneratedListener {
+        void onTitleGenerated(String sessionId, String title);
+    }
+
+    /**
      * 解析 node 子进程 stdout 行。{@code session-title-service.js} 经
      * {@code emitTitleGenerated} 写出 {@code {type:'daemon', event:'title_generated',
-     * sessionId, title}} 行;捕获后下发 SESSION_TITLE 事件。
+     * sessionId, title}} 行;捕获后经 {@code listener} 回传。
      *
      * <p>注意:{@code type:'daemon'} 是前后端既有协议名(SDK daemon 模式移除前的遗留),
      * 仅为 stdout 行格式约定,值不可改——ai-bridge 侧 emit 与前端均依赖该字面量。
      */
-    private void handleStdoutLine(String line, String sessionId, SessionCallbackFacade callbackFacade) {
+    private void handleStdoutLine(String line, String sessionId, TitleGeneratedListener listener) {
         if (disposed) {
             return;
         }
@@ -265,20 +388,15 @@ public class CliSessionTitleService {
             if (title == null || title.isEmpty()) {
                 return;
             }
-            JsonObject payload = new JsonObject();
-            payload.addProperty("sessionId", sessionId);
-            payload.addProperty("title", title);
-            String payloadJson = gson.toJson(payload);
             LOG.info("[CliTitle] AI title generated for session " + sessionId + ": " + title);
             ApplicationManager.getApplication().invokeLater(() -> {
-                if (disposed || callbackFacade == null) {
+                if (disposed || listener == null) {
                     return;
                 }
                 try {
-                    callbackFacade.notifyProtocolEvent(
-                            DownstreamEvent.SESSION_TITLE.value(), payloadJson);
+                    listener.onTitleGenerated(sessionId, title);
                 } catch (Exception e) {
-                    LOG.warn("[CliTitle] Failed to dispatch SESSION_TITLE: " + e.getMessage());
+                    LOG.warn("[CliTitle] Failed to deliver generated title: " + e.getMessage());
                 }
             });
         } catch (Exception e) {

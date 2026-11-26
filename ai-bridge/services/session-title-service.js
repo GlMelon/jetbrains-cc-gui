@@ -286,10 +286,12 @@ async function callHaikuApi(userMessage, cwd) {
   const model = resolveHaikuModel();
   logTitleEvent('info', 'Calling Claude CLI for title generation, model: ' + model);
 
-  // Build the prompt for title generation
+  // Build the prompt for title generation. The input may be a single first
+  // message or a multi-turn conversation excerpt (regeneration), so the label
+  // stays neutral.
   const prompt = `Generate a concise title (3-7 words) for this coding session. The title must be in the SAME LANGUAGE as the user's message.
 
-User message:
+Conversation:
 ${userMessage.substring(0, 2000)}
 
 Return ONLY the title text, no JSON formatting, no quotes.`;
@@ -464,17 +466,22 @@ async function saveAiTitle(sessionId, title, cwd, provider) {
 
 /**
  * Generate and save an AI title for the session.
- * Called when a session turn ends successfully.
+ * Called when a session turn ends successfully, or on explicit regeneration.
  * Fire-and-forget: errors are logged to IDEA via structured events.
  *
  * @param {string} userMessage - The user's first message text (already extracted)
  * @param {string} sessionId - Session ID
  * @param {string|null} cwd - Working directory
  * @param {string|undefined} [provider] - 对话 provider id;仅 'claude' 落盘 ~/.claude/projects
+ * @param {{conversationText?: string, regenerate?: boolean}} [options]
+ *   - conversationText: 多轮对话文本;提供时替代 userMessage 作为生成输入(重生成路径)
+ *   - regenerate: 显式重生成 → 跳过用户全局开关与已有 ai-title 幂等检查(用户显式覆写意图)
  */
-export async function generateSessionTitle(userMessage, sessionId, cwd, provider) {
-  if (!userMessage || !userMessage.trim() || !sessionId) {
-    logTitleEvent('info', 'Skipping title generation: missing userMessage or sessionId');
+export async function generateSessionTitle(userMessage, sessionId, cwd, provider, options = {}) {
+  const { conversationText, regenerate = false } = options;
+  const titleInput = (conversationText && conversationText.trim()) || userMessage;
+  if (!titleInput || !titleInput.trim() || !sessionId) {
+    logTitleEvent('info', 'Skipping title generation: missing conversation input or sessionId');
     // Treat invalid input as "do not retry" — return true so callers don't
     // un-flag titleGenerationAttempted and re-trigger on the next turn.
     return true;
@@ -485,7 +492,7 @@ export async function generateSessionTitle(userMessage, sessionId, cwd, provider
     return true;
   }
 
-  if (!(await isTitleGenerationEnabled())) {
+  if (!regenerate && !(await isTitleGenerationEnabled())) {
     logTitleEvent('info', 'Skipping title generation: disabled in user settings');
     return true;
   }
@@ -495,7 +502,8 @@ export async function generateSessionTitle(userMessage, sessionId, cwd, provider
   // duplicate calls, but this check protects against edge cases where the guard
   // fails or the session file already has a title from another source.
   // 仅对 claude 有意义(落盘目标即幂等标记);非 claude 不落盘,检查空转。
-  if (provider === 'claude') {
+  // regenerate 路径不受此限:用户显式请求覆写。
+  if (!regenerate && provider === 'claude') {
     try {
       const sessionFile = getSessionFilePath(sessionId, cwd);
       if (await hasExistingAiTitle(sessionFile)) {
@@ -510,9 +518,9 @@ export async function generateSessionTitle(userMessage, sessionId, cwd, provider
   try {
     // Iterate by Unicode code point so we never split a surrogate pair
     // (e.g. CJK extension characters or emoji) when truncating.
-    let input = userMessage;
-    if (userMessage.length > MAX_CONVERSATION_TEXT) {
-      const codePoints = Array.from(userMessage);
+    let input = titleInput;
+    if (titleInput.length > MAX_CONVERSATION_TEXT) {
+      const codePoints = Array.from(titleInput);
       if (codePoints.length > MAX_CONVERSATION_TEXT) {
         input = codePoints.slice(-MAX_CONVERSATION_TEXT).join('');
       }
@@ -562,9 +570,12 @@ async function readStdin() {
  * 会话内路径(message-sender.js)通过 import 直接调
  * generateSessionTitle,不会触发此 main —— 由 import.meta.url 守卫隔离。
  *
- * stdin: { userMessage, sessionId, cwd, provider }
- *         provider 为对话 provider id(CliSessionTitleService 传 state.getProvider());
- *         仅 'claude' 会把 ai-title 落盘 ~/.claude/projects,其余只下发 UI 标题。
+ * stdin: { userMessage?, sessionId, cwd?, provider?, conversationText?, regenerate? }
+ *         userMessage 为首轮用户消息(自动标题路径);conversationText 提供时替代
+ *         userMessage 作为生成输入(重生成路径),regenerate=true 时跳过用户开关与
+ *         已有标题幂等检查。provider 为对话 provider id(CliSessionTitleService 传
+ *         state.getProvider());仅 'claude' 会把 ai-title 落盘 ~/.claude/projects,
+ *         其余只下发 UI 标题。
  * stdout: generateSessionTitle 内部经 emitTitleGenerated 写出 title_generated 事件行
  *         ({type:'daemon'} 为前后端契约字面量,保留不变),
  *         Java 侧 PromptEnhancerProcessRunner 的 lineHandler 解析该行并下发 SESSION_TITLE。
@@ -575,8 +586,8 @@ async function main() {
   try {
     const input = await readStdin();
     const data = JSON.parse(input);
-    const { userMessage, sessionId, cwd, provider } = data;
-    await generateSessionTitle(userMessage, sessionId, cwd, provider);
+    const { userMessage, sessionId, cwd, provider, conversationText, regenerate } = data;
+    await generateSessionTitle(userMessage, sessionId, cwd, provider, { conversationText, regenerate });
     process.exit(0);
   } catch (error) {
     logTitleEvent('error', 'CLI title generation main failed: '

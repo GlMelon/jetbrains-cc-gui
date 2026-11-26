@@ -1688,6 +1688,7 @@
     "tryOtherKeywords": "尝试其他搜索关键词",
     "deepSearchTooltip": "深度搜索（清空缓存后重新加载）",
     "editTitle": "编辑标题",
+    "regenerateTitle": "根据会话内容重新生成标题",
     "saveTitleButton": "保存",
     "cancelEditButton": "取消",
     "titleUpdated": "标题已更新",

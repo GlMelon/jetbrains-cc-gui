@@ -1148,6 +1148,7 @@
     "tryOtherKeywords": "Intente con otras palabras clave de búsqueda",
     "deepSearchTooltip": "Deep Search (clear cache and reload)",
     "editTitle": "Editar título",
+    "regenerateTitle": "Regenerar título a partir de la conversación",
     "saveTitleButton": "Guardar",
     "cancelEditButton": "Cancelar",
     "titleUpdated": "Título actualizado",

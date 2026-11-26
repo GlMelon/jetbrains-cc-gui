@@ -357,6 +357,7 @@ nodeService.setSessionId(sessionId);
         typedHandlers.add(new SetNodePathActionHandler());
         typedHandlers.add(new GetClaudeConfigDirActionHandler());
         typedHandlers.add(new SetClaudeConfigDirActionHandler());
+        typedHandlers.add(new RegenerateTitleActionHandler());
         typedHandlers.add(new ReadClipboardActionHandler());
         typedHandlers.add(new WriteClipboardActionHandler());
         typedHandlers.add(new CreateNewTabActionHandler());

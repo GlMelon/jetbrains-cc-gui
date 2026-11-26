@@ -1153,6 +1153,7 @@
     "tryOtherKeywords": "他の検索キーワードを試してください",
     "deepSearchTooltip": "Deep Search (clear cache and reload)",
     "editTitle": "タイトルを編集",
+    "regenerateTitle": "会話内容からタイトルを再生成",
     "saveTitleButton": "保存",
     "cancelEditButton": "キャンセル",
     "titleUpdated": "タイトルが更新されました",

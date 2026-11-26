@@ -81,6 +81,7 @@ public enum UpstreamAction implements ProtocolValue {
     SET_WORKING_DIRECTORY("set_working_directory"),
     GET_CLAUDE_CONFIG_DIR("get_claude_config_dir"),
     SET_CLAUDE_CONFIG_DIR("set_claude_config_dir"),
+    REGENERATE_TITLE("regenerate_title"),
 
     // ── Settings: Font ──
     GET_EDITOR_FONT_CONFIG("get_editor_font_config"),

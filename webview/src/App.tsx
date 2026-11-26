@@ -370,6 +370,7 @@ const App = () => {
     printSessionPdf,
     toggleFavoriteSession,
     updateHistoryTitle,
+    regenerateHistoryTitle,
     applyHistoryTitleLocal,
     handleHistoryArchiveResult,
     convertToCliSession,
@@ -701,6 +702,11 @@ const App = () => {
             updateHistoryTitle(currentSessionId, newTitle);
           }
         }}
+        onRegenerateTitle={() => {
+          if (currentSessionId) {
+            regenerateHistoryTitle(currentSessionId, currentProvider);
+          }
+        }}
       />
 
       <SessionCapabilitiesDrawer
@@ -827,6 +833,7 @@ const App = () => {
               onPrintSessionPdf={printSessionPdf}
               onToggleFavorite={toggleFavoriteSession}
               onUpdateTitle={updateHistoryTitle}
+              onRegenerateTitle={regenerateHistoryTitle}
               onConvertToCliSession={convertToCliSession}
             />
           </AnimatedView>

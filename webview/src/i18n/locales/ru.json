@@ -1156,6 +1156,7 @@
     "tryOtherKeywords": "Попробуйте другие ключевые слова",
     "deepSearchTooltip": "Глубокий поиск (сбросить кэш)",
     "editTitle": "Редактировать название",
+    "regenerateTitle": "Перегенерировать заголовок по содержанию диалога",
     "saveTitleButton": "Сохранить",
     "cancelEditButton": "Отмена",
     "titleUpdated": "Название обновлено",

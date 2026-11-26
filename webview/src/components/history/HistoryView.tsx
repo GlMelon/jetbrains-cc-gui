@@ -64,6 +64,7 @@ interface HistoryViewProps {
   onPrintSessionPdf: (sessionId: string, title: string) => void; // Print session to PDF via browser
   onToggleFavorite: (sessionId: string) => void; // Toggle favorite callback
   onUpdateTitle: (sessionId: string, newTitle: string) => void; // Update title callback
+  onRegenerateTitle?: (sessionId: string, provider?: string) => void; // Regenerate AI title callback
   onConvertToCliSession: (sessionId: string) => void; // Convert sidechain session to CLI session callback
 }
 
@@ -110,7 +111,7 @@ const deduplicateHistorySessions = (sessions: HistorySessionSummary[]) => {
   return Array.from(deduplicated.values());
 };
 
-const HistoryView = ({ historyData, currentProvider, currentSessionId, onLoadSession, onDeleteSession, onDeleteSessions, onArchiveSessions, onExportSession, onPrintSessionPdf, onToggleFavorite, onUpdateTitle, onConvertToCliSession }: HistoryViewProps) => {
+const HistoryView = ({ historyData, currentProvider, currentSessionId, onLoadSession, onDeleteSession, onDeleteSessions, onArchiveSessions, onExportSession, onPrintSessionPdf, onToggleFavorite, onUpdateTitle, onRegenerateTitle, onConvertToCliSession }: HistoryViewProps) => {
   const { t } = useTranslation();
   const [viewportHeight, setViewportHeight] = useState(() => window.innerHeight || 600);
   const [deletingSessionId, setDeletingSessionId] = useState<string | null>(null); // Session ID pending deletion
@@ -504,6 +505,7 @@ const HistoryView = ({ historyData, currentProvider, currentSessionId, onLoadSes
       onFavorite={handleFavoriteRequest}
       onCopySessionId={handleCopySessionId}
       onConvertToCliSession={handleConvertRequest}
+      onRegenerateTitle={onRegenerateTitle}
       animationIndex={index}
     />
   );

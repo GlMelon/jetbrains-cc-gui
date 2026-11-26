@@ -5,7 +5,7 @@ import { HISTORY_EXPORT_FORMAT } from '../../generated/protocol';
 import type { HistoryExportFormat } from '../../generated/protocol';
 import { extractCommandMessageContent } from '../../utils/messageUtils';
 import { ProviderModelIcon } from '../shared/ProviderModelIcon';
-import { EditIcon, DownloadIcon, FileCodeIcon, FileTextIcon, TrashIcon, StarIcon, StarFilledIcon, CheckIcon, CloseIcon, CopyIcon, XCircleIcon, TerminalArrowIcon, InboxIcon, codiconToIcon } from '../Icons';
+import { EditIcon, DownloadIcon, FileCodeIcon, FileTextIcon, TrashIcon, StarIcon, StarFilledIcon, CheckIcon, CloseIcon, CopyIcon, XCircleIcon, TerminalArrowIcon, InboxIcon, RefreshIcon, codiconToIcon } from '../Icons';
 
 // Module-level style constants (avoid breaking memoization)
 const PROVIDER_BADGE_STYLE: React.CSSProperties = {
@@ -85,6 +85,7 @@ interface HistoryListItemProps {
   onFavorite: (sessionId: string) => void;
   onCopySessionId: (sessionId: string) => void;
   onConvertToCliSession: (sessionId: string) => void;
+  onRegenerateTitle?: (sessionId: string, provider?: string) => void;
   animationIndex?: number;
   isDeleting?: boolean;
   onAnimationEnd?: (sessionId: string) => void;
@@ -116,6 +117,7 @@ export const HistoryListItem = memo(({
   onFavorite,
   onCopySessionId,
   onConvertToCliSession,
+  onRegenerateTitle,
   animationIndex = 0,
   isDeleting = false,
   onAnimationEnd,
@@ -283,6 +285,16 @@ export const HistoryListItem = memo(({
             >
               <EditIcon size={14} />
             </button>
+            {onRegenerateTitle && (
+              <button
+                className="history-edit-btn"
+                onClick={() => onRegenerateTitle(session.sessionId, session.provider)}
+                title={t('history.regenerateTitle')}
+                aria-label={t('history.regenerateTitle')}
+              >
+                <RefreshIcon size={14} />
+              </button>
+            )}
             <button
               className="history-export-btn"
               onClick={handleExportJson}

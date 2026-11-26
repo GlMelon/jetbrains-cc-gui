@@ -1647,6 +1647,7 @@
     "tryOtherKeywords": "Try other search keywords",
     "deepSearchTooltip": "Deep Search (clear cache and reload)",
     "editTitle": "Edit title",
+    "regenerateTitle": "Regenerate title from conversation",
     "saveTitleButton": "Save",
     "cancelEditButton": "Cancel",
     "titleUpdated": "Title updated",

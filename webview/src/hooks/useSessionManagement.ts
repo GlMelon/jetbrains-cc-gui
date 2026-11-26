@@ -67,6 +67,7 @@ interface UseSessionManagementReturn {
   printSessionPdf: (sessionId: string, title: string) => void;
   toggleFavoriteSession: (sessionId: string) => void;
   updateHistoryTitle: (sessionId: string, newTitle: string) => void;
+  regenerateHistoryTitle: (sessionId: string, provider?: string) => void;
   applyHistoryTitleLocal: (sessionId: string, newTitle: string) => void;
   convertToCliSession: (sessionId: string) => void;
 }
@@ -494,7 +495,6 @@ export function useSessionManagement({
     // Send update title request to backend
     const updateData = JSON.stringify({ sessionId, customTitle: newTitle });
     sendAction(UPSTREAM.UPDATE_TITLE, updateData);
-
     // Immediately update frontend state
     if (historyData && historyData.sessions) {
       const updatedSessions = historyData.sessions.map(session => {
@@ -516,6 +516,12 @@ export function useSessionManagement({
       addToast(t('history.titleUpdated'), 'success');
     }
   }, [historyData, setHistoryData, addToast, t]);
+
+  // Regenerate the AI title from the session transcript (backend reads the
+  // native records; the result arrives via the SESSION_TITLE event).
+  const regenerateHistoryTitle = useCallback((sessionId: string, provider?: string) => {
+    sendAction(UPSTREAM.REGENERATE_TITLE, JSON.stringify({ sessionId, provider }));
+  }, []);
 
   // AI-generated titles are already persisted by saveAiTitle to the JSONL
   // session file. This skips the round-trip through the customTitle endpoint,
@@ -575,6 +581,7 @@ export function useSessionManagement({
     printSessionPdf,
     toggleFavoriteSession,
     updateHistoryTitle,
+    regenerateHistoryTitle,
     applyHistoryTitleLocal,
     convertToCliSession,
   };
