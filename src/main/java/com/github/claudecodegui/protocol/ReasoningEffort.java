@@ -33,6 +33,8 @@ public enum ReasoningEffort implements ProtocolValue {
     HIGH("high"),
     XHIGH("xhigh"),
     MAX("max"),
+    /** Codex 原生委派档(native delegation effort);Claude 侧无此别名。 */
+    ULTRA("ultra"),
     ;
 
     private final String value;

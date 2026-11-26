@@ -45,10 +45,16 @@ public final class ReasoningCapabilities {
                 levels(ReasoningEffort.LOW, ReasoningEffort.MEDIUM, ReasoningEffort.HIGH,
                         ReasoningEffort.XHIGH),
                 List.of(
+                        new ModelRule("gpt-6", levels(ReasoningEffort.LOW, ReasoningEffort.MEDIUM,
+                                ReasoningEffort.HIGH, ReasoningEffort.XHIGH, ReasoningEffort.MAX,
+                                ReasoningEffort.ULTRA)),
+                        new ModelRule("gpt-5.6", levels(ReasoningEffort.LOW, ReasoningEffort.MEDIUM,
+                                ReasoningEffort.HIGH, ReasoningEffort.XHIGH, ReasoningEffort.MAX,
+                                ReasoningEffort.ULTRA)),
+                        new ModelRule("gpt-5.2", levels(ReasoningEffort.LOW, ReasoningEffort.MEDIUM,
+                                ReasoningEffort.HIGH, ReasoningEffort.XHIGH, ReasoningEffort.ULTRA)),
                         new ModelRule("gpt-5.1", levels(ReasoningEffort.NONE, ReasoningEffort.LOW,
                                 ReasoningEffort.MEDIUM, ReasoningEffort.HIGH)),
-                        new ModelRule("gpt-5.2", levels(ReasoningEffort.LOW, ReasoningEffort.MEDIUM,
-                                ReasoningEffort.HIGH, ReasoningEffort.XHIGH)),
                         new ModelRule("gpt-5", levels(ReasoningEffort.MINIMAL, ReasoningEffort.LOW,
                                 ReasoningEffort.MEDIUM, ReasoningEffort.HIGH)))));
         entries.put(ProviderType.GROK.value(), new ProviderEntry(

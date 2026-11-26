@@ -259,6 +259,12 @@
         "disabled": "關 — 僅列出目前目錄下記錄的工作階段",
         "hint": "以 Git remote 識別同一儲存庫其他 clone/worktree 中記錄的工作階段並列出;載入前會確認,並還原到其原始目錄。"
       },
+      "claudeUltracode": {
+        "label": "Claude Ultracode",
+        "enabled": "開 — 新的 claude 輪次啟用原生工作流程委派",
+        "disabled": "關 — 標準 claude 輪次",
+        "hint": "以原生 Ultracode 設定執行 claude(經 workflows 委派任務)。需要 Claude Code 2.1.284+;舊版本 CLI 會忽略該設定。下一輪起生效。"
+      },
       "description": "配置頁面主題、語言和 Node.js 執行環境",
       "tabs": {
         "appearance": "外觀",

@@ -258,6 +258,12 @@
         "disabled": "Off — only sessions recorded under the current directory are listed",
         "hint": "Lists sessions recorded in other clones/worktrees of the same repository (matched by Git remote). Loading one asks for confirmation and restores it in its original directory."
       },
+      "claudeUltracode": {
+        "label": "Claude Ultracode",
+        "enabled": "On",
+        "disabled": "Off",
+        "hint": "Runs claude with the native Ultracode setting (task delegation via workflows). Requires Claude Code 2.1.284+."
+      },
       "description": "पेज थीम, भाषा और Node.js रनटाइम वातावरण कॉन्फ़िगर करें",
       "tabs": {
         "appearance": "दिखावट",

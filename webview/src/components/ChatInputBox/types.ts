@@ -486,6 +486,12 @@ export const REASONING_LEVELS: ReasoningInfo[] = [
     icon: 'codicon-rocket',
     description: 'Maximum reasoning depth',
   },
+  {
+    id: 'ultra',
+    label: 'Ultra',
+    icon: 'codicon-organization',
+    description: 'Maximum reasoning with automatic task delegation',
+  },
 ];
 
 // ============================================================

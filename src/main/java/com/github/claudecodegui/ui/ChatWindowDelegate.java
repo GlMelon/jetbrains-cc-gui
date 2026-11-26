@@ -420,6 +420,8 @@ nodeService.setSessionId(sessionId);
         typedHandlers.add(new SetMcpGatewayEnabledActionHandler(projectConfigHandler));
         typedHandlers.add(new GetSessionGitMatchingEnabledActionHandler(projectConfigHandler));
         typedHandlers.add(new SetSessionGitMatchingEnabledActionHandler(projectConfigHandler));
+        typedHandlers.add(new GetClaudeUltracodeEnabledActionHandler(projectConfigHandler));
+        typedHandlers.add(new SetClaudeUltracodeEnabledActionHandler(projectConfigHandler));
         typedHandlers.add(new GetCliPersistentEnabledActionHandler(projectConfigHandler));
         typedHandlers.add(new ClaudePlanUsageActionHandler());
         typedHandlers.add(new DshHostActionHandlers.GetDshStatusActionHandler());

@@ -37,15 +37,20 @@ public class ReasoningCapabilitiesTest {
                 ReasoningCapabilities.levelsFor(ProviderType.CODEX.value(), "gpt-5.1"));
         assertEquals(List.of("none", "low", "medium", "high"),
                 ReasoningCapabilities.levelsFor(ProviderType.CODEX.value(), "gpt-5.1-codex-mini"));
-        // gpt-5.2 → [low, medium, high, xhigh]
-        assertEquals(List.of("low", "medium", "high", "xhigh"),
+        // gpt-5.2 → [low, medium, high, xhigh, ultra](新代次含原生 ultra 委派档)
+        assertEquals(List.of("low", "medium", "high", "xhigh", "ultra"),
                 ReasoningCapabilities.levelsFor(ProviderType.CODEX.value(), "gpt-5.2"));
         // gpt-5(无后缀)→ [minimal, low, medium, high];最长前缀优先,不误中 gpt-5.1/gpt-5.2
         assertEquals(List.of("minimal", "low", "medium", "high"),
                 ReasoningCapabilities.levelsFor(ProviderType.CODEX.value(), "gpt-5"));
-        // 未知 codex 模型 → provider 默认集
-        assertEquals(List.of("low", "medium", "high", "xhigh"),
+        // gpt-6 → [low..max, ultra](新代次全量档);最长前缀优先,不误中 gpt-5.x
+        assertEquals(List.of("low", "medium", "high", "xhigh", "max", "ultra"),
                 ReasoningCapabilities.levelsFor(ProviderType.CODEX.value(), "gpt-6"));
+        assertEquals(List.of("low", "medium", "high", "xhigh", "max", "ultra"),
+                ReasoningCapabilities.levelsFor(ProviderType.CODEX.value(), "gpt-6-sol"));
+        // 真正未知的 codex 模型 → provider 默认集
+        assertEquals(List.of("low", "medium", "high", "xhigh"),
+                ReasoningCapabilities.levelsFor(ProviderType.CODEX.value(), "gpt-99-unknown"));
     }
 
     @Test

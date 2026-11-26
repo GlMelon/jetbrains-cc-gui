@@ -53,6 +53,7 @@ public class CodemossSettingsService {
     private static final String DEFAULT_AI_FEATURE_OPENCODE_MODEL = "";
     private static final String USER_LANGUAGE_CONFIG_KEY = "language";
     private static final String SESSION_GIT_MATCHING_CONFIG_KEY = "sessionGitRepositoryMatchingEnabled";
+    private static final String CLAUDE_ULTRACODE_CONFIG_KEY = "claudeUltracodeEnabled";
 
     private final Gson gson;
     private final PasswordStore passwordStore;
@@ -1107,6 +1108,25 @@ public class CodemossSettingsService {
         config.addProperty(SESSION_GIT_MATCHING_CONFIG_KEY, enabled);
         writeConfig(config);
         LOG.info("[CodemossSettings] Set session git repository matching: " + enabled);
+    }
+
+    /**
+     * Whether new claude CLI turns run with the native Ultracode setting (workflow
+     * delegation, CLI ≥ 2.1.284). Applied through the injected {@code --settings}
+     * file; older CLIs ignore the unknown key.
+     */
+    public boolean getClaudeUltracodeEnabled() throws IOException {
+        JsonObject config = readConfig();
+        return config.has(CLAUDE_ULTRACODE_CONFIG_KEY)
+                && !config.get(CLAUDE_ULTRACODE_CONFIG_KEY).isJsonNull()
+                && config.get(CLAUDE_ULTRACODE_CONFIG_KEY).getAsBoolean();
+    }
+
+    public void setClaudeUltracodeEnabled(boolean enabled) throws IOException {
+        JsonObject config = readConfig();
+        config.addProperty(CLAUDE_ULTRACODE_CONFIG_KEY, enabled);
+        writeConfig(config);
+        LOG.info("[CodemossSettings] Set claude ultracode: " + enabled);
     }
 
     // ==================== Prompt Enhancer Config Management ====================

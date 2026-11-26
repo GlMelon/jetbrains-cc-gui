@@ -15,6 +15,7 @@ const REASONING_GAUGE_LEVEL: Record<ReasoningEffort, 0 | 1 | 2 | 3 | 4> = {
   high: 2,
   xhigh: 3,
   max: 4,
+  ultra: 4,
 };
 
 const RELATIVE_INLINE_BLOCK_STYLE: React.CSSProperties = { position: 'relative', display: 'inline-block' };

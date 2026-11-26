@@ -145,6 +145,9 @@ export function useSettingsBasicActions({
   // History Git remote identity matching toggle (default: false; opt-in cross-checkout matches)
   const [sessionGitMatchingEnabled, setSessionGitMatchingEnabled] = useState<boolean>(false);
 
+  // Claude native Ultracode toggle (default: false; CLI ≥ 2.1.284 applies it via --settings)
+  const [claudeUltracodeEnabled, setClaudeUltracodeEnabled] = useState<boolean>(false);
+
   // AI session title generation toggle (default: true)
   const [aiTitleGenerationEnabled, setAiTitleGenerationEnabled] = useState<boolean>(true);
 
@@ -360,6 +363,13 @@ export function useSettingsBasicActions({
     setSessionGitMatchingEnabled(enabled);
     const payload = { sessionGitMatchingEnabled: enabled };
     sendAction(UPSTREAM.SET_SESSION_GIT_MATCHING_ENABLED, JSON.stringify(payload));
+  }, []);
+
+  // Claude Ultracode toggle handler — 纯配置写入,下一轮 claude CLI spawn 时经 --settings 生效
+  const handleClaudeUltracodeEnabledChange = useCallback((enabled: boolean) => {
+    setClaudeUltracodeEnabled(enabled);
+    const payload = { claudeUltracodeEnabled: enabled };
+    sendAction(UPSTREAM.SET_CLAUDE_ULTRACODE_ENABLED, JSON.stringify(payload));
   }, []);
 
   // CLI persistent sessions toggle change handler — 关闭回收 IDLE 长驻进程回 one-shot,开启无需预热
@@ -593,6 +603,9 @@ export function useSettingsBasicActions({
     sessionGitMatchingEnabled,
     setSessionGitMatchingEnabled,
     handleSessionGitMatchingEnabledChange,
+    claudeUltracodeEnabled,
+    setClaudeUltracodeEnabled,
+    handleClaudeUltracodeEnabledChange,
     cliPersistentEnabled,
     setCliPersistentEnabled,
     handleCliPersistentEnabledChange,

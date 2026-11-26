@@ -55,8 +55,16 @@ public class ReasoningEffortResolverTest {
 
     @Test
     public void illegalRequestedValueReturnsNull() {
-        assertNull(ReasoningEffortResolver.clamp("ultra", CODEX_DEFAULT));
+        // "ultra" 自 ULTRA 档加入词表后已是合法值(见 ultraClampsDownWhenUnsupported),
+        // 非法值仅剩未登记词表外的输入。
         assertNull(ReasoningEffortResolver.clamp("off", CODEX_DEFAULT));
+        assertNull(ReasoningEffortResolver.clamp("bogus", CODEX_DEFAULT));
+    }
+
+    @Test
+    public void ultraClampsDownWhenUnsupported() {
+        // ultra(7) 不在 codex 默认集 → 取严格小于 ultra 的最高支持档 xhigh(5)
+        assertEquals("xhigh", ReasoningEffortResolver.clamp("ultra", CODEX_DEFAULT));
     }
 
     @Test
@@ -69,7 +77,7 @@ public class ReasoningEffortResolverTest {
     public void illegalEntriesInSupportedListAreIgnored() {
         // 非法支持项被过滤,不参与 clamp
         assertEquals("medium", ReasoningEffortResolver.clamp("high", List.of("medium", "bogus")));
-        // 全部非法 → 视同空列表
-        assertNull(ReasoningEffortResolver.clamp("high", List.of("bogus", "ultra")));
+        // 全部非法 → 视同空列表("bogus" 未登记词表)
+        assertNull(ReasoningEffortResolver.clamp("high", List.of("bogus", "off")));
     }
 }

@@ -258,6 +258,12 @@
         "disabled": "オフ — 現在のディレクトリで記録されたセッションのみ表示",
         "hint": "Git remote によって同一リポジトリの他の clone/worktree で記録されたセッションを表示します。読み込み前に確認し、元のディレクトリで復元します。"
       },
+      "claudeUltracode": {
+        "label": "Claude Ultracode",
+        "enabled": "オン — 新しい claude ターンはネイティブのワークフロー委譲で実行",
+        "disabled": "オフ — 標準の claude ターン",
+        "hint": "ネイティブな Ultracode 設定で claude を実行します(workflows によるタスク委譲)。Claude Code 2.1.284+ が必要で、旧 CLI はこの設定を無視します。次のターンから適用。"
+      },
       "description": "ページテーマ、言語、Node.js環境を設定",
       "tabs": {
         "appearance": "外観",

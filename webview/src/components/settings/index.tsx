@@ -218,6 +218,8 @@ const SettingsView = ({
     handleMcpGatewayEnabledChange,
     sessionGitMatchingEnabled,
     handleSessionGitMatchingEnabledChange,
+    claudeUltracodeEnabled,
+    handleClaudeUltracodeEnabledChange,
     cliPersistentEnabled,
     setCliPersistentEnabled,
     handleCliPersistentEnabledChange,
@@ -595,6 +597,8 @@ const SettingsView = ({
               onMcpGatewayEnabledChange={handleMcpGatewayEnabledChange}
               sessionGitMatchingEnabled={sessionGitMatchingEnabled}
               onSessionGitMatchingEnabledChange={handleSessionGitMatchingEnabledChange}
+              claudeUltracodeEnabled={claudeUltracodeEnabled}
+              onClaudeUltracodeEnabledChange={handleClaudeUltracodeEnabledChange}
               cliPersistentEnabled={cliPersistentEnabled}
               onCliPersistentEnabledChange={handleCliPersistentEnabledChange}
               statusBarWidgetEnabled={statusBarWidgetEnabled}

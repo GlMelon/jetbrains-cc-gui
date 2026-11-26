@@ -258,6 +258,12 @@
         "disabled": "끔 — 현재 디렉터리에서 기록된 세션만 표시",
         "hint": "Git remote로 동일 저장소의 다른 clone/worktree에서 기록된 세션을 표시합니다. 불러오기 전 확인하며 원래 디렉터리에서 복원합니다."
       },
+      "claudeUltracode": {
+        "label": "Claude Ultracode",
+        "enabled": "켬 — 새 claude 턴이 네이티브 워크플로 위임으로 실행됨",
+        "disabled": "끔 — 표준 claude 턴",
+        "hint": "네이티브 Ultracode 설정으로 claude를 실행합니다(workflows를 통한 작업 위임). Claude Code 2.1.284+ 필요, 구버전 CLI는 무시합니다. 다음 턴부터 적용."
+      },
       "description": "페이지 테마, 언어 및 Node.js 환경 설정",
       "tabs": {
         "appearance": "모양",

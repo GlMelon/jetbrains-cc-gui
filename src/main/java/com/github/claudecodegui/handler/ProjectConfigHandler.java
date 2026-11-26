@@ -860,6 +860,28 @@ public class ProjectConfigHandler {
         }
     }
 
+    /** Claude Ultracode 开关读取(默认关闭;CLI ≥ 2.1.284 才生效,旧 CLI 忽略该设置键)。 */
+    public void handleGetClaudeUltracodeEnabled() {
+        respondWithJson(DownstreamEvent.CONFIG_CLAUDE_ULTRACODE.value(),
+            () -> jsonOf("claudeUltracodeEnabled", settingsService.getClaudeUltracodeEnabled()),
+            jsonOf("claudeUltracodeEnabled", false),
+            "Failed to get claude ultracode enabled");
+    }
+
+    /** Claude Ultracode 开关写入(存盘 + 下行回灌;下一轮 claude CLI spawn 时经 --settings 生效)。 */
+    public void handleSetClaudeUltracodeEnabled(String content) {
+        try {
+            JsonObject json = gson.fromJson(content, JsonObject.class);
+            boolean enabled = readBoolean(json, "claudeUltracodeEnabled", false);
+            settingsService.setClaudeUltracodeEnabled(enabled);
+            LOG.info("[ProjectConfigHandler] Set claude ultracode enabled: " + enabled);
+            pushJson(DownstreamEvent.CONFIG_CLAUDE_ULTRACODE.value(), jsonOf("claudeUltracodeEnabled", enabled));
+        } catch (Exception e) {
+            LOG.error("[ProjectConfigHandler] Failed to set claude ultracode enabled: " + e.getMessage(), e);
+            showError("Failed to save claude ultracode config");
+        }
+    }
+
     /**
      * 行为菜单 CLI 长驻会话开关写入。
      * 存盘 + 下行回灌 + 副作用:关闭时立即回收 IDLE 长驻进程(STREAMING 轮自然收尾后

@@ -258,6 +258,12 @@
         "disabled": "Desativado — apenas sessões gravadas no diretório atual são listadas",
         "hint": "Lista sessões gravadas em outros clones/worktrees do mesmo repositório (correspondidas pelo remote Git). Ao abrir, pede confirmação e restaura no diretório original."
       },
+      "claudeUltracode": {
+        "label": "Claude Ultracode",
+        "enabled": "Ativado — novos turnos do claude executam com delegação nativa de workflows",
+        "disabled": "Desativado — turnos padrão do claude",
+        "hint": "Executa o claude com a configuração nativa Ultracode (delegação de tarefas via workflows). Requer Claude Code 2.1.284+; versões antigas ignoram. Vale a partir do próximo turno."
+      },
       "description": "Configurar tema da página, idioma e ambiente Node.js",
       "tabs": {
         "appearance": "Aparência",

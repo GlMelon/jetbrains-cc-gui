@@ -47,6 +47,7 @@ export interface SettingsWindowCallbacksDeps {
   setCommitGenerationEnabled?: (enabled: boolean) => void;
   setMcpGatewayEnabled?: (enabled: boolean) => void;
   setSessionGitMatchingEnabled?: (enabled: boolean) => void;
+  setClaudeUltracodeEnabled?: (enabled: boolean) => void;
   setCliPersistentEnabled?: (enabled: boolean) => void;
   setAiTitleGenerationEnabled?: (enabled: boolean) => void;
   setStatusBarWidgetEnabled?: (enabled: boolean) => void;
@@ -387,6 +388,16 @@ export function useSettingsWindowCallbacks(deps: SettingsWindowCallbacksDeps) {
       }
     }));
 
+    // Claude Ultracode config callback
+    unsubs.push(subscribeEvent(DOWNSTREAM.CONFIG_CLAUDE_ULTRACODE, (jsonStr) => {
+      try {
+        const data = JSON.parse(jsonStr as string);
+        d().setClaudeUltracodeEnabled?.(data.claudeUltracodeEnabled ?? false);
+      } catch (error) {
+        console.error('[SettingsView] Failed to parse claude ultracode config:', error);
+      }
+    }));
+
     // CLI persistent sessions config callback
     unsubs.push(subscribeEvent(DOWNSTREAM.CONFIG_CLI_PERSISTENT, (jsonStr) => {
       try {
@@ -604,6 +615,7 @@ export function useSettingsWindowCallbacks(deps: SettingsWindowCallbacksDeps) {
     sendAction(UPSTREAM.GET_COMMIT_GENERATION_ENABLED);
     sendAction(UPSTREAM.GET_MCP_GATEWAY_ENABLED);
     sendAction(UPSTREAM.GET_SESSION_GIT_MATCHING_ENABLED);
+    sendAction(UPSTREAM.GET_CLAUDE_ULTRACODE_ENABLED);
     sendAction(UPSTREAM.GET_CLI_PERSISTENT_ENABLED);
     sendAction(UPSTREAM.GET_AI_TITLE_GENERATION_ENABLED);
     sendAction(UPSTREAM.GET_STATUS_BAR_WIDGET_ENABLED);

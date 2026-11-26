@@ -35,6 +35,8 @@ const BehaviorTab = ({
   onMcpGatewayEnabledChange = () => {},
   sessionGitMatchingEnabled = false,
   onSessionGitMatchingEnabledChange = () => {},
+  claudeUltracodeEnabled = false,
+  onClaudeUltracodeEnabledChange = () => {},
   cliPersistentEnabled = true,
   onCliPersistentEnabledChange = () => {},
   statusBarWidgetEnabled = true,
@@ -68,6 +70,8 @@ const BehaviorTab = ({
   onMcpGatewayEnabledChange?: (enabled: boolean) => void;
   sessionGitMatchingEnabled?: boolean;
   onSessionGitMatchingEnabledChange?: (enabled: boolean) => void;
+  claudeUltracodeEnabled?: boolean;
+  onClaudeUltracodeEnabledChange?: (enabled: boolean) => void;
   cliPersistentEnabled?: boolean;
   onCliPersistentEnabledChange?: (enabled: boolean) => void;
   statusBarWidgetEnabled?: boolean;
@@ -318,6 +322,32 @@ const BehaviorTab = ({
         <small className={styles.formHint}>
           <InfoIcon size={16} />
           <span>{t('settings.basic.sessionGitMatching.hint')}</span>
+        </small>
+      </div>
+
+      {/* Claude Ultracode toggle — 原生工作流委派(CLI ≥ 2.1.284;经注入的 --settings 生效) */}
+      <div className={styles.streamingSection}>
+        <div className={styles.fieldHeader}>
+          <SparklesIcon size={16} />
+          <span className={styles.fieldLabel}>{t('settings.basic.claudeUltracode.label')}</span>
+        </div>
+        <label className={styles.toggleWrapper}>
+          <input
+            type="checkbox"
+            className={styles.toggleInput}
+            checked={claudeUltracodeEnabled}
+            onChange={(e) => onClaudeUltracodeEnabledChange(e.target.checked)}
+          />
+          <span className={styles.toggleSlider} />
+          <span className={styles.toggleLabel}>
+            {claudeUltracodeEnabled
+              ? t('settings.basic.claudeUltracode.enabled')
+              : t('settings.basic.claudeUltracode.disabled')}
+          </span>
+        </label>
+        <small className={styles.formHint}>
+          <InfoIcon size={16} />
+          <span>{t('settings.basic.claudeUltracode.hint')}</span>
         </small>
       </div>
 

@@ -633,6 +633,12 @@
         "disabled": "关 — 仅列出当前目录下记录的会话",
         "hint": "按 Git remote 识别同一仓库的其他克隆/worktree 中记录的会话并列出;加载前会确认,并恢复到其原目录。"
       },
+      "claudeUltracode": {
+        "label": "Claude Ultracode",
+        "enabled": "开 — 新的 claude 轮次启用原生工作流委派",
+        "disabled": "关 — 标准 claude 轮次",
+        "hint": "以原生 Ultracode 设置运行 claude(经 workflows 委派任务)。需要 Claude Code 2.1.284+;旧版本 CLI 会忽略该设置。下一轮起生效。"
+      },
       "cliPersistent": {
         "label": "CLI 长驻会话",
         "enabled": "已开启",

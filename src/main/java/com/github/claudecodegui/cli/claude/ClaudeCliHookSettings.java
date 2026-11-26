@@ -2,6 +2,7 @@ package com.github.claudecodegui.cli.claude;
 
 import com.github.claudecodegui.bridge.NodeService;
 import com.github.claudecodegui.cli.common.CliSettings;
+import com.github.claudecodegui.settings.CodemossSettingsService;
 import com.github.claudecodegui.util.GsonHolder;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
@@ -65,7 +66,8 @@ final class ClaudeCliHookSettings {
                 return null;
             }
             long timeoutMs = CliSettings.getClaudePermissionSafetyNetMs();
-            String content = buildSettingsJson(nodeExec, hookScript.getAbsolutePath(), timeoutMs);
+            boolean ultracode = CodemossSettingsService.getInstance().getClaudeUltracodeEnabled();
+            String content = buildSettingsJson(nodeExec, hookScript.getAbsolutePath(), timeoutMs, ultracode);
 
             Path settingsFile = new File(System.getProperty("java.io.tmpdir"), SETTINGS_FILE_NAME).toPath();
             writeIfChanged(settingsFile, content);
@@ -84,7 +86,8 @@ final class ClaudeCliHookSettings {
      * hook subprocess before the user decides — it is set to the permission safety-net
      * window, which already bakes in the dialog timeout + buffer.
      */
-    private static String buildSettingsJson(String nodeExec, String hookScriptPath, long timeoutMs) {
+    private static String buildSettingsJson(String nodeExec, String hookScriptPath, long timeoutMs,
+            boolean ultracode) {
         String command = normalizePath(nodeExec) + " \"" + normalizePath(hookScriptPath) + "\"";
 
         JsonObject hook = new JsonObject();
@@ -110,6 +113,12 @@ final class ClaudeCliHookSettings {
 
         JsonObject root = new JsonObject();
         root.add("hooks", hooksRoot);
+        if (ultracode) {
+            // Native Claude Code workflow setting (CLI ≥ 2.1.284; older CLIs ignore the
+            // unknown settings key). Carried on the SAME --settings file as the hook so
+            // the single-injection contract of the spawn path is preserved.
+            root.addProperty("ultracode", true);
+        }
 
         Gson gson = GsonHolder.GSON;
         return gson.toJson(root);
