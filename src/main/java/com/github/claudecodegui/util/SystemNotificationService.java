@@ -2,9 +2,12 @@ package com.github.claudecodegui.util;
 
 import com.github.claudecodegui.i18n.ClaudeCodeGuiBundle;
 import com.github.claudecodegui.settings.CodemossSettingsService;
+import com.intellij.icons.AllIcons;
 import com.intellij.notification.Notification;
 import com.intellij.notification.NotificationGroupManager;
 import com.intellij.notification.NotificationType;
+import com.intellij.openapi.actionSystem.AnAction;
+import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.components.Service;
 import com.intellij.openapi.diagnostic.Logger;
@@ -31,6 +34,9 @@ public class SystemNotificationService {
     // CJK and Latin scripts, avoiding HTML JLabel height-measurement issues
     // that can clip wrapped titles inside BoxLayout.
     private static final int MAX_TITLE_LENGTH = 35;
+    // The tab subtitle is a single platform-rendered line; this cap keeps a very
+    // long custom tab name from bloating the notification balloon.
+    private static final int MAX_TAB_NAME_LENGTH = 40;
     private static final int MESSAGE_ELLIPSIS_TAIL = 3;
 
     /**
@@ -87,19 +93,35 @@ public class SystemNotificationService {
      * @param message message
      */
     public void showVisualNotificationToast(@NotNull Project project, @Nullable String title, String message) {
-        showVisualNotificationToast(project, title, message, isTaskCompletionEnabled());
+        showVisualNotificationToast(project, title, message, null);
+    }
+
+    /**
+     * Show visual notification window with an explicit dynamic title and source tab.
+     * When {@code title} is null/blank, the i18n default
+     * {@code notifier.taskComplete.title} is used.
+     *
+     * @param source the chat tab the notification belongs to, or {@code null} when it
+     *               does not come from a tab; see {@link NotificationSource}
+     */
+    public void showVisualNotificationToast(@NotNull Project project, @Nullable String title, String message,
+                                            @Nullable NotificationSource source) {
+        showVisualNotificationToast(project, title, message, source, isTaskCompletionEnabled());
     }
 
     /**
      * Show the AskUserQuestion reminder toast. Gated by the
      * {@code askUserQuestionNotificationEnabled} setting (opt-in, default false).
-     * Reuses the same slide-in toast window as the task-completion notification so
+     * Reuses the same notification channel as the task-completion notification so
      * the visual effect matches it exactly.
+     *
+     * @param source the chat tab that is waiting for an answer, or {@code null}
      */
-    public void showAskUserQuestionReminderToast(@NotNull Project project) {
+    public void showAskUserQuestionReminderToast(@NotNull Project project, @Nullable NotificationSource source) {
         showVisualNotificationToast(project,
             ClaudeCodeGuiBundle.message("notifier.askUserQuestion.title"),
             ClaudeCodeGuiBundle.message("notifier.askUserQuestion.message"),
+            source,
             isAskUserQuestionEnabled());
     }
 
@@ -109,7 +131,8 @@ public class SystemNotificationService {
      * accidentally drive another feature's toast.
      */
     private void showVisualNotificationToast(@NotNull Project project, @Nullable String title,
-                                             String message, boolean enabled) {
+                                             String message, @Nullable NotificationSource source,
+                                             boolean enabled) {
         ApplicationManager.getApplication().invokeLater(() -> {
             if (project.isDisposed()) {
                 return;
@@ -120,8 +143,9 @@ public class SystemNotificationService {
                 }
                 String resolvedTitle = sanitizeTitle(title);
                 String resolvedMessage = sanitizeMessage(message);
+                String tabName = source == null ? null : sanitizeTabName(source.tabName());
 
-                showIdeNativeNotification(project, resolvedTitle, resolvedMessage);
+                showIdeNativeNotification(project, resolvedTitle, resolvedMessage, tabName, source);
             } catch (Exception e) {
                 LOG.warn("[SystemNotification] Failed to show visual notification: " + e.getMessage(), e);
             }
@@ -170,6 +194,14 @@ public class SystemNotificationService {
         return truncate(chosen, MAX_TITLE_LENGTH);
     }
 
+    /** Truncated tab name for the notification subtitle; blank collapses to null. */
+    private static String sanitizeTabName(@Nullable String raw) {
+        if (raw == null || raw.trim().isEmpty()) {
+            return null;
+        }
+        return truncate(raw.trim(), MAX_TAB_NAME_LENGTH);
+    }
+
     /**
      * Truncate text to max length (by code points).
      *
@@ -187,16 +219,45 @@ public class SystemNotificationService {
     }
 
     /**
-     * Show Ide Native Notification
+     * Show Ide Native Notification. The source tab name rides the platform subtitle
+     * and the source's focus action becomes a notification action, so clicking it
+     * lands the user on the tab that raised the toast (activating the toolwindow
+     * tab also raises the IDE window, matching the upstream click behaviour).
      *
      * @param project project
      * @param title title
      * @param message message
+     * @param tabName source tab name for the subtitle, or null
+     * @param source full notification source, or null
      */
-    private void showIdeNativeNotification(@NotNull Project project, String title, String message) {
+    private void showIdeNativeNotification(@NotNull Project project, String title, String message,
+                                           @Nullable String tabName, @Nullable NotificationSource source) {
         Notification notification = NotificationGroupManager.getInstance()
             .getNotificationGroup("AI Code GUI Notifications")
             .createNotification(title, message, NotificationType.INFORMATION);
+        if (tabName != null) {
+            notification.setSubtitle(tabName);
+        }
+        if (source != null && source.focusAction() != null) {
+            notification.addAction(new AnAction(
+                ClaudeCodeGuiBundle.message("notifier.taskComplete.clickToOpen"),
+                ClaudeCodeGuiBundle.message("notifier.taskComplete.clickToOpen"),
+                AllIcons.Actions.MoveTo2) {
+                @Override
+                public void actionPerformed(@NotNull AnActionEvent e) {
+                    ApplicationManager.getApplication().invokeLater(() -> {
+                        if (project.isDisposed()) {
+                            return;
+                        }
+                        try {
+                            source.focusAction().run();
+                        } catch (Exception ex) {
+                            LOG.debug("[SystemNotification] Failed to focus the source tab: " + ex.getMessage());
+                        }
+                    });
+                }
+            });
+        }
         notification.notify(project);
     }
 }

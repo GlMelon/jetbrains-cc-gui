@@ -3,6 +3,7 @@ package com.github.claudecodegui.notifications;
 import com.github.claudecodegui.common.CommonConstants;
 import com.github.claudecodegui.i18n.ClaudeCodeGuiBundle;
 import com.github.claudecodegui.session.ClaudeSession;
+import com.github.claudecodegui.util.NotificationSource;
 import com.github.claudecodegui.util.SystemNotificationService;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -67,9 +68,20 @@ public class ClaudeNotifier {
      * default ({@code notifier.taskComplete.title}).
      */
     public static void showTaskCompletionSuccess(@NotNull Project project, @Nullable String title, String message) {
+        showTaskCompletionSuccess(project, title, message, null);
+    }
+
+    /**
+     * Task completion notification bound to its chat tab: the toast shows the tab
+     * name as its subtitle and offers a focus action for it (see
+     * {@link NotificationSource}). Callers not tied to a chat tab (agent
+     * import/export, commit generation) keep using the source-less overload.
+     */
+    public static void showTaskCompletionSuccess(@NotNull Project project, @Nullable String title, String message,
+                                                 @Nullable NotificationSource source) {
         show(project, "Claude [OK]", message, 5000);
         // Show the task completion visual notification toast
-        SystemNotificationService.getInstance().showVisualNotificationToast(project, title, message);
+        SystemNotificationService.getInstance().showVisualNotificationToast(project, title, message, source);
     }
 
     /**

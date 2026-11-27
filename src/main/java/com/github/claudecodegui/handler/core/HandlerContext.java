@@ -5,6 +5,7 @@ import com.github.claudecodegui.common.CommonConstants;
 import com.github.claudecodegui.session.ClaudeSession;
 import com.github.claudecodegui.settings.CodemossSettingsService;
 import com.github.claudecodegui.util.JsUtils;
+import com.github.claudecodegui.util.NotificationSource;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.project.Project;
 import com.intellij.ui.jcef.JBCefBrowser;
@@ -217,6 +218,20 @@ public class HandlerContext {
         if (activator != null) {
             activator.run();
         }
+    }
+
+    /**
+     * 该通知所属的聊天 tab(tab 名 + 聚焦动作)。tab 名取 {@link #getContentTitle()},
+     * 聚焦取 {@link #activateContent()};供任务完成 / AskUserQuestion 通知指明来源并
+     * 支持点击聚焦(见 {@code NotificationSource})。两者均缺失时返回 null。
+     */
+    public NotificationSource notificationSource() {
+        String tabName = getContentTitle();
+        boolean hasTabName = tabName != null && !tabName.isBlank();
+        if (!hasTabName && this.contentActivator == null) {
+            return null;
+        }
+        return new NotificationSource(hasTabName ? tabName : null, this.contentActivator);
     }
 
     // JavaScript callback proxy methods

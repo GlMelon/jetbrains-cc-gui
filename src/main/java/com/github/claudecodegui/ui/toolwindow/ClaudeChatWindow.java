@@ -1355,7 +1355,8 @@ public class ClaudeChatWindow {
             project,
             com.github.claudecodegui.notifications.ClaudeNotifier.buildTitleFromSession(session),
             com.github.claudecodegui.notifications.ClaudeNotifier.buildPreviewFromSession(session,
-                ClaudeCodeGuiBundle.message("notifier.taskComplete.title")));
+                ClaudeCodeGuiBundle.message("notifier.taskComplete.title")),
+            handlerContext != null ? handlerContext.notificationSource() : null);
     }
 
     static boolean shouldShowTaskCompletionNotification(ClaudeSession session) {
