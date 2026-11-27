@@ -93,6 +93,7 @@ subagentHistoryCtxValue: Record<string, SubagentHistoryResponse>;
   // Message queue
   messageQueue: MessageQueueValue;
   onRemoveFromQueue: (id: string) => void;
+  onEditFromQueue?: (id: string) => void;
   onReorderQueue?: (orderedIds: string[]) => void;
 }
 
@@ -143,6 +144,7 @@ export const ChatScreen = ({
   avatarConfig,
   messageQueue,
   onRemoveFromQueue,
+  onEditFromQueue,
   onReorderQueue,
 }: ChatScreenProps) => {
   const { t } = useTranslation();
@@ -420,6 +422,7 @@ export const ChatScreen = ({
           addToast={addToast}
           messageQueue={messageQueue}
           onRemoveFromQueue={onRemoveFromQueue}
+          onEditFromQueue={onEditFromQueue}
           onReorderQueue={onReorderQueue}
           autoOpenFileEnabled={autoOpenFileEnabled}
           onAutoOpenFileEnabledChange={handleAutoOpenFileEnabledChange}

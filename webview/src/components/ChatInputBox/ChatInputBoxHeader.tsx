@@ -25,6 +25,7 @@ export const ChatInputBoxHeader = memo(function ChatInputBoxHeader({
   onToggleStatusPanel,
   messageQueue,
   onRemoveFromQueue,
+  onEditFromQueue,
   onReorderQueue,
   autoOpenFileEnabled,
   onRequestEnableFileContext,
@@ -50,6 +51,7 @@ export const ChatInputBoxHeader = memo(function ChatInputBoxHeader({
   onToggleStatusPanel?: () => void;
   messageQueue?: QueuedMessage[];
   onRemoveFromQueue?: (id: string) => void;
+  onEditFromQueue?: (id: string) => void;
   onReorderQueue?: (orderedIds: string[]) => void;
   autoOpenFileEnabled?: boolean;
   onRequestEnableFileContext?: () => void;
@@ -62,6 +64,7 @@ export const ChatInputBoxHeader = memo(function ChatInputBoxHeader({
         <MessageQueue
           queue={messageQueue}
           onRemove={onRemoveFromQueue ?? (() => {})}
+          onEdit={onEditFromQueue}
           onReorder={onReorderQueue}
         />
       )}

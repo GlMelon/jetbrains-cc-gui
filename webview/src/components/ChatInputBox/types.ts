@@ -517,6 +517,8 @@ export interface ChatInputBoxHandle {
   getFileTags: () => FileTagInfo[];
   /** Open the model selector dropdown (used by the /model slash command) */
   openModelSelect: () => void;
+  /** Append prebuilt attachments (queued-message edit restore) */
+  addAttachments: (attachments: Attachment[]) => void;
 }
 
 // ============================================================
@@ -641,6 +643,12 @@ export interface ChatInputBoxProps {
   messageQueue?: QueuedMessage[];
   /** Remove message from queue callback */
   onRemoveFromQueue?: (id: string) => void;
+  /**
+   * Edit queued message callback: the caller removes the message from the
+   * queue and restores its content and attachments into the input draft.
+   * The edit action only renders when a handler is provided.
+   */
+  onEditFromQueue?: (id: string) => void;
   /** Reorder queued messages callback (orderedIds[0] executes first) */
   onReorderQueue?: (orderedIds: string[]) => void;
 

@@ -109,6 +109,7 @@ const App = () => {
     setContextInfo,
     searchOpen,
     setSearchOpen,
+    setDraftInput,
   } = useUIState();
 
   // ── Permission dialog timeout (synced with backend config) ──
@@ -581,8 +582,7 @@ const App = () => {
   clearQueuedMessagesRef.current = clearQueuedMessages;
 
   // handleSubmit with queue support (local slash commands bypass the loading queue)
-  const handleSubmit = useCallback(
-    (content: string, attachments?: Attachment[]) => {
+  const handleSubmit = useCallback(    (content: string, attachments?: Attachment[]) => {
       const text = content.replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
       const hasAttachments = Array.isArray(attachments) && attachments.length > 0;
       if (!text && !hasAttachments) return;
@@ -609,6 +609,24 @@ const App = () => {
     },
     [loading, enqueueMessage, hookHandleSubmit, tryExecuteLocalCommand],
   );
+
+  // Edit a queued message: take it out of the queue and restore it into the
+  // input draft (merged after any existing draft, never overwriting it).
+  // Attachments re-enter the input via the imperative addAttachments handle.
+  const handleEditQueuedMessage = useCallback((id: string) => {
+    const item = messageQueue.find(queued => queued.id === id);
+    if (!item) return;
+    dequeueMessage(id);
+    if (item.attachments && item.attachments.length > 0) {
+      chatInputRef.current?.addAttachments(item.attachments);
+    }
+    const hadDraft = Boolean(chatInputRef.current?.getValue()?.trim());
+    setDraftInput(prev => (prev && prev.trim() ? prev + '\n' + item.content : item.content));
+    chatInputRef.current?.focus();
+    if (addToast) {
+      addToast(t(hadDraft ? 'chat.queue.mergedIntoDraft' : 'chat.queue.edit'), 'info');
+    }
+  }, [messageQueue, dequeueMessage, setDraftInput, chatInputRef, addToast, t]);
 
   // ── Chat-view computations (stage 5 of TASK-P1-01) ──
   const {
@@ -816,6 +834,7 @@ const App = () => {
                 avatarConfig={avatarConfig}
                 messageQueue={messageQueue}
                 onRemoveFromQueue={dequeueMessage}
+                onEditFromQueue={handleEditQueuedMessage}
                 onReorderQueue={reorderMessage}
               />
             </ModelProviderProvider>

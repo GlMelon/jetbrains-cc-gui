@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import type { ForwardedRef, MutableRefObject, RefObject } from 'react';
 import { cutSelection } from '../../../hooks/useContextMenu.js';
-import type { ChatInputBoxHandle, FileTagInfo } from '../types.js';
+import type { Attachment, ChatInputBoxHandle, FileTagInfo } from '../types.js';
 import { useChatInputImperativeHandle } from './useChatInputImperativeHandle.js';
 
 interface InlineCompletionController {
@@ -26,6 +26,7 @@ interface UseChatInputSelectionControllerOptions {
   hasContent: boolean;
   extractFileTags: () => FileTagInfo[];
   openModelSelect: () => void;
+  addAttachments: (attachments: Attachment[]) => void;
   inlineCompletion: InlineCompletionController;
   handleInput: () => void;
   ctxMenu: ContextMenuSelectionState;
@@ -45,6 +46,7 @@ export function useChatInputSelectionController({
   hasContent,
   extractFileTags,
   openModelSelect,
+  addAttachments,
   inlineCompletion,
   handleInput,
   ctxMenu,
@@ -107,6 +109,7 @@ export function useChatInputSelectionController({
     hasContent,
     extractFileTags,
     openModelSelect,
+    addAttachments,
   });
 
   return {

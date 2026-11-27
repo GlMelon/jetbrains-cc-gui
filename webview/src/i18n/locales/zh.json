@@ -65,6 +65,13 @@
     "currentModel": "当前模型: {{model}}",
     "noModelConfigured": "未配置模型",
     "removeAttachment": "移除附件",
+    "queue": {
+      "edit": "编辑排队消息",
+      "remove": "从队列移除",
+      "editLabel": "编辑排队消息 {{position}}",
+      "removeLabel": "从队列移除消息 {{position}}",
+      "mergedIntoDraft": "排队消息已合并到输入框"
+    },
     "closePreview": "关闭预览",
     "loadingDropdown": "加载中...",
     "modelsLoadFailed": "模型列表加载失败，点击重试",

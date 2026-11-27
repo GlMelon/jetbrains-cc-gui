@@ -1,6 +1,6 @@
 import { useImperativeHandle } from 'react';
 import type { ForwardedRef, MutableRefObject } from 'react';
-import type { ChatInputBoxHandle, FileTagInfo } from '../types.js';
+import type { Attachment, ChatInputBoxHandle, FileTagInfo } from '../types.js';
 
 
 
@@ -22,6 +22,7 @@ export function useChatInputImperativeHandle({
   hasContent,
   extractFileTags,
   openModelSelect,
+  addAttachments,
 }: {
   ref: ForwardedRef<ChatInputBoxHandle>;
   editableRef: MutableRefObject<HTMLDivElement | null>;
@@ -35,6 +36,7 @@ export function useChatInputImperativeHandle({
   hasContent: boolean;
   extractFileTags: () => FileTagInfo[];
   openModelSelect: () => void;
+  addAttachments: (attachments: Attachment[]) => void;
 }): void {
   useImperativeHandle(
     ref,
@@ -67,6 +69,7 @@ export function useChatInputImperativeHandle({
       hasContent: () => hasContent,
       getFileTags: extractFileTags,
       openModelSelect,
+      addAttachments,
     }),
     [
       getTextContent,
@@ -80,7 +83,7 @@ export function useChatInputImperativeHandle({
       hasContent,
       extractFileTags,
       openModelSelect,
+      addAttachments,
     ]
   );
 }
-

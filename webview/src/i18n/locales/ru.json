@@ -63,6 +63,13 @@
     "currentModel": "Текущая модель: {{model}}",
     "noModelConfigured": "Модель не настроена",
     "removeAttachment": "Удалить вложение",
+    "queue": {
+      "edit": "Изменить сообщение в очереди",
+      "remove": "Удалить из очереди",
+      "editLabel": "Изменить сообщение {{position}} в очереди",
+      "removeLabel": "Удалить сообщение {{position}} из очереди",
+      "mergedIntoDraft": "Сообщение из очереди объединено с полем ввода"
+    },
     "closePreview": "Закрыть предпросмотр",
     "loadingDropdown": "Загрузка...",
     "modelsLoadFailed": "Не удалось загрузить модели. Нажмите, чтобы повторить",

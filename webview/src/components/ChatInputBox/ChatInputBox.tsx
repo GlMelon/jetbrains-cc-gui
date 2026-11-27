@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import type {
+  Attachment,
   ChatInputBoxHandle,
   ChatInputBoxProps,
   ModelInfo,
@@ -111,6 +112,7 @@ export const ChatInputBox = memo(forwardRef<ChatInputBoxHandle, ChatInputBoxProp
       addToast,
       messageQueue,
       onRemoveFromQueue,
+      onEditFromQueue,
       onReorderQueue,
       autoOpenFileEnabled,
       onAutoOpenFileEnabledChange,
@@ -448,6 +450,13 @@ export const ChatInputBox = memo(forwardRef<ChatInputBoxHandle, ChatInputBoxProp
       setModelSelectOpenSignal((signal) => signal + 1);
     }, []);
 
+    // Queued-message edit restore: append prebuilt attachments into the internal
+    // attachment state (base64 already decoded; mirrors useAttachmentHandlers' shape).
+    const addAttachments = useCallback((restored: Attachment[]) => {
+      if (!restored || restored.length === 0) return;
+      setInternalAttachments(prev => [...prev, ...restored]);
+    }, []);
+
     const {
       focusInput,
       applyInlineCompletion,
@@ -466,6 +475,7 @@ export const ChatInputBox = memo(forwardRef<ChatInputBoxHandle, ChatInputBoxProp
       hasContent,
       extractFileTags,
       openModelSelect,
+      addAttachments,
       inlineCompletion,
       handleInput,
       ctxMenu,
@@ -627,6 +637,7 @@ export const ChatInputBox = memo(forwardRef<ChatInputBoxHandle, ChatInputBoxProp
           onToggleStatusPanel={onToggleStatusPanel}
           messageQueue={messageQueue}
           onRemoveFromQueue={onRemoveFromQueue}
+          onEditFromQueue={onEditFromQueue}
           onReorderQueue={onReorderQueue}
           autoOpenFileEnabled={autoOpenFileEnabled}
           onRequestEnableFileContext={handleRequestEnableFileContext}

@@ -63,6 +63,13 @@
     "currentModel": "Modèle actuel : {{model}}",
     "noModelConfigured": "Aucun modèle configuré",
     "removeAttachment": "Supprimer la pièce jointe",
+    "queue": {
+      "edit": "Edit queued message",
+      "remove": "Remove from queue",
+      "editLabel": "Edit queued message {{position}}",
+      "removeLabel": "Remove queued message {{position}}",
+      "mergedIntoDraft": "Queued message merged into the input box"
+    },
     "closePreview": "Fermer l'aperçu",
     "loadingDropdown": "Chargement...",
     "modelsLoadFailed": "Échec du chargement des modèles. Cliquez pour réessayer",

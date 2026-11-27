@@ -63,6 +63,13 @@
     "currentModel": "Modelo atual: {{model}}",
     "noModelConfigured": "Nenhum modelo configurado",
     "removeAttachment": "Remover anexo",
+    "queue": {
+      "edit": "Editar mensagem na fila",
+      "remove": "Remover da fila",
+      "editLabel": "Editar mensagem na fila {{position}}",
+      "removeLabel": "Remover mensagem da fila {{position}}",
+      "mergedIntoDraft": "Mensagem da fila mesclada na caixa de entrada"
+    },
     "closePreview": "Fechar visualização",
     "loadingDropdown": "Carregando...",
     "modelsLoadFailed": "Falha ao carregar modelos. Clique para tentar novamente",

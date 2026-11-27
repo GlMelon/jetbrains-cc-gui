@@ -63,6 +63,13 @@
     "currentModel": "現在のモデル: {{model}}",
     "noModelConfigured": "モデルが未設定です",
     "removeAttachment": "添付ファイルを削除",
+    "queue": {
+      "edit": "キュー内メッセージを編集",
+      "remove": "キューから削除",
+      "editLabel": "キュー内メッセージ {{position}} を編集",
+      "removeLabel": "キュー内メッセージ {{position}} を削除",
+      "mergedIntoDraft": "キュー内メッセージを入力欄に統合しました"
+    },
     "closePreview": "プレビューを閉じる",
     "loadingDropdown": "読み込み中...",
     "modelsLoadFailed": "モデルの読み込みに失敗しました。クリックして再試行",
