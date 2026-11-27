@@ -217,6 +217,11 @@ public final class TabStateService implements PersistentStateComponent<TabStateS
          * Independent of session binding — a tab can be pinned with no session.
          */
         public boolean pinned;
+        /**
+         * Whether the tab has an unread AI reply (red dot persists across restarts
+         * until the user actually views the tab).
+         */
+        public boolean unread;
 
         public TabSessionState copy() {
             TabSessionState copy = new TabSessionState();
@@ -228,6 +233,7 @@ public final class TabStateService implements PersistentStateComponent<TabStateS
             copy.permissionMode = this.permissionMode;
             copy.reasoningEffort = this.reasoningEffort;
             copy.pinned = this.pinned;
+            copy.unread = this.unread;
             return copy;
         }
     }

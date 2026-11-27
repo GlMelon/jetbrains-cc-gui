@@ -512,6 +512,8 @@ public class ClaudeChatWindow {
 
     /** Restore the native JCEF surface after this content tab becomes active. */
     public void onTabActivated() {
+        // 已选中且页面可见 → 未读红点清除(隐藏/重载页面时保留,由 markTabReadIfVisible 判定)。
+        chatWindowDelegate.markTabReadIfVisible();
         Runnable repaint = () -> {
             if (disposed || !isSelectedContent()) {
                 return;
@@ -676,6 +678,8 @@ public class ClaudeChatWindow {
         }
         session.setSessionInfo(restoredSessionId, restoredCwd);
         deferredHistoryRestoreSessionId = TabSessionRestorePolicy.getDeferredRestoreSessionId(savedState);
+        // 同项目才恢复未读:跨项目的残留红点属于别的 checkout 的会话。
+        chatWindowDelegate.restoreUnread(sameProject && savedState.unread);
         persistTabSessionState();
 
         LOG.info("[TabRestore] Restored tab session state: provider=" + savedState.provider
@@ -1002,6 +1006,13 @@ public class ClaudeChatWindow {
                         HandlerContext currentContext = ClaudeChatWindow.this.handlerContext;
                         if (currentContext != null) {
                             currentContext.dispatchEvent(type, payloadJson);
+                        }
+                    }
+
+                    @Override
+                    public void onAssistantActivity() {
+                        if (!disposed) {
+                            chatWindowDelegate.onAssistantActivity();
                         }
                     }                },
                 () -> slashCommandsFetched,
@@ -1432,6 +1443,7 @@ public class ClaudeChatWindow {
         snapshot.permissionMode = session.getPermissionMode();
         snapshot.reasoningEffort = session.getReasoningEffort();
         snapshot.pinned = parentContent != null && ClaudeChatToolWindow.isPinned(parentContent);
+        snapshot.unread = chatWindowDelegate.hasUnread();
 
         TabStateService.getInstance(project).saveTabSessionState(tabIndex, snapshot);
         SessionRuntimeDefaults.rememberProvider(project, snapshot.provider);

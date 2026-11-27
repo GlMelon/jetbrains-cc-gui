@@ -82,13 +82,27 @@ final class TabStatusPresentation {
     }
 
     static Icon createProviderIcon(String provider, ChatWindowDelegate.TabAnswerStatus status, String language) {
+        return createProviderIcon(provider, status, language, false);
+    }
+
+    /**
+     * @param unread 未读标记(tab 不可见期间有新 AI 回复):在 provider 图标右上角
+     *               画一枚红点,读后消失(上游 unread-dot 的本地等价,融入胶囊管道
+     *               避免与 status 图标争用 {@code Content#setIcon} 所有权)。
+     */
+    static Icon createProviderIcon(String provider, ChatWindowDelegate.TabAnswerStatus status, String language,
+                                   boolean unread) {
         Icon baseProviderIcon = providerIcon(ProviderType.fromString(provider));
         String text = statusText(status, language);
         if (text == null) {
-            return new ProviderStatusIcon(baseProviderIcon);
+            return new ProviderStatusIcon(baseProviderIcon, unread);
         }
-        return new StatusPillIcon(baseProviderIcon, status, text);
+        return new StatusPillIcon(baseProviderIcon, status, text, unread);
     }
+
+    /** 未读红点色(深浅主题同色,贴 New UI attention 红)。 */
+    static final Color UNREAD_COLOR = new Color(0xE5534B);
+    private static final int UNREAD_DOT_SIZE = 6;
 
     /** 状态文案按插件语言从 webview 语言包 JSON 读取(用户手动语言 &gt; IDEA 语言),不跟随 IDE UI 语言。 */
     static String statusText(ChatWindowDelegate.TabAnswerStatus status, String language) {
@@ -179,12 +193,15 @@ final class TabStatusPresentation {
         private final Icon providerIcon;
         private final ChatWindowDelegate.TabAnswerStatus status;
         private final String badgeText;
+        private final boolean unread;
         private final Font badgeFont = UIUtil.getLabelFont().deriveFont(Font.PLAIN, 10.5f);
 
-        private StatusPillIcon(Icon providerIcon, ChatWindowDelegate.TabAnswerStatus status, String badgeText) {
+        private StatusPillIcon(Icon providerIcon, ChatWindowDelegate.TabAnswerStatus status, String badgeText,
+                               boolean unread) {
             this.providerIcon = providerIcon;
             this.status = status;
             this.badgeText = badgeText;
+            this.unread = unread;
         }
 
         private int badgeWidth() {
@@ -216,6 +233,9 @@ final class TabStatusPresentation {
                 int iconX = x + Math.max(0, (ICON_SIZE - providerIcon.getIconWidth()) / 2);
                 int iconY = y + Math.max(0, (ICON_SIZE - providerIcon.getIconHeight()) / 2);
                 providerIcon.paintIcon(component, g2, iconX, iconY);
+                if (unread) {
+                    paintUnreadDot(g2, x, y);
+                }
 
                 Color foreground = themeForegroundColor(status);
                 if (foreground == null) {
@@ -247,9 +267,11 @@ final class TabStatusPresentation {
 
     private static final class ProviderStatusIcon implements Icon {
         private final Icon providerIcon;
+        private final boolean unread;
 
-        private ProviderStatusIcon(Icon providerIcon) {
+        private ProviderStatusIcon(Icon providerIcon, boolean unread) {
             this.providerIcon = providerIcon;
+            this.unread = unread;
         }
 
         @Override
@@ -272,9 +294,18 @@ final class TabStatusPresentation {
                 int iconX = x + Math.max(0, (ICON_SIZE - providerIcon.getIconWidth()) / 2);
                 int iconY = y + Math.max(0, (ICON_SIZE - providerIcon.getIconHeight()) / 2);
                 providerIcon.paintIcon(component, g2, iconX, iconY);
+                if (unread) {
+                    paintUnreadDot(g2, x, y);
+                }
             } finally {
                 g2.dispose();
             }
         }
+    }
+
+    /** 未读红点:provider 图标右上角,压在图标之上(IDLE 无徽标时的唯一状态信号)。 */
+    private static void paintUnreadDot(Graphics2D g2, int x, int y) {
+        g2.setColor(UNREAD_COLOR);
+        g2.fillOval(x + ICON_SIZE - UNREAD_DOT_SIZE, y, UNREAD_DOT_SIZE, UNREAD_DOT_SIZE);
     }
 }

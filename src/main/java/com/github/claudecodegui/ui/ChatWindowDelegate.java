@@ -164,6 +164,11 @@ public class ChatWindowDelegate {
     private TabAnswerStatus currentTabStatus = TabAnswerStatus.IDLE;
     private ProviderType currentTabProviderType = null;
 
+    // ── Unread badge(tab 不可见期间有新 AI 回复;读后消失,随 tab 状态持久化)──
+    private final java.util.function.Consumer<Runnable> unreadUiScheduler;
+    private final java.util.concurrent.atomic.AtomicBoolean unreadUpdateQueued = new java.util.concurrent.atomic.AtomicBoolean();
+    private volatile boolean unread;
+
     /** 确认对话框(权限/计划/提问)并发挂起深度;>0 时标签处于「等待确认」。 */
     private int awaitingApprovalDepth = 0;
     private TabAnswerStatus statusBeforeAwaitingApproval = null;
@@ -172,7 +177,73 @@ public class ChatWindowDelegate {
     private volatile MessageCallback pendingQuickFixCallback = null;
 
     public ChatWindowDelegate(DelegateHost host) {
+        this(host, runnable -> ApplicationManager.getApplication().invokeLater(runnable));
+    }
+
+    ChatWindowDelegate(DelegateHost host, java.util.function.Consumer<Runnable> unreadUiScheduler) {
         this.host = host;
+        this.unreadUiScheduler = unreadUiScheduler;
+    }
+
+    public boolean hasUnread() {
+        return unread;
+    }
+
+    /**
+     * AI 回复有活动(内容 delta / 轮次收尾)。合并流式高频通知:已未读的 tab 不再
+     * 做额外 EDT 工作;恢复磁盘历史不会走到这里(adapter 侧只在真实 delta 路径触发),
+     * 因此后台 tab 不会因加载历史被误标未读。
+     */
+    public void onAssistantActivity() {
+        if (host.isDisposed() || unread || !unreadUpdateQueued.compareAndSet(false, true)) {
+            return;
+        }
+        unreadUiScheduler.accept(() -> {
+            unreadUpdateQueued.set(false);
+            if (host.isDisposed() || isChatVisibleForReading() || unread) {
+                return;
+            }
+            unread = true;
+            renderUnreadBadge();
+            host.persistTabSessionState();
+        });
+    }
+
+    private boolean isChatVisibleForReading() {
+        return host.isFrontendReady() && host.isActiveContent() && host.getMainPanel().isShowing();
+    }
+
+    /** 仅选中不足以判定已读:隐藏或重载中的页面无法真正展示回复。 */
+    public void markTabReadIfVisible() {
+        if (!unread) {
+            return;
+        }
+        unreadUiScheduler.accept(() -> {
+            if (!host.isDisposed() && unread && isChatVisibleForReading()) {
+                unread = false;
+                renderUnreadBadge();
+                host.persistTabSessionState();
+            }
+        });
+    }
+
+    /** 从持久化 tab 状态恢复未读标记(IDE 重启后红点仍在,直到用户真正查看)。 */
+    public void restoreUnread(boolean savedUnread) {
+        unread = savedUnread;
+        refreshUnreadBadge();
+    }
+
+    public void refreshUnreadBadge() {
+        unreadUiScheduler.accept(() -> {
+            if (!host.isDisposed()) {
+                renderUnreadBadge();
+            }
+        });
+    }
+
+    /** 未读状态变化 → 重绘胶囊图标(未读红点融入 {@link TabStatusPresentation} 管道)。 */
+    private void renderUnreadBadge() {
+        updateTabStatus(currentTabStatus, true);
     }
 
     public void loadNodePathFromSettings() {
@@ -774,6 +845,14 @@ nodeService.setSessionId(sessionId);
     }
 
     public void updateTabStatus(TabAnswerStatus status) {
+        updateTabStatus(status, false);
+    }
+
+    /**
+     * @param force 跳过「同状态跳过」短路:未读红点变化不改 {@code status} 本身,
+     *              必须强制重绘图标。
+     */
+    public void updateTabStatus(TabAnswerStatus status, boolean force) {
         Content parentContent = host.getParentContent();
         String originalTabName = host.getOriginalTabName();
         ProviderType providerType = resolveCurrentProviderType();
@@ -782,7 +861,7 @@ nodeService.setSessionId(sessionId);
             return;
         }
 
-        if (status == currentTabStatus && providerType == currentTabProviderType) {
+        if (!force && status == currentTabStatus && providerType == currentTabProviderType) {
             LOG.debug("[TabStatus] Skipping redundant update for tab: " + originalTabName);
             return;
         }
@@ -790,6 +869,7 @@ nodeService.setSessionId(sessionId);
         currentTabStatus = status;
         currentTabProviderType = providerType;
         String language = resolvePluginLanguage();
+        boolean unreadSnapshot = unread;
 
         ApplicationManager.getApplication().invokeLater(() -> {
             String tabName = TabStatusPresentation.stripStatusText(originalTabName, language);
@@ -804,7 +884,7 @@ nodeService.setSessionId(sessionId);
             }
 
             String displayName = TabStatusPresentation.displayName(tabName, status, language);
-            parentContent.setIcon(TabStatusPresentation.createProviderIcon(providerType.value(), status, language));
+            parentContent.setIcon(TabStatusPresentation.createProviderIcon(providerType.value(), status, language, unreadSnapshot));
             parentContent.setDisplayName(displayName);
             LOG.debug("[TabStatus] Set " + status.value() + " state for tab: " + displayName);
         });

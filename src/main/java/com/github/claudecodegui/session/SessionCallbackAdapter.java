@@ -42,6 +42,13 @@ public class SessionCallbackAdapter implements ClaudeSession.SessionCallback {
             callJavaScript("window.__bridge.dispatch", type,
                     JsUtils.escapeJs(payloadJson == null ? "" : payloadJson));
         }
+
+        /**
+         * 后端回复活动的观察入口:渲染器隐藏/断连时仍未读,供 tab 未读红点使用
+         * (见 {@code ChatWindowDelegate#onAssistantActivity})。默认空实现,不关心
+         * 未读的 JsTarget 无需覆写。
+         */
+        default void onAssistantActivity() { }
     }
 
     private final StreamMessageCoalescer streamCoalescer;
@@ -58,6 +65,8 @@ public class SessionCallbackAdapter implements ClaudeSession.SessionCallback {
      */
     private final TurnPushGate turnPushGate;
     private final Alarm streamEndFallbackAlarm;
+    /** 本轮是否观察到 assistant 内容(delta 或收尾 flush);onStreamStart 复位。 */
+    private volatile boolean assistantActivityObserved;
     private volatile boolean active = true;
     private volatile String responseStatusProviderLabel = null;
     private volatile long responseStatusTurnStartedAtMillis = 0L;
@@ -268,6 +277,7 @@ public class SessionCallbackAdapter implements ClaudeSession.SessionCallback {
         }
         thinkingPhaseSent = false;
         respondingPhaseSent = false;
+        assistantActivityObserved = false;
         toolingPhaseSent = false;
         // 开启新一轮流:递增 generation 令牌,令上一轮残留的 stale streamEnd 双路径回调全部失效,
         // 避免它们用上一轮的 sequence 误发 streamEnd(会提前结束本轮流)。
@@ -308,6 +318,12 @@ public class SessionCallbackAdapter implements ClaudeSession.SessionCallback {
         safeRun("turnPushGate.flushContent", turnPushGate::flushContent);
         safeRun("contentDeltaThrottler.flushNow", contentDeltaThrottler::flushNow);
         safeRun("thinkingDeltaThrottler.flushNow", thinkingDeltaThrottler::flushNow);
+
+        // 流式 off 时本轮全量经 flushContent 到达;此处兜底最后一帧后再通知一次,
+        // 保证后台 tab 的未读红点覆盖「整轮无增量、仅收尾快照」的场景。
+        if (assistantActivityObserved) {
+            notifyAssistantActivity();
+        }
 
         streamCoalescer.flush(sequence -> {
             if (generation != streamGeneration.get()
@@ -413,6 +429,12 @@ public class SessionCallbackAdapter implements ClaudeSession.SessionCallback {
         }
     }
 
+    /** 观察文本 delta 与收尾快照,不新增浏览器往返(委托侧自行合并高频通知)。 */
+    private void notifyAssistantActivity() {
+        assistantActivityObserved = true;
+        safeRun("assistant activity notification", jsTarget::onAssistantActivity);
+    }
+
     @Override
     public void onContentDelta(String delta) {
         if (isInactive()) {
@@ -427,6 +449,8 @@ public class SessionCallbackAdapter implements ClaudeSession.SessionCallback {
         if (turnPushGate.onContentDelta(delta)) {
             contentDeltaThrottler.append(delta);
         }
+        // 真实 delta 路径:后台 tab 的未读信号(恢复磁盘历史不走这里,不会误标)。
+        notifyAssistantActivity();
     }
 
     @Override
