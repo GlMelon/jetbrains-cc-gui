@@ -481,6 +481,39 @@
     font-family: var(--cc-gui-code-font-family, var(--idea-editor-font-family, 'JetBrains Mono', 'Consolas', monospace));
 }
 
+/* 行级复制按钮:默认隐藏,行 hover 时浮现(上游 copyable row list 的本地等价) */
+.bash-row-copy {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-size: 12px;
+    opacity: 0;
+    transition: opacity 0.12s ease, background 0.12s ease, color 0.12s ease;
+}
+
+.bash-timeline-item:hover .bash-row-copy,
+.bash-row-copy:focus-visible {
+    opacity: 1;
+}
+
+.bash-row-copy:hover {
+    background: var(--background-secondary, rgba(128, 128, 128, 0.15));
+    color: var(--text-primary);
+}
+
+.bash-row-copy.copied {
+    color: var(--status-success, #4cc38a);
+    opacity: 1;
+}
+
 /* 展开的详情 */
 .bash-timeline-detail {
     margin-top: 8px;

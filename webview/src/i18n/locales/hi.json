@@ -400,6 +400,12 @@
         "disabled": "अक्षम",
         "hint": "सक्षम होने पर, चैट में कोड अंतर डिफ़ॉल्ट रूप से विस्तारित होंगे। अक्षम होने पर, अंतर संक्षिप्त शुरू होते हैं।"
       },
+      "bashGroupCollapse": {
+        "label": "Collapse Batch Groups by Default",
+        "enabled": "On",
+        "disabled": "Off",
+        "hint": "Batch command groups in chat start collapsed and can be expanded by clicking."
+      },
       "taskCompletionNotification": {
         "label": "कार्य पूर्ण सिस्टम सूचना",
         "enabled": "सक्षम",
@@ -1597,6 +1603,7 @@
     "bashGroupCompleted": "completed",
     "bashGroupAllCompleted": "All Completed",
     "bashGroupFailed": "failed",
+    "bashGroupCopyCommand": "Copy command",
     "clickToOpen": "{{filePath}} खोलने के लिए क्लिक करें",
     "filePath": "फ़ाइल पथ:",
     "bashGroupBatchExecution": "Batch Execution"

@@ -400,6 +400,12 @@
         "disabled": "비활성화",
         "hint": "활성화하면 채팅의 코드 diff가 기본적으로 펼쳐집니다. 비활성화하면 접힌 상태로 시작하며 클릭하여 펼칠 수 있습니다."
       },
+      "bashGroupCollapse": {
+        "label": "배치 그룹 기본 접기",
+        "enabled": "켬 — 배치 명령 그룹이 접힌 상태로 표시",
+        "disabled": "끔 — 배치 명령 그룹이 펼쳐진 상태로 표시",
+        "hint": "채팅의 배치 명령 그룹을 기본으로 접습니다. 클릭하여 펼칠 수 있습니다. 새로 렌더링되는 그룹에 적용."
+      },
       "taskCompletionNotification": {
         "label": "작업 완료 시스템 알림",
         "enabled": "활성화",
@@ -1686,6 +1692,7 @@
     "bashGroupCompleted": "완료됨",
     "bashGroupAllCompleted": "모두 완료",
     "bashGroupFailed": "실패",
+    "bashGroupCopyCommand": "명령 복사",
     "updatePlan": "계획 업데이트",
     "applyPatch": "패치 적용",
     "clickToOpen": "{{filePath}} 열기",

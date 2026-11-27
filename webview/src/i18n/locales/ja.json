@@ -400,6 +400,12 @@
         "disabled": "無効",
         "hint": "有効にすると、チャット内のコード差分がデフォルトで展開表示されます。無効の場合、差分は折りたたまれた状態で表示されます。"
       },
+      "bashGroupCollapse": {
+        "label": "バッチグループを既定で折りたたむ",
+        "enabled": "オン — バッチコマンドグループは折りたたまれて表示",
+        "disabled": "オフ — バッチコマンドグループは展開して表示",
+        "hint": "チャット内のバッチコマンドグループを既定で折りたたみます。クリックで展開できます。新しく描画されるグループに適用。"
+      },
       "taskCompletionNotification": {
         "label": "タスク完了システム通知",
         "enabled": "有効",
@@ -1602,6 +1608,7 @@
     "bashGroupCompleted": "completed",
     "bashGroupAllCompleted": "All Completed",
     "bashGroupFailed": "failed",
+    "bashGroupCopyCommand": "コマンドをコピー",
     "clickToOpen": "クリックして{{filePath}}を開く",
     "filePath": "ファイルパス：",
     "bashGroupBatchExecution": "Batch Execution"

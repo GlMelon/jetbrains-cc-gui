@@ -89,6 +89,8 @@ interface BasicConfigSectionProps {
   // Diff expanded by default configuration
   diffExpandedByDefault?: boolean;
   onDiffExpandedByDefaultChange?: (enabled: boolean) => void;
+  bashGroupDefaultCollapsed?: boolean;
+  onBashGroupDefaultCollapsedChange?: (enabled: boolean) => void;
   // AI commit generation configuration
   commitGenerationEnabled?: boolean;
   onCommitGenerationEnabledChange?: (enabled: boolean) => void;
@@ -203,6 +205,8 @@ const BasicConfigSection = (props: BasicConfigSectionProps) => {
           onAutoOpenFileEnabledChange={props.onAutoOpenFileEnabledChange}
           diffExpandedByDefault={props.diffExpandedByDefault}
           onDiffExpandedByDefaultChange={props.onDiffExpandedByDefaultChange}
+          bashGroupDefaultCollapsed={props.bashGroupDefaultCollapsed}
+          onBashGroupDefaultCollapsedChange={props.onBashGroupDefaultCollapsedChange}
           commitGenerationEnabled={props.commitGenerationEnabled}
           onCommitGenerationEnabledChange={props.onCommitGenerationEnabledChange}
           mcpGatewayEnabled={props.mcpGatewayEnabled}

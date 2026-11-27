@@ -29,6 +29,8 @@ const BehaviorTab = ({
   onAutoOpenFileEnabledChange = () => {},
   diffExpandedByDefault = false,
   onDiffExpandedByDefaultChange = () => {},
+  bashGroupDefaultCollapsed = false,
+  onBashGroupDefaultCollapsedChange = () => {},
   commitGenerationEnabled = true,
   onCommitGenerationEnabledChange = () => {},
   mcpGatewayEnabled = true,
@@ -64,6 +66,8 @@ const BehaviorTab = ({
   onAutoOpenFileEnabledChange?: (enabled: boolean) => void;
   diffExpandedByDefault?: boolean;
   onDiffExpandedByDefaultChange?: (enabled: boolean) => void;
+  bashGroupDefaultCollapsed?: boolean;
+  onBashGroupDefaultCollapsedChange?: (enabled: boolean) => void;
   commitGenerationEnabled?: boolean;
   onCommitGenerationEnabledChange?: (enabled: boolean) => void;
   mcpGatewayEnabled?: boolean;
@@ -244,6 +248,32 @@ const BehaviorTab = ({
         <small className={styles.formHint}>
           <InfoIcon size={16} />
           <span>{t('settings.basic.diffExpanded.hint')}</span>
+        </small>
+      </div>
+
+      {/* Collapse batch tool groups by default toggle */}
+      <div className={styles.streamingSection}>
+        <div className={styles.fieldHeader}>
+          <FileIcon size={16} />
+          <span className={styles.fieldLabel}>{t('settings.basic.bashGroupCollapse.label')}</span>
+        </div>
+        <label className={styles.toggleWrapper}>
+          <input
+            type="checkbox"
+            className={styles.toggleInput}
+            checked={bashGroupDefaultCollapsed}
+            onChange={(e) => onBashGroupDefaultCollapsedChange(e.target.checked)}
+          />
+          <span className={styles.toggleSlider} />
+          <span className={styles.toggleLabel}>
+            {bashGroupDefaultCollapsed
+              ? t('settings.basic.bashGroupCollapse.enabled')
+              : t('settings.basic.bashGroupCollapse.disabled')}
+          </span>
+        </label>
+        <small className={styles.formHint}>
+          <InfoIcon size={16} />
+          <span>{t('settings.basic.bashGroupCollapse.hint')}</span>
         </small>
       </div>
 

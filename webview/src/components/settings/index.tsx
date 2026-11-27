@@ -185,6 +185,8 @@ const SettingsView = ({
     savingCommitPrompt,
     setSavingCommitPrompt,
     diffExpandedByDefault,
+    bashGroupDefaultCollapsed,
+    setBashGroupDefaultCollapsed,
     setDiffExpandedByDefault,
     historyCompletionEnabled,
     setHistoryCompletionEnabled,
@@ -587,6 +589,8 @@ const SettingsView = ({
               diffTheme={diffTheme}
               onDiffThemeChange={setDiffTheme}
               diffExpandedByDefault={diffExpandedByDefault}
+              bashGroupDefaultCollapsed={bashGroupDefaultCollapsed}
+              onBashGroupDefaultCollapsedChange={setBashGroupDefaultCollapsed}
               onDiffExpandedByDefaultChange={setDiffExpandedByDefault}
               commitGenerationEnabled={commitGenerationEnabled}
               onCommitGenerationEnabledChange={(enabled) => {

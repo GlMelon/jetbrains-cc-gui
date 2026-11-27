@@ -3,6 +3,7 @@ import type { MessageBlockToolStatus } from '../../generated/protocol';
 import { useTranslation } from 'react-i18next';
 import type { ToolInput, ToolResultBlock } from '../../types';
 import { isToolLifecycleTerminal } from '../../utils/toolLifecycle';
+import { copyToClipboard } from '../../utils/copyUtils';
 import { CheckIcon, AlertIcon, XCircleIcon } from '../Icons';
 import { StatusIndicator } from './StatusIndicator';
 
@@ -83,10 +84,18 @@ function truncateCommand(command: string, maxLength = 60): string {
 }
 
 const BashToolGroupBlock = ({ items, deniedToolIds }: BashToolGroupBlockProps) => {
-  // Default to expanded
-  const [expanded, setExpanded] = useState(true);
+  // Default expansion honours the user's "collapse batch groups by default"
+  // preference (Behavior settings); manual toggles still work per block.
+  const [expanded, setExpanded] = useState(() => {
+    try {
+      return localStorage.getItem('bashGroupDefaultCollapsed') !== 'true';
+    } catch {
+      return true;
+    }
+  });
   // Track which item detail is expanded
   const [expandedItemIndex, setExpandedItemIndex] = useState<number | null>(null);
+  const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const { t } = useTranslation();
   const listRef = useRef<HTMLDivElement>(null);
   const prevItemCountRef = useRef(0);
@@ -115,6 +124,16 @@ const BashToolGroupBlock = ({ items, deniedToolIds }: BashToolGroupBlockProps) =
   const handleItemClick = useCallback((index: number, e: React.MouseEvent) => {
     e.stopPropagation();
     setExpandedItemIndex((prev) => (prev === index ? null : index));
+  }, []);
+
+  // Row-level copy: copy the full command regardless of the truncated label
+  const handleCopyCommand = useCallback((index: number, command: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    void copyToClipboard(command).then((copied) => {
+      if (!copied) return;
+      setCopiedIndex(index);
+      window.setTimeout(() => setCopiedIndex((prev) => (prev === index ? null : prev)), 1200);
+    });
   }, []);
 
   if (bashItems.length === 0) {
@@ -188,6 +207,15 @@ const BashToolGroupBlock = ({ items, deniedToolIds }: BashToolGroupBlockProps) =
                     >
                       {item.description || truncateCommand(item.command)}
                     </span>
+                    <button
+                      type="button"
+                      className={`bash-row-copy ${copiedIndex === index ? 'copied' : ''}`}
+                      title={t('tools.bashGroupCopyCommand')}
+                      aria-label={t('tools.bashGroupCopyCommand')}
+                      onClick={(e) => handleCopyCommand(index, item.command, e)}
+                    >
+                      <span className={`codicon ${copiedIndex === index ? 'codicon-check' : 'codicon-copy'}`} />
+                    </button>
                     <StatusIndicator isError={item.isError} isCompleted={item.isCompleted} />
                   </div>
 

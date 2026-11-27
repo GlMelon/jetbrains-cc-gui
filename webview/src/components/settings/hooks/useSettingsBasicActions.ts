@@ -110,6 +110,15 @@ export function useSettingsBasicActions({
     }
   });
 
+  // Collapse batch (bash) tool groups by default configuration (localStorage-only)
+  const [bashGroupDefaultCollapsed, setBashGroupDefaultCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('bashGroupDefaultCollapsed') === 'true';
+    } catch {
+      return false;
+    }
+  });
+
   // History completion toggle configuration
   const [historyCompletionEnabled, setHistoryCompletionEnabled] = useState<boolean>(() => {
     const saved = localStorage.getItem('historyCompletionEnabled');
@@ -186,6 +195,19 @@ export function useSettingsBasicActions({
       /* ignore storage errors */
     }
   }, [diffExpandedByDefault]);
+
+  // Collapse batch groups by default handler
+  useEffect(() => {
+    try {
+      if (bashGroupDefaultCollapsed) {
+        localStorage.setItem('bashGroupDefaultCollapsed', 'true');
+      } else {
+        localStorage.removeItem('bashGroupDefaultCollapsed');
+      }
+    } catch {
+      /* ignore storage errors */
+    }
+  }, [bashGroupDefaultCollapsed]);
 
   const handleSaveNodePath = useCallback(() => {
     setSavingNodePath(true);
@@ -570,6 +592,8 @@ export function useSettingsBasicActions({
     setSavingCommitPrompt,
     diffExpandedByDefault,
     setDiffExpandedByDefault,
+    bashGroupDefaultCollapsed,
+    setBashGroupDefaultCollapsed,
     historyCompletionEnabled,
     setHistoryCompletionEnabled,
     skipNewSessionConfirm,

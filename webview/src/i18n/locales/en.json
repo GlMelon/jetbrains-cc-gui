@@ -620,6 +620,12 @@
         "disabled": "Disabled",
         "hint": "When enabled, code diffs in chat will be expanded by default. When disabled, diffs start collapsed and can be expanded by clicking."
       },
+      "bashGroupCollapse": {
+        "label": "Collapse Batch Groups by Default",
+        "enabled": "On — batch tool groups start collapsed",
+        "disabled": "Off — batch tool groups start expanded",
+        "hint": "Batch command groups in chat start collapsed and can be expanded by clicking. Applies to newly rendered groups."
+      },
       "commitGeneration": {
         "label": "AI Commit Message Generation",
         "enabled": "Enabled",
@@ -2139,6 +2145,7 @@
     "bashGroupCompleted": "completed",
     "bashGroupAllCompleted": "All Completed",
     "bashGroupFailed": "failed",
+    "bashGroupCopyCommand": "Copy command",
     "promptLabel": "Prompt",
     "updatePlan": "Update Plan",
     "applyPatch": "Apply Patch",

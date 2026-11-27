@@ -400,6 +400,12 @@
         "disabled": "Desactivado",
         "hint": "Cuando está habilitado, las diferencias de código en el chat se expandirán por defecto. Cuando está deshabilitado, las diferencias comienzan colapsadas."
       },
+      "bashGroupCollapse": {
+        "label": "Collapse Batch Groups by Default",
+        "enabled": "On",
+        "disabled": "Off",
+        "hint": "Batch command groups in chat start collapsed and can be expanded by clicking."
+      },
       "taskCompletionNotification": {
         "label": "Notificación del sistema por tarea completada",
         "enabled": "Activado",
@@ -1597,6 +1603,7 @@
     "bashGroupCompleted": "completed",
     "bashGroupAllCompleted": "All Completed",
     "bashGroupFailed": "failed",
+    "bashGroupCopyCommand": "Copy command",
     "clickToOpen": "Haz clic para abrir {{filePath}}",
     "filePath": "Ruta del archivo:",
     "bashGroupBatchExecution": "Batch Execution"

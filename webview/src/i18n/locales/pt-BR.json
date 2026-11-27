@@ -400,6 +400,12 @@
         "disabled": "Desativado",
         "hint": "Quando ativado, os diffs de código no chat ficam expandidos por padrão. Quando desativado, os diffs começam recolhidos e podem ser expandidos clicando."
       },
+      "bashGroupCollapse": {
+        "label": "Recolher grupos de lote por padrão",
+        "enabled": "Ativado — grupos de comandos em lote começam recolhidos",
+        "disabled": "Desativado — grupos de comandos em lote começam expandidos",
+        "hint": "Grupos de comandos em lote no chat começam recolhidos e podem ser expandidos com um clique. Vale para grupos recém-renderizados."
+      },
       "commitGeneration": {
         "label": "Geração de Mensagem de Commit com IA",
         "enabled": "Ativado",
@@ -1740,6 +1746,7 @@
     "bashGroupCompleted": "concluído",
     "bashGroupAllCompleted": "Todos Concluídos",
     "bashGroupFailed": "falhou",
+    "bashGroupCopyCommand": "Copiar comando",
     "updatePlan": "Atualizar Plano",
     "applyPatch": "Aplicar Patch",
     "clickToOpen": "Clique para abrir {{filePath}}",

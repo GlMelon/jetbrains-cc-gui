@@ -401,6 +401,12 @@
         "disabled": "已關閉",
         "hint": "開啟後，聊天中的程式碼差異將預設展開顯示。關閉後，差異預設摺疊，可點擊展開。"
       },
+      "bashGroupCollapse": {
+        "label": "預設摺疊批次命令組",
+        "enabled": "開 — 批次命令組預設摺疊",
+        "disabled": "關 — 批次命令組預設展開",
+        "hint": "開啟後，聊天中的批次命令組預設摺疊，可點擊展開。對新產生的組生效。"
+      },
       "taskCompletionNotification": {
         "label": "任務完成系統通知",
         "enabled": "已開啟",
@@ -1568,6 +1574,7 @@
     "bashGroupCompleted": "completed",
     "bashGroupAllCompleted": "All Completed",
     "bashGroupFailed": "failed",
+    "bashGroupCopyCommand": "複製命令",
     "clickToOpen": "點擊打開 {{filePath}}",
     "filePath": "檔案路徑：",
     "bashGroupBatchExecution": "Batch Execution"
