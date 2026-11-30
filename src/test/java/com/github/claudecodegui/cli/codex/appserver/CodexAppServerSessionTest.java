@@ -5,7 +5,9 @@ import com.github.claudecodegui.cli.CliSession;
 import com.github.claudecodegui.cli.CliSessionCallback;
 import com.github.claudecodegui.cli.common.CliConstants;
 import com.github.claudecodegui.common.CommonConstants;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -440,5 +442,157 @@ public class CodexAppServerSessionTest {
         assertEquals(0, fallback.sends.get());
         assertTrue(cb.error != null && cb.error.contains("timed out"));
         assertFalse(cb.success);
+    }
+
+    // ── 异步问题(agentMessage + delivery=async → gate 对话框 → turn/steer) ──
+
+    private static JsonObject asyncQuestionItemParams() {
+        return JsonParser.parseString("""
+                {"threadId": "t-1", "turnId": "u-1", "itemId": "q-1",
+                 "item": {"type": "agentMessage", "delivery": "async", "id": "q-1",
+                          "text": "Which database?", "questions": [{"title": "Which database?",
+                          "options": ["Postgres", "SQLite"]}]}}
+                """).getAsJsonObject();
+    }
+
+    /** 等待 fake 收到含指定 method 的 client 请求(轮询请求缓冲)。 */
+    private static String awaitRequestContaining(FakeAppServer fake, String method) throws Exception {
+        long deadline = System.currentTimeMillis() + 10_000;
+        while (System.currentTimeMillis() < deadline) {
+            String requests = fake.debugReceivedRequests();
+            if (requests.contains(method)) {
+                return requests;
+            }
+            Thread.sleep(20);
+        }
+        return "";
+    }
+
+    @Test
+    public void asyncQuestionRoutesThroughGateAndSteersAnswer() throws Exception {
+        AtomicReference<JsonArray> gateQuestions = new AtomicReference<>();
+        fake.setHandler(method -> {
+            if (CliConstants.CODEX_APPSERVER_METHOD_THREAD_START.equals(method)) {
+                return FakeAppServer.okResponse(threadResult("t-1"));
+            }
+            if (CliConstants.CODEX_APPSERVER_METHOD_THREAD_RESUME.equals(method)) {
+                return FakeAppServer.okResponse(threadResult("t-1"));
+            }
+            if (CliConstants.CODEX_APPSERVER_METHOD_TURN_START.equals(method)) {
+                return FakeAppServer.okResponse(turnResult("u-1"));
+            }
+            if (CliConstants.CODEX_APPSERVER_METHOD_TURN_STEER.equals(method)) {
+                return FakeAppServer.okResponse(new JsonObject());
+            }
+            return null;
+        });
+        new Thread(() -> {
+            try {
+                Thread.sleep(200);
+                fake.sendNotification(CliConstants.CODEX_APPSERVER_NOTIFY_ITEM_STARTED, asyncQuestionItemParams());
+                // 等 steer 完成(gate 即时应答 + fake 即时 ack)再收尾本轮
+                Thread.sleep(500);
+                JsonObject turn = new JsonObject();
+                turn.addProperty("id", "u-1");
+                turn.addProperty("status", "completed");
+                JsonObject completed = new JsonObject();
+                completed.addProperty("threadId", "t-1");
+                completed.add("turn", turn);
+                fake.sendNotification(CliConstants.CODEX_APPSERVER_NOTIFY_TURN_COMPLETED, completed);
+            } catch (Exception ignored) {
+            }
+        }, "Question-Notifier").start();
+
+        RecordingFallback fallback = new RecordingFallback();
+        CodexAppServerSession session = new CodexAppServerSession("tab1", fake.createClient(), fallback,
+                null, (requestId, cwd, questions) -> {
+                    gateQuestions.set(questions);
+                    JsonObject answers = new JsonObject();
+                    answers.addProperty("Which database?", "Postgres");
+                    return CompletableFuture.completedFuture(answers);
+                });
+        RecordingCallback cb = new RecordingCallback();
+
+        session.send(request(null), cb).get(20, TimeUnit.SECONDS);
+
+        // gate 收到归一化问题(本地对话框形状)
+        assertTrue(gateQuestions.get() != null && gateQuestions.get().size() == 1);
+        assertEquals("Which database?", gateQuestions.get().get(0).getAsJsonObject().get("question").getAsString());
+        // steer 请求携带答案信封与 expectedTurnId
+        String requests = awaitRequestContaining(fake, CliConstants.CODEX_APPSERVER_METHOD_TURN_STEER);
+        assertTrue("turn/steer request should be written", requests.contains("\"method\":\"turn/steer\""));
+        assertTrue(requests.contains("\"expectedTurnId\":\"u-1\""));
+        assertTrue(requests.contains("Answers to your questions"));
+        assertTrue(requests.contains("Postgres"));
+        // turn/steer 成功 → 不触发兜底 interrupt
+        assertEquals(0, countMethod(requests, CliConstants.CODEX_APPSERVER_METHOD_TURN_INTERRUPT));
+        assertEquals(0, fallback.sends.get());
+    }
+
+    @Test
+    public void dismissedQuestionSteersDismissalEnvelope() throws Exception {
+        fake.setHandler(method -> {
+            if (CliConstants.CODEX_APPSERVER_METHOD_THREAD_START.equals(method)) {
+                return FakeAppServer.okResponse(threadResult("t-1"));
+            }
+            if (CliConstants.CODEX_APPSERVER_METHOD_THREAD_RESUME.equals(method)) {
+                return FakeAppServer.okResponse(threadResult("t-1"));
+            }
+            if (CliConstants.CODEX_APPSERVER_METHOD_TURN_START.equals(method)) {
+                return FakeAppServer.okResponse(turnResult("u-1"));
+            }
+            // steer 被明确拒绝(模拟旧 CLI 无 turn/steer)→ 关闭语义应触发兜底 interrupt
+            if (CliConstants.CODEX_APPSERVER_METHOD_TURN_STEER.equals(method)) {
+                return FakeAppServer.errorResponse("method not found: turn/steer");
+            }
+            if (CliConstants.CODEX_APPSERVER_METHOD_TURN_INTERRUPT.equals(method)) {
+                return FakeAppServer.okResponse(new JsonObject());
+            }
+            return null;
+        });
+        new Thread(() -> {
+            try {
+                Thread.sleep(200);
+                fake.sendNotification(CliConstants.CODEX_APPSERVER_NOTIFY_ITEM_STARTED, asyncQuestionItemParams());
+                // 等 关闭 → steer 拒绝 → 兜底 interrupt 全链完成再收尾(状态 interrupted)
+                Thread.sleep(500);
+                JsonObject turn = new JsonObject();
+                turn.addProperty("id", "u-1");
+                turn.addProperty("status", "interrupted");
+                JsonObject completed = new JsonObject();
+                completed.addProperty("threadId", "t-1");
+                completed.add("turn", turn);
+                fake.sendNotification(CliConstants.CODEX_APPSERVER_NOTIFY_TURN_COMPLETED, completed);
+            } catch (Exception ignored) {
+            }
+        }, "Dismiss-Notifier").start();
+
+        RecordingFallback fallback = new RecordingFallback();
+        // gate 返回空对象 = 用户关闭
+        CodexAppServerSession session = new CodexAppServerSession("tab1", fake.createClient(), fallback,
+                null, (requestId, cwd, questions) ->
+                        CompletableFuture.completedFuture(new JsonObject()));
+        RecordingCallback cb = new RecordingCallback();
+
+        session.send(request(null), cb).get(20, TimeUnit.SECONDS);
+
+        String requests = awaitRequestContaining(fake, CliConstants.CODEX_APPSERVER_METHOD_TURN_INTERRUPT);
+        assertTrue("dismissal envelope should be steered",
+                requests.contains("No answer: the user dismissed this question"));
+        // steer 明确拒绝 + 用户关闭 → turn/interrupt 兜底终止等待轮
+        assertTrue("waiting turn should be interrupted after refused dismissal steer",
+                countMethod(requests, CliConstants.CODEX_APPSERVER_METHOD_TURN_INTERRUPT) >= 1);
+        assertEquals(0, fallback.sends.get());
+    }
+
+    private static int countMethod(String requests, String method) {
+        int count = 0;
+        int index = 0;
+        String needle = "\"method\":\"" + method + "\"";
+        while ((index = requests.indexOf(needle, index)) >= 0) {
+            count++;
+            index += needle.length();
+        }
+        return count;
     }
 }

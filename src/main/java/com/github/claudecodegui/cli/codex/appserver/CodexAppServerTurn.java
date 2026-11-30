@@ -6,6 +6,7 @@ import com.github.claudecodegui.cli.common.CliOutputLimits;
 import com.github.claudecodegui.cli.common.CliSectionEmitter;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.intellij.openapi.diagnostic.Logger;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -39,6 +40,8 @@ import java.util.concurrent.atomic.AtomicLong;
  */
 final class CodexAppServerTurn {
 
+    private static final Logger LOG = Logger.getInstance(CodexAppServerTurn.class);
+
     enum OutcomeKind {COMPLETED, FAILED, INTERRUPTED}
 
     record TurnResult(OutcomeKind kind, String error) {
@@ -61,12 +64,33 @@ final class CodexAppServerTurn {
     private final Set<String> toolUseEmitted = new HashSet<>();
     private final Set<String> toolResultEmitted = new HashSet<>();
     private final Set<String> usageEmittedTurns = new HashSet<>();
+    /**
+     * 已发布的异步问题 itemId(item/started 与 item/completed 都可能携带 questions,
+     * 上游按 itemId 去重;同轮一次发布,重复通知静默丢弃)。
+     */
+    private final Set<String> publishedQuestionItemIds = new HashSet<>();
     private boolean streamStarted;
     private boolean thinkingActivated;
     private volatile boolean interrupted;
 
+    /**
+     * 异步问题发布监听(agentMessage + delivery=async + questions,Codex 0.163+):
+     * 会话层经此把问题转发交互闸口(对话框 → turn/steer 回答)。纯通知职责,
+     * 不影响轮的完成语义;监听器异常在发布点吞掉并记日志,不向流映射传播。
+     */
+    interface AsyncQuestionListener {
+        void onAsyncQuestions(@NotNull String itemId, @NotNull JsonArray questions);
+    }
+
+    private final AsyncQuestionListener questionListener;
+
     CodexAppServerTurn(CliSessionCallback callback) {
+        this(callback, null);
+    }
+
+    CodexAppServerTurn(CliSessionCallback callback, @Nullable AsyncQuestionListener questionListener) {
         this.emitter = new CliSectionEmitter(callback::onMessage);
+        this.questionListener = questionListener;
     }
 
     CompletableFuture<TurnResult> completion() {
@@ -131,6 +155,28 @@ final class CodexAppServerTurn {
     }
 
     // ── 事件处理 ──────────────────────────────────────────────────────────────
+
+    /**
+     * 异步问题发布:agentMessage + delivery=async + questions(题文归一化见
+     * {@link CodexAsyncQuestions})→ 经监听器转发交互闸口。item/started 与
+     * item/completed 都可能携带同一问题,按 itemId 去重(上游 seenAsyncQuestions
+     * 语义;轮级生命周期,集合随轮实例释放,无需容量上限)。问题文本仍按
+     * agentMessage 正常入 transcript(上游同等渲染)。无监听器(测试 / 降级路径)
+     * 时仅跳过发布。监听器异常吞掉记日志:问题通道故障不得拖垮流映射。
+     */
+    private void publishAsyncQuestionsIfPresent(@NotNull String itemId, @NotNull JsonObject item) {
+        if (questionListener == null
+                || !CodexAsyncQuestions.isAsyncQuestionItem(item)
+                || !publishedQuestionItemIds.add(itemId)) {
+            return;
+        }
+        try {
+            questionListener.onAsyncQuestions(itemId, CodexAsyncQuestions.normalizeQuestions(item));
+        } catch (Exception e) {
+            // 问题通道故障不得拖垮流映射:吞掉并记日志,轮照常推进
+            LOG.warn("[CodexAppServerTurn] async question publish failed for item " + itemId, e);
+        }
+    }
 
     /** agent 正文 token 级增量:立即下发,绝不缓冲到 completed(硬不变量,对称 one-shot)。 */
     private void handleAgentMessageDelta(JsonObject params) {
@@ -245,6 +291,7 @@ final class CodexAppServerTurn {
         }
         switch (type) {
             case CliConstants.CODEX_APPSERVER_ITEM_AGENT_MESSAGE -> {
+                publishAsyncQuestionsIfPresent(id, item);
                 if (completed) {
                     reconcileAgentMessage(id, getString(item, "text"));
                 }

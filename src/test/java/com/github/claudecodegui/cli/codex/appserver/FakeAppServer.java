@@ -132,6 +132,13 @@ final class FakeAppServer implements AutoCloseable {
         return receivedResponses;
     }
 
+    /** 收到的 client 全部请求(NDJSON 行,断言 turn/steer 等 write 侧用)。 */
+    String debugReceivedRequests() {
+        synchronized (receivedRequests) {
+            return receivedRequests.toString();
+        }
+    }
+
     @Override
     public void close() {
         alive.set(false);

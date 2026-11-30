@@ -186,6 +186,8 @@ public final class CliConstants {
     public static final String CODEX_ARG_APP_SERVER = "app-server";
     /** 控制面请求(initialize / thread start·resume / turn start·interrupt)超时。 */
     public static final long CODEX_APPSERVER_CONTROL_TIMEOUT_MS = 15_000L;
+    /** 异步问题答案回发(turn/steer)等待 Codex 受理的上限:超时视为本轮已结束,问题退役。 */
+    public static final long CODEX_APPSERVER_STEER_TIMEOUT_MS = 5_000L;
     /** initialize 就绪等待上限(spawn 后等 initialize 响应,进程速死立即失败)。 */
     public static final long CODEX_APPSERVER_READY_TIMEOUT_MS = 15_000L;
     /**
@@ -202,6 +204,8 @@ public final class CliConstants {
     public static final String CODEX_APPSERVER_METHOD_THREAD_RESUME = "thread/resume";
     public static final String CODEX_APPSERVER_METHOD_TURN_START = "turn/start";
     public static final String CODEX_APPSERVER_METHOD_TURN_INTERRUPT = "turn/interrupt";
+    /** 异步问题答案回发(steer 注入运行中的轮;0.163+ 支持,旧 CLI 报 method not found 时优雅降级)。 */
+    public static final String CODEX_APPSERVER_METHOD_TURN_STEER = "turn/steer";
 
     // server → client 通知方法
     public static final String CODEX_APPSERVER_NOTIFY_THREAD_STARTED = "thread/started";
@@ -225,6 +229,8 @@ public final class CliConstants {
 
     // app-server item.type 值(camelCase,区别于 exec --json 的 snake_case CODEX_ITEM_*)
     public static final String CODEX_APPSERVER_ITEM_REASONING = "reasoning";
+    /** agentMessage.delivery = "async":异步问题载体(非 JSON-RPC 反向请求)。 */
+    public static final String CODEX_APPSERVER_AGENT_MESSAGE_DELIVERY_ASYNC = "async";
     public static final String CODEX_APPSERVER_ITEM_AGENT_MESSAGE = "agentMessage";
     public static final String CODEX_APPSERVER_ITEM_COMMAND_EXECUTION = "commandExecution";
     public static final String CODEX_APPSERVER_ITEM_MCP_TOOL_CALL = "mcpToolCall";

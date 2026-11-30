@@ -10,6 +10,7 @@ import com.github.claudecodegui.cli.common.CliPersistentFeatureFlags;
 import com.github.claudecodegui.mcp.McpGatewayService;
 import com.github.claudecodegui.permission.PermissionService;
 import com.github.claudecodegui.service.lifecycle.LifecycleObservabilityService;
+import com.google.gson.JsonObject;
 import com.intellij.openapi.diagnostic.Logger;
 
 import java.util.concurrent.CompletableFuture;
@@ -66,7 +67,8 @@ public class CodexCliSessionFactory implements CliSessionFactory {
     public CliSession create(String tabId) {
         if (appServerManager != null && CliPersistentFeatureFlags.isCodexAppServerEnabled()) {
             return new CodexAppServerSession(tabId, appServerManager, gatewayService, lifecycleService,
-                    buildAppServerPermissionGate(appServerManager));
+                    buildAppServerPermissionGate(appServerManager),
+                    buildAppServerAskUserQuestionGate(appServerManager));
         }
         return new CodexCliSession(tabId, gatewayService, lifecycleService);
     }
@@ -104,5 +106,28 @@ public class CodexCliSessionFactory implements CliSessionFactory {
             return CliConstants.CODEX_APPSERVER_DECISION_ACCEPT_FOR_SESSION;
         }
         return CliConstants.CODEX_APPSERVER_DECISION_DECLINE;
+    }
+
+    /**
+     * app-server 异步问题交互闸口:把 codex 0.163+ 的 agentMessage 异步问题转发前端
+     * AskUserQuestion 对话框(复用 dialog.ask_user_question 事件与既有回传通道)。
+     * 闸口自身保守:实例解析失败 / 任何异常 → 空应答(会话层按「用户关闭」兜底)。
+     */
+    private static CodexAppServerSession.AskUserQuestionGate buildAppServerAskUserQuestionGate(
+            CodexAppServerManager appServerManager) {
+        return (requestId, cwd, questions) -> {
+            try {
+                String bridgeSessionId = com.github.claudecodegui.bridge.NodeService.getInstance().getSessionId();
+                if (bridgeSessionId == null || bridgeSessionId.isEmpty()) {
+                    return CompletableFuture.completedFuture(new JsonObject());
+                }
+                PermissionService permissionService =
+                        PermissionService.getInstance(appServerManager.project(), bridgeSessionId);
+                return permissionService.requestInteractiveAskUserQuestion(requestId, questions, cwd);
+            } catch (Exception | LinkageError e) {
+                LOG.warn("[CodexCliSessionFactory] app-server ask-user-question gate failed: " + e.getMessage());
+                return CompletableFuture.completedFuture(new JsonObject());
+            }
+        };
     }
 }

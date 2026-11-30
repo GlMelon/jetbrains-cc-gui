@@ -324,4 +324,85 @@ public class CodexAppServerTurnTest {
         turn.noteActivity();
         assertTrue(turn.lastActivityNanos() > before);
     }
+
+    // ── 异步问题(agentMessage + delivery=async) ─────────────────────────────
+
+    private static final String ASYNC_QUESTION_ITEM_JSON = """
+            {"type": "agentMessage", "delivery": "async", "id": "q-1",
+             "text": "Which database?", "questions": [{"title": "Which database?", "options": ["A", "B"]}]}
+            """;
+
+    @Test
+    public void asyncQuestionPublishesToListenerAndStaysInTranscript() throws Exception {
+        RecordingCallback cb = new RecordingCallback();
+        List<String[]> published = new ArrayList<>();
+        CodexAppServerTurn turn = new CodexAppServerTurn(cb,
+                (itemId, questions) -> published.add(new String[]{itemId, questions.toString()}));
+
+        JsonObject params = JsonParser.parseString(
+                "{\"threadId\":\"t1\",\"turnId\":\"u1\",\"item\":" + ASYNC_QUESTION_ITEM_JSON + "}").getAsJsonObject();
+        notify(turn, notification(CliConstants.CODEX_APPSERVER_NOTIFY_ITEM_STARTED, params));
+        notify(turn, notification(CliConstants.CODEX_APPSERVER_NOTIFY_ITEM_COMPLETED, params));
+        completeTurn(turn, "t1", "u1");
+
+        assertEquals(CodexAppServerTurn.OutcomeKind.COMPLETED, await(turn).kind());
+        // started + completed 携带同一问题 → 按 itemId 去重只发布一次
+        assertEquals(1, published.size());
+        assertEquals("q-1", published.get(0)[0]);
+        // 问题文本仍按 agentMessage 入 transcript(上游同等渲染)
+        assertTrue(turn.accumulatedText().contains("Which database?"));
+    }
+
+    @Test
+    public void normalAgentMessageDoesNotPublishQuestions() throws Exception {
+        RecordingCallback cb = new RecordingCallback();
+        List<String[]> published = new ArrayList<>();
+        CodexAppServerTurn turn = new CodexAppServerTurn(cb,
+                (itemId, questions) -> published.add(new String[]{itemId, questions.toString()}));
+
+        notify(turn, notification(CliConstants.CODEX_APPSERVER_NOTIFY_ITEM_COMPLETED, JsonParser.parseString(
+                "{\"threadId\":\"t1\",\"turnId\":\"u1\",\"item\":{\"type\":\"agentMessage\","
+                        + "\"id\":\"m1\",\"delivery\":\"stream\",\"text\":\"plain reply\"}}").getAsJsonObject()));
+        completeTurn(turn, "t1", "u1");
+
+        await(turn);
+        assertTrue(published.isEmpty());
+        assertEquals("plain reply", turn.accumulatedText());
+    }
+
+    @Test
+    public void listenerFailureDoesNotBreakStreamMapping() throws Exception {
+        RecordingCallback cb = new RecordingCallback();
+        CodexAppServerTurn turn = new CodexAppServerTurn(cb, (itemId, questions) -> {
+            throw new IllegalStateException("gate exploded");
+        });
+
+        notify(turn, notification(CliConstants.CODEX_APPSERVER_NOTIFY_ITEM_COMPLETED, JsonParser.parseString(
+                "{\"threadId\":\"t1\",\"turnId\":\"u1\",\"item\":" + ASYNC_QUESTION_ITEM_JSON + "}").getAsJsonObject()));
+        // 后续流照常推进
+        notify(turn, "{\"method\":\"item/agentMessage/delta\",\"params\":{\"threadId\":\"t1\","
+                + "\"turnId\":\"u1\",\"itemId\":\"m2\",\"delta\":\"continues\"}}");
+        completeTurn(turn, "t1", "u1");
+
+        assertEquals(CodexAppServerTurn.OutcomeKind.COMPLETED, await(turn).kind());
+        // 问题文本入 transcript,监听器故障不影响其后的流
+        assertEquals("Which database?continues", turn.accumulatedText());
+    }
+
+    private static String notification(String method, JsonObject params) {
+        JsonObject notification = new JsonObject();
+        notification.addProperty("method", method);
+        notification.add("params", params);
+        return notification.toString();
+    }
+
+    private static void completeTurn(CodexAppServerTurn turn, String threadId, String turnId) {
+        JsonObject turnStatus = new JsonObject();
+        turnStatus.addProperty("id", turnId);
+        turnStatus.addProperty("status", "completed");
+        JsonObject params = new JsonObject();
+        params.addProperty("threadId", threadId);
+        params.add("turn", turnStatus);
+        notify(turn, notification(CliConstants.CODEX_APPSERVER_NOTIFY_TURN_COMPLETED, params));
+    }
 }

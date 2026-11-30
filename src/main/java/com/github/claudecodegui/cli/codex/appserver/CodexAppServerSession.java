@@ -32,11 +32,13 @@ import org.jetbrains.annotations.Nullable;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * codex app-server 托管流式会话({@code codex app-server} + stdio JSON-RPC,token 级增量)。
@@ -81,6 +83,17 @@ public class CodexAppServerSession implements CliSession {
         CompletionStage<String> ask(String toolName, JsonObject inputs, String cwd);
     }
 
+    /**
+     * 异步问题交互闸口(与 {@link AppServerPermissionGate} 同构的会话层 seam):
+     * 把 codex 0.163+ 的异步问题(agentMessage + delivery=async)转发前端
+     * AskUserQuestion 对话框。返回 future 的应答以问题文本为键(前端
+     * {@code Record<questionText, string | string[]>}),<b>空对象 = 用户关闭</b>。
+     * 闸口为 null(测试 / 无 Project 路径)时问题只入 transcript、不弹对话框。
+     */
+    public interface AskUserQuestionGate {
+        CompletableFuture<JsonObject> ask(String requestId, String cwd, JsonArray questions);
+    }
+
     private final String tabId;
     private final CodexAppServerManager appServerManager;
     private final McpGatewayService gatewayService;
@@ -94,6 +107,10 @@ public class CodexAppServerSession implements CliSession {
     private final CliSession fallbackOverride;
     /** 交互式权限闸口;为 null(测试 / 无 Project 路径)时退回保守 MVP(非 bypass 即 decline)。 */
     private final AppServerPermissionGate permissionGate;
+    /** 异步问题交互闸口;为 null(测试 / 无 Project 路径)时问题只入 transcript、不弹对话框。 */
+    private final AskUserQuestionGate askUserQuestionGate;
+    /** 进行中的问题对话框 future(等待用户思考期间刷新活跃戳,防空闲 watchdog 误杀)。 */
+    private final AtomicReference<CompletableFuture<?>> pendingQuestionAsk = new AtomicReference<>();
 
     /** 当前 thread id(首轮创建后回写,续接复用;= one-shot 的 threadId 语义)。 */
     private volatile String threadId;
@@ -109,7 +126,8 @@ public class CodexAppServerSession implements CliSession {
     public CodexAppServerSession(String tabId, CodexAppServerManager appServerManager,
                                  McpGatewayService gatewayService,
                                  LifecycleObservabilityService lifecycleService,
-                                 AppServerPermissionGate permissionGate) {
+                                 AppServerPermissionGate permissionGate,
+                                 AskUserQuestionGate askUserQuestionGate) {
         this.tabId = tabId;
         this.appServerManager = appServerManager;
         this.gatewayService = gatewayService;
@@ -117,16 +135,23 @@ public class CodexAppServerSession implements CliSession {
         this.injectedClient = null;
         this.fallbackOverride = null;
         this.permissionGate = permissionGate;
+        this.askUserQuestionGate = askUserQuestionGate;
     }
 
     /** 测试 seam 构造:注入已连接的 app-server client(绕过 manager acquire/spawn)与兜底会话替身。 */
     CodexAppServerSession(String tabId, CodexAppServerClient injectedClient, CliSession fallbackOverride) {
-        this(tabId, injectedClient, fallbackOverride, null);
+        this(tabId, injectedClient, fallbackOverride, null, null);
     }
 
     /** 测试 seam 构造(带权限闸口)。 */
     CodexAppServerSession(String tabId, CodexAppServerClient injectedClient, CliSession fallbackOverride,
                           AppServerPermissionGate permissionGate) {
+        this(tabId, injectedClient, fallbackOverride, permissionGate, null);
+    }
+
+    /** 测试 seam 构造(带权限闸口 + 异步问题闸口)。 */
+    CodexAppServerSession(String tabId, CodexAppServerClient injectedClient, CliSession fallbackOverride,
+                          AppServerPermissionGate permissionGate, AskUserQuestionGate askUserQuestionGate) {
         this.tabId = tabId;
         this.appServerManager = null;
         this.gatewayService = null;
@@ -134,6 +159,7 @@ public class CodexAppServerSession implements CliSession {
         this.injectedClient = injectedClient;
         this.fallbackOverride = fallbackOverride;
         this.permissionGate = permissionGate;
+        this.askUserQuestionGate = askUserQuestionGate;
     }
 
     /** 测试 seam:注入缩小版的空闲判定窗口(生产路径不调用)。 */
@@ -225,7 +251,9 @@ public class CodexAppServerSession implements CliSession {
             turnThreadId = resolveThread(client, request);
             emitSessionId(callback, turnThreadId);
 
-            CodexAppServerTurn turn = new CodexAppServerTurn(callback);
+            final String questionThreadId = turnThreadId;
+            CodexAppServerTurn turn = new CodexAppServerTurn(callback,
+                    (itemId, questions) -> handleAsyncQuestions(client, questionThreadId, request, itemId, questions));
             activeTurn = turn;
             activeTurnThreadId = turnThreadId;
             activeClient = client;
@@ -401,7 +429,11 @@ public class CodexAppServerSession implements CliSession {
                 result = turn.completion().get(TURN_POLL_SLICE_MS, TimeUnit.MILLISECONDS);
                 break;
             } catch (TimeoutException e) {
-                if (System.nanoTime() - turn.lastActivityNanos() > idleNanos) {
+                if (isAwaitingQuestionAnswer()) {
+                    // 问题对话框等待期:用户思考属有意静默(上游同样不因交互等待判挂死),
+                    // 刷新活跃戳防误杀;对话框自身有安全网超时,等待有界
+                    turn.noteActivity();
+                } else if (System.nanoTime() - turn.lastActivityNanos() > idleNanos) {
                     terminateAndReportTurnTimeout(turn, callback);
                     return;
                 }
@@ -425,6 +457,12 @@ public class CodexAppServerSession implements CliSession {
                 }
             }
         }
+    }
+
+    /** 是否正等用户在问题对话框中思考(等待期不参与空闲判定)。 */
+    private boolean isAwaitingQuestionAnswer() {
+        CompletableFuture<?> pending = pendingQuestionAsk.get();
+        return pending != null && !pending.isDone();
     }
 
     /**
@@ -546,6 +584,119 @@ public class CodexAppServerSession implements CliSession {
         if (turnId != null) {
             activeTurnId = turnId;
         }
+    }
+
+    /**
+     * 异步问题 → 前端对话框 → turn/steer 回发(上游 #publishAsyncQuestions /
+     * #answerAsyncQuestion 语义)。闸口缺失(测试 / 无 Project 路径)时只记日志跳过:
+     * 问题已入 transcript,轮由空闲 watchdog 兜底。信封构造与应答校验单点在
+     * {@link CodexAsyncQuestions};gate 异常 / 畸形应答一律按「用户关闭」处理
+     * (保守:不产生半截信封,并明确告知 agent 不必等待)。
+     */
+    private void handleAsyncQuestions(CodexAppServerClient client, String turnThreadId,
+                                      CliSendRequest request, String itemId, JsonArray questions) {
+        if (askUserQuestionGate == null) {
+            LOG.info("[CodexAppServerSession][" + tabId + "] async question received but no gate, skipping dialog");
+            return;
+        }
+        String requestId = "codex-async-question:" + UUID.randomUUID();
+        CompletableFuture<JsonObject> askFuture =
+                askUserQuestionGate.ask(requestId, effectiveCwd(request), questions);
+        pendingQuestionAsk.set(askFuture);
+        askFuture.whenComplete((answers, error) -> {
+            pendingQuestionAsk.compareAndSet(askFuture, null);
+            JsonObject resolved = error != null ? null : answers;
+            boolean dismissed = CodexAsyncQuestions.isDismissal(resolved);
+            String envelope = dismissed
+                    ? CodexAsyncQuestions.buildDismissalEnvelope(questions, itemId)
+                    : CodexAsyncQuestions.buildAnswerEnvelope(questions, resolved, itemId);
+            if (envelope == null) {
+                // 畸形应答(键不匹配 / 空值):不产生半截信封,按关闭处理
+                envelope = CodexAsyncQuestions.buildDismissalEnvelope(questions, itemId);
+                dismissed = true;
+            }
+            steerAnswer(client, turnThreadId, itemId, envelope, dismissed);
+        });
+    }
+
+    /**
+     * turn/steer 回发答案。成功 → 完成;失败分语义:
+     * <ul>
+     *   <li>「用户关闭」+ 明确拒绝(旧 CLI 无 turn/steer 等):agent 还在等一个用户已
+     *       放弃的答案 → turn/interrupt 确定性终止该轮(上游 RPC_ERROR → stopOperation;
+     *       不走 {@link #interrupt()} 全套杀树兜底,收尾交给通知流与空闲 watchdog);</li>
+     *   <li>「用户关闭」+ 超时:通知可能已在途,不终止(上游同语义);</li>
+     *   <li>显式答案 + 任何失败:答案可能已被受理,问题退役、轮照常,仅记日志。</li>
+     * </ul>
+     */
+    private void steerAnswer(CodexAppServerClient client, String turnThreadId, String itemId,
+                             String envelope, boolean dismissed) {
+        JsonObject input = new JsonObject();
+        input.addProperty("type", "text");
+        input.addProperty("text", envelope);
+        JsonArray inputs = new JsonArray();
+        inputs.add(input);
+        JsonObject params = new JsonObject();
+        params.addProperty("threadId", turnThreadId);
+        String expectedTurnId = activeTurnId;
+        if (expectedTurnId != null) {
+            params.addProperty("expectedTurnId", expectedTurnId);
+        }
+        params.add("input", inputs);
+        client.request(CliConstants.CODEX_APPSERVER_METHOD_TURN_STEER, params)
+                .orTimeout(CliConstants.CODEX_APPSERVER_STEER_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+                .whenComplete((result, error) -> {
+                    if (error == null) {
+                        return;
+                    }
+                    if (dismissed && !isTimeoutFailure(error)) {
+                        LOG.warn("[CodexAppServerSession][" + tabId + "] steer refused for dismissed question "
+                                + itemId + ", interrupting waiting turn: " + rootMessage(error));
+                        cancelWaitingTurn(client, turnThreadId);
+                    } else {
+                        LOG.info("[CodexAppServerSession][" + tabId + "] question " + itemId
+                                + " retired (steer " + (dismissed ? "timeout" : "failed") + "): "
+                                + rootMessage(error));
+                    }
+                });
+    }
+
+    /** turn/interrupt 终止等待轮:失败仅记日志(空闲 watchdog 兜底收尾)。 */
+    private void cancelWaitingTurn(CodexAppServerClient client, String turnThreadId) {
+        JsonObject params = new JsonObject();
+        params.addProperty("threadId", turnThreadId);
+        String turnId = activeTurnId;
+        if (turnId != null) {
+            params.addProperty("turnId", turnId);
+        }
+        client.request(CliConstants.CODEX_APPSERVER_METHOD_TURN_INTERRUPT, params)
+                .orTimeout(CliConstants.CODEX_APPSERVER_CONTROL_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+                .whenComplete((result, error) -> {
+                    if (error != null) {
+                        LOG.warn("[CodexAppServerSession][" + tabId + "] waiting-turn interrupt failed, "
+                                + "falling back to idle watchdog: " + rootMessage(error));
+                    }
+                });
+    }
+
+    /** orTimeout 包装的 CompletionException 解引用后再判超时。 */
+    private static boolean isTimeoutFailure(Throwable error) {
+        Throwable cause = error;
+        while (cause != null && cause != cause.getCause()) {
+            if (cause instanceof TimeoutException) {
+                return true;
+            }
+            cause = cause.getCause();
+        }
+        return false;
+    }
+
+    private static String rootMessage(Throwable error) {
+        Throwable cause = error;
+        while (cause.getCause() != null && cause.getCause() != cause) {
+            cause = cause.getCause();
+        }
+        return cause.getMessage() == null ? cause.getClass().getSimpleName() : cause.getMessage();
     }
 
     private void handleServerRequest(CodexAppServerClient client, String turnThreadId,

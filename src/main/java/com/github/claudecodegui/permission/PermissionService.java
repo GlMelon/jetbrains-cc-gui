@@ -1,6 +1,7 @@
 package com.github.claudecodegui.permission;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.diagnostic.Logger;
@@ -317,6 +318,49 @@ public class PermissionService implements Disposable {
     }
 
     // ── Permission Request Handling ────────────────────────────────────
+
+    /**
+     * 进程内 AskUserQuestion 请求入口(codex app-server 异步问题等不经文件协议的信道,
+     * 对称 {@link #requestInteractivePermission})。
+     *
+     * <p>按 cwd 路由到前端 AskUserQuestion 对话框(复用 {@code dialog.ask_user_question}
+     * 事件与 {@code ask_user_question_response} 回传,通知 toast 等前端行为随之复用);
+     * 无可用 shower / 任何异常 → 空应答(调用方按「用户关闭」语义兜底,保守不致命)。
+     * 应答以问题文本为键(前端 {@code Record<questionText, string | string[]>}),空对象 = 关闭。</p>
+     *
+     * @param requestId 请求唯一 id(前端回传路由 key)
+     * @param questions 归一化问题数组(见 CodexAsyncQuestions.normalizeQuestions 的对话框形状)
+     * @param cwd       请求来源工作目录(多项目对话框路由;可为 null)
+     * @return 应答对象;空对象表示用户关闭(不会为 null,不会异常完成)
+     */
+    public CompletableFuture<JsonObject> requestInteractiveAskUserQuestion(
+            String requestId, JsonArray questions, String cwd) {
+        this.lastActivityTime = System.currentTimeMillis();
+        JsonObject payload = new JsonObject();
+        payload.addProperty("requestId", requestId);
+        payload.add("questions", questions == null ? new JsonArray() : questions);
+        try {
+            JsonObject routingRequest = new JsonObject();
+            if (cwd != null && !cwd.isEmpty()) {
+                routingRequest.addProperty("cwd", cwd);
+            }
+            AskUserQuestionDialogShower shower =
+                    dialogRouter.findAskUserQuestionDialogShower(routingRequest);
+            if (shower == null) {
+                debugLog("ASK_INPROC_NO_DIALOG", "No in-process dialog shower, answering dismissed for: " + requestId);
+                return CompletableFuture.completedFuture(new JsonObject());
+            }
+            return shower.showAskUserQuestionDialog(requestId, payload)
+                    .thenApply(answers -> answers == null ? new JsonObject() : answers)
+                    .exceptionally(ex -> {
+                        LOG.warn("[ASK_INPROC] dialog failed, answering dismissed: " + ex.getMessage());
+                        return new JsonObject();
+                    });
+        } catch (Exception e) {
+            LOG.error("[ASK_INPROC] Error: " + e.getMessage(), e);
+            return CompletableFuture.completedFuture(new JsonObject());
+        }
+    }
 
     /**
      * 进程内权限请求入口(opencode serve 等不经文件协议的信道)。
