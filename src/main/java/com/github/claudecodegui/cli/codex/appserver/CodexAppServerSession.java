@@ -379,9 +379,21 @@ public class CodexAppServerSession implements CliSession {
         params.addProperty("approvalsReviewer", selection.approvalsReviewer());
 
         JsonArray input = new JsonArray();
+        // 原生 additionalContext(CLI 支持时):编辑器状态走独立协议字段,消息文本省略
+        // 原始 openedFiles JSON 段(与 SessionContextService 的格式化上下文本就重叠)。
+        // 不支持 / 探测未回 → 全量文本信封 = 既有行为(上游 dressContextForTurn 的
+        // 非 supported 分支同语义)。
+        boolean nativeContext = isNativeContextSupported();
+        if (nativeContext && CodexIdeContext.hasEditorState(request.openedFiles())) {
+            JsonObject contextObj = new JsonObject();
+            JsonObject ideObj = new JsonObject();
+            ideObj.addProperty("value", CodexIdeContext.describe(request.openedFiles()));
+            contextObj.add("ide_context", ideObj);
+            params.add("additionalContext", contextObj);
+        }
         JsonObject textInput = new JsonObject();
         textInput.addProperty("type", "text");
-        textInput.addProperty("text", AbstractRunOnceCliSession.buildPromptText(request));
+        textInput.addProperty("text", AbstractRunOnceCliSession.buildPromptText(request, !nativeContext));
         input.add(textInput);
         for (File image : materializeAttachments(request, tempFiles)) {
             JsonObject imageInput = new JsonObject();
@@ -409,6 +421,14 @@ public class CodexAppServerSession implements CliSession {
 
     /** 空闲判定轮询间隔(对称 CliProcessLifecycle.PROCESS_POLL_SLICE_MS 的 500ms 节奏)。 */
     private static final long TURN_POLL_SLICE_MS = 500L;
+
+    /**
+     * 原生 additionalContext 能力判定(manager 探测单点;包级私有便于测试替身覆盖
+     * ——manager 是 Project 级服务,单测无法构造)。
+     */
+    boolean isNativeContextSupported() {
+        return appServerManager != null && appServerManager.isAdditionalContextSupported();
+    }
 
     private void awaitTurnCompletion(CodexAppServerTurn turn, CliSessionCallback callback) throws Exception {
         awaitTurnCompletion(turn, callback, turnIdleTimeoutMs);

@@ -32,6 +32,7 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * codex app-server 长驻进程管理器(每 project 一个 app-server 进程,MVP)。
@@ -85,6 +86,12 @@ public final class CodexAppServerManager implements Disposable {
     private int teardownGeneration;
     private int consecutiveSpawnFailures;
     private volatile boolean disposed;
+    /**
+     * additionalContext 能力探测结果(每 spawn 后异步重探一次,上游 contextSupportPromise ??=
+     * 每 client 一次的同语义;指纹含 CLI 版本,升级重建即重探)。null = 未探测完,
+     * 按不支持处理(消息文本信封 = 既有行为)。
+     */
+    private final AtomicReference<Boolean> additionalContextSupported = new AtomicReference<>();
 
     public CodexAppServerManager(@NotNull Project project) {
         this(project, LifecycleObservabilityService.getInstance(project));
@@ -296,7 +303,33 @@ public final class CodexAppServerManager implements Disposable {
         AppServerHandle created = new AppServerHandle(process, processToken, client, fingerprint);
         client.setProcessDiedListener(() -> onProcessDied(created));
         LOG.info("[CodexAppServerManager] codex app-server ready: pid=" + process.pid());
+        scheduleContextSupportProbe(executable);
         return created;
+    }
+
+    /**
+     * additionalContext 能力探测(每 spawn 一次,异步):探测是外部进程调用(schema 生成,
+     * 秒级),不得阻塞 spawn / 首轮;结果就绪前按不支持处理(回退消息文本信封 = 既有行为)。
+     * 判定单点在 {@link CodexContextSupportProbe},任何失败都是 false。
+     */
+    private void scheduleContextSupportProbe(String executable) {
+        additionalContextSupported.set(null);
+        CompletableFuture.supplyAsync(() -> CodexContextSupportProbe.probe(executable), AppExecutorUtil.getAppExecutorService())
+                .whenComplete((supported, error) -> {
+                    boolean resolved = error == null && Boolean.TRUE.equals(supported);
+                    additionalContextSupported.set(resolved);
+                    LOG.info("[CodexAppServerManager] codex additionalContext supported: " + resolved);
+                });
+    }
+
+    /** 当前 app-server 进程的 CLI 是否支持 TurnStartParams.additionalContext(未探测完 → false)。 */
+    boolean isAdditionalContextSupported() {
+        return Boolean.TRUE.equals(additionalContextSupported.get());
+    }
+
+    /** 测试 seam:绕过真实探测直接置位(生产路径不调用)。 */
+    void setAdditionalContextSupportedForTest(boolean supported) {
+        additionalContextSupported.set(supported);
     }
 
     /** initialize → initialized 握手(就绪判定,对称 opencode serve 的 TCP 就绪轮询)。 */

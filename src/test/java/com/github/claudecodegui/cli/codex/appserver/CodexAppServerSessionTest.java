@@ -14,6 +14,7 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.io.File;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -594,5 +595,73 @@ public class CodexAppServerSessionTest {
             index += needle.length();
         }
         return count;
+    }
+
+    // ── 原生 additionalContext(CLI 能力探测 → 编辑器状态独立协议字段) ──────
+
+    /** 原生通道测试替身(manager 是 Project 级服务,单测经 seam 覆盖能力判定)。 */
+    private static final class NativeContextSession extends CodexAppServerSession {
+        NativeContextSession(String tabId, CodexAppServerClient client, CliSession fallback) {
+            super(tabId, client, fallback);
+        }
+
+        @Override
+        boolean isNativeContextSupported() {
+            return true;
+        }
+    }
+
+    private static JsonObject openedFiles() {
+        return JsonParser.parseString("""
+                {"active": "src/App.java", "workspaceRoot": "D:/work/demo",
+                 "selection": {"selectedText": "int x = 1;", "startLine": 10, "endLine": 12}}
+                """).getAsJsonObject();
+    }
+
+    @Test
+    public void nativeContextMovesEditorStateOutOfMessageText() {
+        CodexAppServerSession session = new NativeContextSession("tab1", fake.createClient(),
+                new RecordingFallback());
+        List<File> tempFiles = new ArrayList<>();
+        JsonObject params = session.buildTurnStartParams("t-1",
+                requestWithOpenedFiles(openedFiles()), tempFiles);
+
+        assertTrue(params.has("additionalContext"));
+        String ideValue = params.getAsJsonObject("additionalContext")
+                .getAsJsonObject("ide_context").get("value").getAsString();
+        assertTrue(ideValue.contains("Active file: `src/App.java#L10-12`"));
+        assertTrue(ideValue.contains("Workspace root: `D:/work/demo`"));
+        // 消息文本不再携带原始 openedFiles JSON 段
+        String text = params.getAsJsonArray("input").get(0).getAsJsonObject().get("text").getAsString();
+        assertFalse(text.contains("## Opened Files Context"));
+        // @引用文件与 agent 角色仍留在消息文本(显式语义,非编辑器状态)
+        assertTrue(text.contains("## Referenced Files"));
+        assertTrue(text.contains("## Agent Role"));
+    }
+
+    @Test
+    public void nativeContextOmitsFieldWithoutEditorState() {
+        CodexAppServerSession session = new NativeContextSession("tab1", fake.createClient(),
+                new RecordingFallback());
+        JsonObject params = session.buildTurnStartParams("t-1", request(null), new ArrayList<>());
+        assertFalse(params.has("additionalContext"));
+    }
+
+    @Test
+    public void nonNativeContextKeepsLegacyTextEnvelope() {
+        // 默认测试构造(manager=null,能力未探测)→ 既有行为:原始 JSON 段仍在消息文本
+        CodexAppServerSession session = new CodexAppServerSession("tab1", fake.createClient(),
+                new RecordingFallback());
+        JsonObject params = session.buildTurnStartParams("t-1",
+                requestWithOpenedFiles(openedFiles()), new ArrayList<>());
+        assertFalse(params.has("additionalContext"));
+        String text = params.getAsJsonArray("input").get(0).getAsJsonObject().get("text").getAsString();
+        assertTrue(text.contains("## Opened Files Context"));
+        assertTrue(text.contains("src/App.java"));
+    }
+
+    private static CliSendRequest requestWithOpenedFiles(JsonObject openedFiles) {
+        return new CliSendRequest("tab1", "codex", "hello", null, "D:/tmp",
+                List.of(), openedFiles, List.of("D:/tmp/Ref.java"), "reviewer", null, null, null, null, null, null, null);
     }
 }

@@ -675,13 +675,23 @@ public abstract class AbstractRunOnceCliSession implements CliSession {
         return levels;
     }
 
+    public static String buildPromptText(CliSendRequest request) {
+        return buildPromptText(request, true);
+    }
+
     /**
      * prompt 文本组合(消息 + 打开文件 + @文件引用 + agent 角色),
      * 由各方言 {@code buildRunCommand} 与 serve 通道(prompt_async text part)复用。
+     * <p>
+     * {@code includeRawOpenedFiles=false}(codex app-server 原生 additionalContext 通道):
+     * 编辑器状态经独立协议字段下发时省略原始 openedFiles JSON 段——该段与
+     * SessionContextService 的格式化上下文本就重叠,双份只浪费 token。
      */
-    public static String buildPromptText(CliSendRequest request) {
+    public static String buildPromptText(CliSendRequest request, boolean includeRawOpenedFiles) {
         StringBuilder sb = new StringBuilder(request.message());
-        if (request.openedFiles() != null && !request.openedFiles().isJsonNull() && request.openedFiles().size() > 0) {
+        if (includeRawOpenedFiles
+                && request.openedFiles() != null && !request.openedFiles().isJsonNull()
+                && request.openedFiles().size() > 0) {
             sb.append(CliConstants.PROMPT_OPENED_FILES).append(GsonHolder.GSON.toJson(request.openedFiles()));
         }
         if (!request.fileTagPaths().isEmpty()) {

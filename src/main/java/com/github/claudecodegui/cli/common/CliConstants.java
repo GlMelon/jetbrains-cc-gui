@@ -188,6 +188,16 @@ public final class CliConstants {
     public static final long CODEX_APPSERVER_CONTROL_TIMEOUT_MS = 15_000L;
     /** 异步问题答案回发(turn/steer)等待 Codex 受理的上限:超时视为本轮已结束,问题退役。 */
     public static final long CODEX_APPSERVER_STEER_TIMEOUT_MS = 5_000L;
+
+    // additionalContext 能力探测(codex app-server generate-json-schema,上游 sniffForContextSupport 范式)
+    public static final String CODEX_ARG_APP_SERVER_SCHEMA = "generate-json-schema";
+    public static final String CODEX_ARG_SCHEMA_OUT = "--out";
+    public static final String CODEX_ARG_SCHEMA_EXPERIMENTAL = "--experimental";
+    /** TurnStartParams schema 相对路径(上游同款 v2 布局)。 */
+    public static final String CODEX_SCHEMA_TURN_PARAMS_RELATIVE = "v2/TurnStartParams.json";
+    public static final String CODEX_SCHEMA_PROPERTIES_KEY = "properties";
+    public static final String CODEX_SCHEMA_ADDITIONAL_CONTEXT_KEY = "additionalContext";
+    public static final long CODEX_SCHEMA_PROBE_TIMEOUT_MS = 5_000L;
     /** initialize 就绪等待上限(spawn 后等 initialize 响应,进程速死立即失败)。 */
     public static final long CODEX_APPSERVER_READY_TIMEOUT_MS = 15_000L;
     /**
