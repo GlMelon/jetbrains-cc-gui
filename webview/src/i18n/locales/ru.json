@@ -28,18 +28,52 @@
   },
   "chat": {
     "responsePhase": {
-      "queued": { "title": "Запрос в очереди", "description": "Подготовка к отправке вашего сообщения" },
-      "mcp_syncing": { "title": "Подключение к MCP", "description": "Запуск шлюза MCP и загрузка инструментов" },
-      "connecting": { "title": "Запуск среды выполнения", "description": "Запуск процесса AI CLI" },
-      "awaiting_model": { "title": "Ожидание ответа модели", "description": "Запрос отправлен, ожидание первого ответа модели" },
-      "understanding": { "title": "Ожидание ответа модели", "description": "Ожидание начала ответа модели" },
-      "thinking": { "title": "Размышление", "description": "Анализ контекста и планирование ответа" },
-      "tooling": { "title": "Использование инструментов", "description": "Выполнение запрошенной операции и ожидание результатов" },
-      "responding": { "title": "Ответ", "description": "Потоковая передача ответа в чат" },
-      "done": { "title": "Ответ завершен", "description": "Финализация ответа" },
-      "error": { "title": "Ответ прерван", "description": "Запрос не удалось выполнить" },
-      "apiRetry": { "description": "Сервис временно недоступен — выполняется автоматический повтор ({{attempt}}/{{max}}), подождите" },
-      "cancelled": { "description": "Запрос отменен пользователем" },
+      "queued": {
+        "title": "Запрос в очереди",
+        "description": "Подготовка к отправке вашего сообщения"
+      },
+      "mcp_syncing": {
+        "title": "Подключение к MCP",
+        "description": "Запуск шлюза MCP и загрузка инструментов"
+      },
+      "connecting": {
+        "title": "Запуск среды выполнения",
+        "description": "Запуск процесса AI CLI"
+      },
+      "awaiting_model": {
+        "title": "Ожидание ответа модели",
+        "description": "Запрос отправлен, ожидание первого ответа модели"
+      },
+      "understanding": {
+        "title": "Ожидание ответа модели",
+        "description": "Ожидание начала ответа модели"
+      },
+      "thinking": {
+        "title": "Размышление",
+        "description": "Анализ контекста и планирование ответа"
+      },
+      "tooling": {
+        "title": "Использование инструментов",
+        "description": "Выполнение запрошенной операции и ожидание результатов"
+      },
+      "responding": {
+        "title": "Ответ",
+        "description": "Потоковая передача ответа в чат"
+      },
+      "done": {
+        "title": "Ответ завершен",
+        "description": "Финализация ответа"
+      },
+      "error": {
+        "title": "Ответ прерван",
+        "description": "Запрос не удалось выполнить"
+      },
+      "apiRetry": {
+        "description": "Сервис временно недоступен — выполняется автоматический повтор ({{attempt}}/{{max}}), подождите"
+      },
+      "cancelled": {
+        "description": "Запрос отменен пользователем"
+      },
       "elapsed": "{{seconds}}с",
       "retryHint": "Повторить"
     },
@@ -47,7 +81,7 @@
     "createNewSession": "Начать новый чат",
     "confirmNewSession": "В текущем чате есть сообщения. Начать новый?",
     "confirmInterrupt": "Идёт диалог. Новый чат прервёт его. Продолжить?",
-"backgroundTasksRunning": "Фоновых задач выполняется: {{count}}",
+    "backgroundTasksRunning": "Фоновых задач выполняется: {{count}}",
     "backgroundTasksRunning_one": "Выполняется {{count}} фоновая задача",
     "backgroundTasksRunning_other": "Фоновых задач выполняется: {{count}}",
     "stopBackgroundTasks": "Остановить фоновые задачи",
@@ -569,7 +603,7 @@
       "update": "Обновить"
     },
     "mcp": "MCP-серверы",
-"hooks": {
+    "hooks": {
       "tab": "Hooks",
       "title": "Hooks",
       "description": "Просматривайте и безопасно включайте или отключайте хуки Claude Code (управляемое отключение/включение).",
@@ -1029,7 +1063,6 @@
       "providerNotInstalledToast": "CLI {{name}} не установлена. Сначала установите её в разделе Настройки → CLI-среда",
       "recheck": "Перепроверить CLI-среду",
       "rechecking": "Проверка…",
-
       "updating": "Обновление…",
       "title": "Проверка CLI-среды",
       "description": "Обнаруживает локально установленные AI CLI-инструменты, включая информацию о версии и пути установки.",
@@ -1084,29 +1117,29 @@
       "copyFailed": "Failed to copy",
       "tools": {
         "reportFindings": {
-        "title": "Результаты ревью",
-        "findingsCount_one": "{{count}} замечание",
-        "findingsCount_other": "{{count}} замечаний",
-        "confirmedCount_one": "{{count}} подтверждено",
-        "confirmedCount_other": "{{count}} подтверждено",
-        "plausibleCount_one": "{{count}} требует проверки",
-        "plausibleCount_other": "{{count}} требует проверки",
-        "confirmed": "Подтверждено",
-        "plausible": "Требует проверки",
-        "fixed": "Исправлено",
-        "skipped": "Пропущено",
-        "noChangeNeeded": "Изменения не требуются",
-        "empty": "Замечаний нет",
-        "summaryLabel": "Сводка ревью",
-        "summary": "Описание",
-        "failureScenario": "Сценарий сбоя",
-        "reviewLevel": "Уровень ревью: {{level}}",
-        "openFile": "Открыть {{filePath}}",
-        "expandFinding": "Развернуть замечание",
-        "collapseFinding": "Свернуть замечание",
-        "expandReport": "Развернуть результаты ревью",
-        "collapseReport": "Свернуть результаты ревью",
-        "untitled": "Замечание без названия"
+          "title": "Результаты ревью",
+          "findingsCount_one": "{{count}} замечание",
+          "findingsCount_other": "{{count}} замечаний",
+          "confirmedCount_one": "{{count}} подтверждено",
+          "confirmedCount_other": "{{count}} подтверждено",
+          "plausibleCount_one": "{{count}} требует проверки",
+          "plausibleCount_other": "{{count}} требует проверки",
+          "confirmed": "Подтверждено",
+          "plausible": "Требует проверки",
+          "fixed": "Исправлено",
+          "skipped": "Пропущено",
+          "noChangeNeeded": "Изменения не требуются",
+          "empty": "Замечаний нет",
+          "summaryLabel": "Сводка ревью",
+          "summary": "Описание",
+          "failureScenario": "Сценарий сбоя",
+          "reviewLevel": "Уровень ревью: {{level}}",
+          "openFile": "Открыть {{filePath}}",
+          "expandFinding": "Развернуть замечание",
+          "collapseFinding": "Свернуть замечание",
+          "expandReport": "Развернуть результаты ревью",
+          "collapseReport": "Свернуть результаты ревью",
+          "untitled": "Замечание без названия"
         },
         "minimax": {
           "name": "MiniMax Code",
@@ -1184,7 +1217,12 @@
     "wechatPay": "WeChat Pay",
     "paypal": "PayPal",
     "comingSoon": "Скоро...",
-    "promptsDesc": "Шаблоны промптов для быстрой вставки в чат"
+    "promptsDesc": "Шаблоны промптов для быстрой вставки в чат",
+    "gemini": {
+      "idleReapLabel": "Автоматически останавливать простаивающие ходы",
+      "idleReapHelp": "Завершает ход Gemini, если он не выдаёт вывод указанное количество минут — обычно это CLI, зависший в интерактивном запросе, или зависший бэкенд. 0 отключает автоматическую остановку.",
+      "idleReapDisabled": "Отключено"
+    }
   },
   "history": {
     "sessionDeleted": "Чат удалён",
@@ -1436,12 +1474,12 @@
     "quoteSuccess": "Процитировано!"
   },
   "contextMenu": {
-      "cut": "Вырезать",
-      "copy": "Копировать",
-      "paste": "Вставить",
-      "newline": "Вставить перенос строки",
-      "quote": "Цитировать",
-      "copyLink": "Копировать адрес ссылки"
+    "cut": "Вырезать",
+    "copy": "Копировать",
+    "paste": "Вставить",
+    "newline": "Вставить перенос строки",
+    "quote": "Цитировать",
+    "copyLink": "Копировать адрес ссылки"
   },
   "mcp": {
     "title": "MCP-серверы",

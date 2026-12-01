@@ -482,6 +482,83 @@ public class CodemossSettingsService {
 
     public static final int DEFAULT_PERMISSION_DIALOG_TIMEOUT_SECONDS =
             PermissionDialogTimeoutSettings.DEFAULT_PERMISSION_DIALOG_TIMEOUT_SECONDS;
+
+    /**
+     * Silence-window (minutes) after which a Gemini turn with no output is
+     * reaped by the ai-bridge watchdog. Strictly above the known-legitimate
+     * silent tool-call tail (20-minute builds); {@code 0} disables automatic
+     * reaping entirely (manual cancel always works).
+     */
+    public static final int DEFAULT_GEMINI_IDLE_REAP_MINUTES = 30;
+
+    /**
+     * Upper bound (minutes) for the Gemini idle reap silence window (24 hours),
+     * preventing 32-bit timer millisecond overflow in the Node.js bridge.
+     */
+    public static final int MAX_GEMINI_IDLE_REAP_MINUTES = 1440;
+
+    /** Key of the Gemini object in {@code ~/.codemoss/config.json}. */
+    private static final String GEMINI_CONFIG_KEY = "gemini";
+
+    /**
+     * Clamps a numeric Gemini idle reap silence window into {@code [0, MAX_GEMINI_IDLE_REAP_MINUTES]},
+     * rounding positive fractional values in {@code (0, 1)} up to {@code 1}.
+     */
+    public static int clampGeminiIdleReapMinutes(double minutes) {
+        if (!Double.isFinite(minutes)) {
+            return DEFAULT_GEMINI_IDLE_REAP_MINUTES;
+        }
+        if (minutes <= 0) {
+            return 0;
+        }
+        if (minutes < 1) {
+            return 1;
+        }
+        if (minutes >= MAX_GEMINI_IDLE_REAP_MINUTES) {
+            return MAX_GEMINI_IDLE_REAP_MINUTES;
+        }
+        return (int) minutes;
+    }
+
+    /** Reads the configured Gemini idle reap silence window, clamped; default when absent or invalid. */
+    public int getGeminiIdleReapMinutes() {
+        try {
+            JsonObject config = readConfig();
+            if (!config.has(GEMINI_CONFIG_KEY) || !config.get(GEMINI_CONFIG_KEY).isJsonObject()) {
+                return DEFAULT_GEMINI_IDLE_REAP_MINUTES;
+            }
+            JsonObject gemini = config.getAsJsonObject(GEMINI_CONFIG_KEY);
+            if (!gemini.has("idleReapMinutes") || gemini.get("idleReapMinutes").isJsonNull()) {
+                return DEFAULT_GEMINI_IDLE_REAP_MINUTES;
+            }
+            try {
+                double minutes = gemini.get("idleReapMinutes").getAsDouble();
+                // A hand-edited negative must not become a kill window — fail safe
+                // to disabled, matching the ai-bridge's parse of the same value.
+                return clampGeminiIdleReapMinutes(minutes);
+            } catch (NumberFormatException | UnsupportedOperationException e) {
+                return DEFAULT_GEMINI_IDLE_REAP_MINUTES;
+            }
+        } catch (Exception e) {
+            return DEFAULT_GEMINI_IDLE_REAP_MINUTES;
+        }
+    }
+
+    /** Persists the clamped Gemini idle reap silence window under {@code gemini.idleReapMinutes}. */
+    public void setGeminiIdleReapMinutes(int minutes) {
+        int clamped = clampGeminiIdleReapMinutes(minutes);
+        try {
+            JsonObject config = readConfig();
+            JsonObject gemini = config.has(GEMINI_CONFIG_KEY) && config.get(GEMINI_CONFIG_KEY).isJsonObject()
+                    ? config.getAsJsonObject(GEMINI_CONFIG_KEY) : new JsonObject();
+            gemini.addProperty("idleReapMinutes", clamped);
+            config.add(GEMINI_CONFIG_KEY, gemini);
+            writeConfig(config);
+        } catch (Exception e) {
+            throw new IllegalStateException("Failed to persist the Gemini idle reap window: " + e.getMessage(), e);
+        }
+    }
+
     public static final long PERMISSION_SAFETY_NET_BUFFER_SECONDS =
             PermissionDialogTimeoutSettings.PERMISSION_SAFETY_NET_BUFFER_SECONDS;
 

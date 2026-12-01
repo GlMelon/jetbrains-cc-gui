@@ -538,6 +538,8 @@ public final class CliConstants {
     public static final String ENV_CODEX_CI = "CODEX_CI";
     public static final String ENV_CLAUDE_USE_STDIN = "CLAUDE_USE_STDIN";
     public static final String ENV_OPENCODE_USE_STDIN = "OPENCODE_USE_STDIN";
+    /** Gemini(Antigravity agy)空闲收割静默窗口(分钟),每回合经 extraEnv 注入 channel。 */
+    public static final String ENV_GEMINI_IDLE_REAP_MINUTES = "GEMINI_IDLE_REAP_MINUTES";
     /**
      * OpenCode 运行时 inline 配置覆盖(smoke-test 2026-07-02 实测):
      * opencode 把此 env 的 JSON 内容与真实 ~/.config/opencode/opencode.json **合并**(非替换),

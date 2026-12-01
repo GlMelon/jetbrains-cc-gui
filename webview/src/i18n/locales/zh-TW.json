@@ -27,18 +27,52 @@
   },
   "chat": {
     "responsePhase": {
-      "queued": { "title": "請求已提交", "description": "正在準備發送你的訊息" },
-      "mcp_syncing": { "title": "正在連接 MCP", "description": "正在啟動 MCP 閘道並載入工具" },
-      "connecting": { "title": "正在啟動執行階段", "description": "正在啟動 AI CLI 程序" },
-      "awaiting_model": { "title": "等待模型回應", "description": "請求已發送，正在等待模型回傳第一個內容" },
-      "understanding": { "title": "正在等待模型回應", "description": "正在等待模型開始回覆" },
-      "thinking": { "title": "正在思考", "description": "正在分析上下文並規劃回答" },
-      "tooling": { "title": "正在呼叫工具", "description": "正在執行請求的操作並等待結果" },
-      "responding": { "title": "正在回應", "description": "正在將回答串流傳回對話" },
-      "done": { "title": "回應完成", "description": "正在整理最終回答" },
-      "error": { "title": "回應已中斷", "description": "本次請求未能完成" },
-      "apiRetry": { "description": "服務暫時不可用，正在自動重試（{{attempt}}/{{max}}），請稍候" },
-      "cancelled": { "description": "使用者已取消請求" },
+      "queued": {
+        "title": "請求已提交",
+        "description": "正在準備發送你的訊息"
+      },
+      "mcp_syncing": {
+        "title": "正在連接 MCP",
+        "description": "正在啟動 MCP 閘道並載入工具"
+      },
+      "connecting": {
+        "title": "正在啟動執行階段",
+        "description": "正在啟動 AI CLI 程序"
+      },
+      "awaiting_model": {
+        "title": "等待模型回應",
+        "description": "請求已發送，正在等待模型回傳第一個內容"
+      },
+      "understanding": {
+        "title": "正在等待模型回應",
+        "description": "正在等待模型開始回覆"
+      },
+      "thinking": {
+        "title": "正在思考",
+        "description": "正在分析上下文並規劃回答"
+      },
+      "tooling": {
+        "title": "正在呼叫工具",
+        "description": "正在執行請求的操作並等待結果"
+      },
+      "responding": {
+        "title": "正在回應",
+        "description": "正在將回答串流傳回對話"
+      },
+      "done": {
+        "title": "回應完成",
+        "description": "正在整理最終回答"
+      },
+      "error": {
+        "title": "回應已中斷",
+        "description": "本次請求未能完成"
+      },
+      "apiRetry": {
+        "description": "服務暫時不可用，正在自動重試（{{attempt}}/{{max}}），請稍候"
+      },
+      "cancelled": {
+        "description": "使用者已取消請求"
+      },
       "elapsed": "歷時 {{seconds}}s",
       "retryHint": "請重試"
     },
@@ -46,7 +80,7 @@
     "createNewSession": "建立新會話",
     "confirmNewSession": "目前會話已有訊息，確定要建立新會話嗎？",
     "confirmInterrupt": "目前正在對話中，建立新會話將中斷目前對話，是否繼續？",
-"backgroundTasksRunning": "{{count}} 個背景工作正在執行",
+    "backgroundTasksRunning": "{{count}} 個背景工作正在執行",
     "backgroundTasksRunning_one": "{{count}} 個背景工作正在執行",
     "backgroundTasksRunning_other": "{{count}} 個背景工作正在執行",
     "stopBackgroundTasks": "全部停止",
@@ -570,7 +604,7 @@
       "update": "更新"
     },
     "mcp": "MCP 伺服器",
-"hooks": {
+    "hooks": {
       "tab": "Hooks",
       "title": "Hooks",
       "description": "檢視 Claude Code hooks 並安全啟停（託管式停用/啟用）。",
@@ -1027,7 +1061,6 @@
       "providerNotInstalledToast": "{{name}} CLI 未安裝，請先在 設定 → CLI 環境 中安裝",
       "recheck": "重新偵測 CLI 環境",
       "rechecking": "偵測中…",
-
       "updating": "更新中…",
       "uninstall": "解除安裝",
       "uninstalling": "解除安裝中...",
@@ -1047,29 +1080,29 @@
       "copyFailed": "Failed to copy",
       "tools": {
         "reportFindings": {
-        "title": "審查發現",
-        "findingsCount_one": "{{count}} 項發現",
-        "findingsCount_other": "{{count}} 項發現",
-        "confirmedCount_one": "{{count}} 項已確認",
-        "confirmedCount_other": "{{count}} 項已確認",
-        "plausibleCount_one": "{{count}} 項待複核",
-        "plausibleCount_other": "{{count}} 項待複核",
-        "confirmed": "已確認",
-        "plausible": "待複核",
-        "fixed": "已修復",
-        "skipped": "已略過",
-        "noChangeNeeded": "無需修改",
-        "empty": "未發現問題",
-        "summaryLabel": "審查摘要",
-        "summary": "問題摘要",
-        "failureScenario": "觸發情境",
-        "reviewLevel": "審查層級：{{level}}",
-        "openFile": "開啟 {{filePath}}",
-        "expandFinding": "展開問題詳情",
-        "collapseFinding": "收合問題詳情",
-        "expandReport": "展開審查發現",
-        "collapseReport": "收合審查發現",
-        "untitled": "未命名問題"
+          "title": "審查發現",
+          "findingsCount_one": "{{count}} 項發現",
+          "findingsCount_other": "{{count}} 項發現",
+          "confirmedCount_one": "{{count}} 項已確認",
+          "confirmedCount_other": "{{count}} 項已確認",
+          "plausibleCount_one": "{{count}} 項待複核",
+          "plausibleCount_other": "{{count}} 項待複核",
+          "confirmed": "已確認",
+          "plausible": "待複核",
+          "fixed": "已修復",
+          "skipped": "已略過",
+          "noChangeNeeded": "無需修改",
+          "empty": "未發現問題",
+          "summaryLabel": "審查摘要",
+          "summary": "問題摘要",
+          "failureScenario": "觸發情境",
+          "reviewLevel": "審查層級：{{level}}",
+          "openFile": "開啟 {{filePath}}",
+          "expandFinding": "展開問題詳情",
+          "collapseFinding": "收合問題詳情",
+          "expandReport": "展開審查發現",
+          "collapseReport": "收合審查發現",
+          "untitled": "未命名問題"
         },
         "minimax": {
           "name": "MiniMax Code",
@@ -1147,7 +1180,12 @@
     "wechatPay": "微信",
     "paypal": "PayPal",
     "comingSoon": "功能即將推出...",
-    "promptsDesc": "Manage common prompt templates for quick insertion during chat"
+    "promptsDesc": "Manage common prompt templates for quick insertion during chat",
+    "gemini": {
+      "idleReapLabel": "自動停止無輸出的回合",
+      "idleReapHelp": "若 Gemini 回合連續此分鐘數沒有任何輸出，則自動結束——通常是 CLI 卡在互動提示或後端停止回應。設為 0 可停用自動停止。",
+      "idleReapDisabled": "已停用"
+    }
   },
   "history": {
     "sessionDeleted": "會話已刪除",
@@ -1384,12 +1422,12 @@
     "quoteSuccess": "已引用！"
   },
   "contextMenu": {
-      "cut": "剪下",
-      "copy": "複製",
-      "paste": "貼上",
-      "newline": "插入換行",
-      "quote": "引用",
-      "copyLink": "複製連結位址"
+    "cut": "剪下",
+    "copy": "複製",
+    "paste": "貼上",
+    "newline": "插入換行",
+    "quote": "引用",
+    "copyLink": "複製連結位址"
   },
   "mcp": {
     "title": "MCP 伺服器",

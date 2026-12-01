@@ -28,18 +28,52 @@
   },
   "chat": {
     "responsePhase": {
-      "queued": { "title": "Solicitud en cola", "description": "Preparando para enviar su mensaje" },
-      "mcp_syncing": { "title": "Conectando MCP", "description": "Iniciando la puerta de enlace MCP y cargando herramientas" },
-      "connecting": { "title": "Iniciando el runtime", "description": "Iniciando el proceso CLI de IA" },
-      "awaiting_model": { "title": "Esperando respuesta del modelo", "description": "Solicitud enviada, esperando el primer contenido del modelo" },
-      "understanding": { "title": "Esperando al modelo", "description": "Esperando la respuesta del modelo" },
-      "thinking": { "title": "Pensando", "description": "Analizando el contexto y planificando la respuesta" },
-      "tooling": { "title": "Usando herramientas", "description": "Ejecutando la operación solicitada y esperando resultados" },
-      "responding": { "title": "Respondiendo", "description": "Transmitiendo la respuesta al chat" },
-      "done": { "title": "Respuesta completa", "description": "Finalizando la respuesta" },
-      "error": { "title": "Respuesta interrumpida", "description": "La solicitud no se pudo completar" },
-      "apiRetry": { "description": "Servicio temporalmente no disponible — reintentando automáticamente ({{attempt}}/{{max}}), espere" },
-      "cancelled": { "description": "Solicitud cancelada por el usuario" },
+      "queued": {
+        "title": "Solicitud en cola",
+        "description": "Preparando para enviar su mensaje"
+      },
+      "mcp_syncing": {
+        "title": "Conectando MCP",
+        "description": "Iniciando la puerta de enlace MCP y cargando herramientas"
+      },
+      "connecting": {
+        "title": "Iniciando el runtime",
+        "description": "Iniciando el proceso CLI de IA"
+      },
+      "awaiting_model": {
+        "title": "Esperando respuesta del modelo",
+        "description": "Solicitud enviada, esperando el primer contenido del modelo"
+      },
+      "understanding": {
+        "title": "Esperando al modelo",
+        "description": "Esperando la respuesta del modelo"
+      },
+      "thinking": {
+        "title": "Pensando",
+        "description": "Analizando el contexto y planificando la respuesta"
+      },
+      "tooling": {
+        "title": "Usando herramientas",
+        "description": "Ejecutando la operación solicitada y esperando resultados"
+      },
+      "responding": {
+        "title": "Respondiendo",
+        "description": "Transmitiendo la respuesta al chat"
+      },
+      "done": {
+        "title": "Respuesta completa",
+        "description": "Finalizando la respuesta"
+      },
+      "error": {
+        "title": "Respuesta interrumpida",
+        "description": "La solicitud no se pudo completar"
+      },
+      "apiRetry": {
+        "description": "Servicio temporalmente no disponible — reintentando automáticamente ({{attempt}}/{{max}}), espere"
+      },
+      "cancelled": {
+        "description": "Solicitud cancelada por el usuario"
+      },
       "elapsed": "{{seconds}}s",
       "retryHint": "Reintentar"
     },
@@ -47,7 +81,7 @@
     "createNewSession": "Crear nueva sesión",
     "confirmNewSession": "La sesión actual tiene mensajes, ¿estás seguro de que quieres crear una nueva sesión?",
     "confirmInterrupt": "Hay una conversación en curso, crear una nueva sesión la interrumpirá, ¿continuar?",
-"backgroundTasksRunning": "{{count}} tareas en segundo plano en ejecución",
+    "backgroundTasksRunning": "{{count}} tareas en segundo plano en ejecución",
     "backgroundTasksRunning_one": "{{count}} tarea en segundo plano en ejecución",
     "backgroundTasksRunning_other": "{{count}} tareas en segundo plano en ejecución",
     "stopBackgroundTasks": "Detener tareas en segundo plano",
@@ -569,7 +603,7 @@
       "update": "Actualizar"
     },
     "mcp": "Servidores MCP",
-"hooks": {
+    "hooks": {
       "tab": "Hooks",
       "title": "Hooks",
       "description": "Consulta y activa o desactiva con seguridad los hooks de Claude Code (desactivación/activación gestionadas).",
@@ -1021,7 +1055,6 @@
       "providerNotInstalledToast": "La CLI de {{name}} no está instalada. Instálala primero en Ajustes → Entorno CLI",
       "recheck": "Recomprobar entorno CLI",
       "rechecking": "Comprobando…",
-
       "updating": "Actualizando…",
       "title": "Comprobación del entorno CLI",
       "description": "Detecta las herramientas CLI de IA instaladas localmente, incluida la información de versión y las rutas de instalación.",
@@ -1076,29 +1109,29 @@
       "copyFailed": "Failed to copy",
       "tools": {
         "reportFindings": {
-        "title": "Hallazgos de la revisión",
-        "findingsCount_one": "{{count}} hallazgo",
-        "findingsCount_other": "{{count}} hallazgos",
-        "confirmedCount_one": "{{count}} confirmado",
-        "confirmedCount_other": "{{count}} confirmados",
-        "plausibleCount_one": "{{count}} por revisar",
-        "plausibleCount_other": "{{count}} por revisar",
-        "confirmed": "Confirmado",
-        "plausible": "Por revisar",
-        "fixed": "Corregido",
-        "skipped": "Omitido",
-        "noChangeNeeded": "Sin cambios necesarios",
-        "empty": "Sin hallazgos",
-        "summaryLabel": "Resumen de la revisión",
-        "summary": "Resumen",
-        "failureScenario": "Escenario de fallo",
-        "reviewLevel": "Nivel de revisión: {{level}}",
-        "openFile": "Abrir {{filePath}}",
-        "expandFinding": "Expandir hallazgo",
-        "collapseFinding": "Contraer hallazgo",
-        "expandReport": "Expandir informe de hallazgos",
-        "collapseReport": "Contraer informe de hallazgos",
-        "untitled": "Hallazgo sin título"
+          "title": "Hallazgos de la revisión",
+          "findingsCount_one": "{{count}} hallazgo",
+          "findingsCount_other": "{{count}} hallazgos",
+          "confirmedCount_one": "{{count}} confirmado",
+          "confirmedCount_other": "{{count}} confirmados",
+          "plausibleCount_one": "{{count}} por revisar",
+          "plausibleCount_other": "{{count}} por revisar",
+          "confirmed": "Confirmado",
+          "plausible": "Por revisar",
+          "fixed": "Corregido",
+          "skipped": "Omitido",
+          "noChangeNeeded": "Sin cambios necesarios",
+          "empty": "Sin hallazgos",
+          "summaryLabel": "Resumen de la revisión",
+          "summary": "Resumen",
+          "failureScenario": "Escenario de fallo",
+          "reviewLevel": "Nivel de revisión: {{level}}",
+          "openFile": "Abrir {{filePath}}",
+          "expandFinding": "Expandir hallazgo",
+          "collapseFinding": "Contraer hallazgo",
+          "expandReport": "Expandir informe de hallazgos",
+          "collapseReport": "Contraer informe de hallazgos",
+          "untitled": "Hallazgo sin título"
         },
         "minimax": {
           "name": "MiniMax Code",
@@ -1176,7 +1209,12 @@
     "wechatPay": "WeChat Pay",
     "paypal": "PayPal",
     "comingSoon": "Próximamente...",
-    "promptsDesc": "Manage common prompt templates for quick insertion during chat"
+    "promptsDesc": "Manage common prompt templates for quick insertion during chat",
+    "gemini": {
+      "idleReapLabel": "Detener turnos silenciosos automáticamente",
+      "idleReapHelp": "Finaliza un turno de Gemini que no produce salida durante estos minutos; suele deberse a una CLI atascada en un prompt interactivo o a un backend detenido. 0 desactiva la detención automática.",
+      "idleReapDisabled": "Desactivado"
+    }
   },
   "history": {
     "sessionDeleted": "Sesión eliminada",
@@ -1413,12 +1451,12 @@
     "quoteSuccess": "¡Citado!"
   },
   "contextMenu": {
-      "cut": "Cortar",
-      "copy": "Copiar",
-      "paste": "Pegar",
-      "newline": "Insertar salto de línea",
-      "quote": "Citar",
-      "copyLink": "Copiar la dirección del enlace"
+    "cut": "Cortar",
+    "copy": "Copiar",
+    "paste": "Pegar",
+    "newline": "Insertar salto de línea",
+    "quote": "Citar",
+    "copyLink": "Copiar la dirección del enlace"
   },
   "mcp": {
     "title": "Servidores MCP",

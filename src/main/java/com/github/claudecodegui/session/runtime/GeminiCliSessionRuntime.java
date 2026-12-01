@@ -2,6 +2,8 @@ package com.github.claudecodegui.session.runtime;
 
 import com.github.claudecodegui.cli.CliSendRequest;
 import com.github.claudecodegui.cli.CliSessionManager;
+import com.github.claudecodegui.cli.common.CliConstants;
+import com.github.claudecodegui.settings.CodemossSettingsService;
 import com.github.claudecodegui.provider.common.MessageCallback;
 import com.github.claudecodegui.provider.common.CliResult;
 
@@ -44,6 +46,11 @@ public class GeminiCliSessionRuntime implements SessionRuntime {
 
     static CliSendRequest toCliSendRequest(SessionRequest req) {
         String tabId = req.key().tabId();
+        // 每回合注入空闲收割静默窗口;ai-bridge 侧 0 = 关闭,缺省 30 分钟。
+        java.util.Map<String, String> extraEnv = new java.util.HashMap<>(
+                req.env() != null ? req.env() : java.util.Map.of());
+        extraEnv.put(CliConstants.ENV_GEMINI_IDLE_REAP_MINUTES,
+                String.valueOf(CodemossSettingsService.getInstance().getGeminiIdleReapMinutes()));
         return new CliSendRequest(
                 tabId,
                 ProviderType.GEMINI.value(),
@@ -61,7 +68,7 @@ public class GeminiCliSessionRuntime implements SessionRuntime {
                 req.codexServiceTier(),
                 req.permissionSessionId(),
                 req.thinkingOutputEnabled(),
-                req.env(),
+                java.util.Collections.unmodifiableMap(extraEnv),
                 req.key().runtimeSessionEpoch(),
                 req.responseTurnEpoch()
         );

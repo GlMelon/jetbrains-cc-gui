@@ -430,6 +430,9 @@ nodeService.setSessionId(sessionId);
         typedHandlers.add(new SetNodePathActionHandler());
         typedHandlers.add(new GetClaudeConfigDirActionHandler());
         typedHandlers.add(new SetClaudeConfigDirActionHandler());
+        // Gemini 空闲收割静默窗口设置(读取 + clamp 持久化回显)
+        typedHandlers.add(new com.github.claudecodegui.handler.settings.GetGeminiIdleReapMinutesActionHandler());
+        typedHandlers.add(new com.github.claudecodegui.handler.settings.SetGeminiIdleReapMinutesActionHandler());
         typedHandlers.add(new RegenerateTitleActionHandler());
         typedHandlers.add(new ReadClipboardActionHandler());
         typedHandlers.add(new WriteClipboardActionHandler());

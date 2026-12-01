@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { InfoIcon, TerminalIcon } from '../../Icons';
+import GeminiIdleReapCard from '../GeminiIdleReapCard';
 import styles from './style.module.less';
 
 interface GeminiProviderSectionProps {
@@ -39,6 +40,8 @@ const GeminiProviderSection = ({ showHeader = true }: GeminiProviderSectionProps
         <InfoIcon size={16} />
         <p>{t('settings.geminiProvider.info', 'Antigravity is a CLI-only provider. Authentication is handled by the agy CLI tool. To sign in, run "agy" once in your terminal and follow the Google login flow; the plugin does not handle Google login itself.')}</p>
       </div>
+
+      <GeminiIdleReapCard />
     </div>
   );
 };

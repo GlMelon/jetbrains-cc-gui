@@ -28,18 +28,52 @@
   },
   "chat": {
     "responsePhase": {
-      "queued": { "title": "Request queued", "description": "Preparing to send your message" },
-      "mcp_syncing": { "title": "Connecting MCP", "description": "Starting MCP gateway and loading tools" },
-      "connecting": { "title": "Starting runtime", "description": "Launching the AI CLI process" },
-      "awaiting_model": { "title": "Waiting for model response", "description": "Request sent, waiting for the model's first output" },
-      "understanding": { "title": "Waiting for model", "description": "Waiting for the model to respond" },
-      "thinking": { "title": "Thinking", "description": "Analyzing context and planning the response" },
-      "tooling": { "title": "Using tools", "description": "Running the requested operation and waiting for results" },
-      "responding": { "title": "Responding", "description": "Streaming the answer back to the chat" },
-      "done": { "title": "Response complete", "description": "Finalizing the answer" },
-      "error": { "title": "Response interrupted", "description": "The request could not be completed" },
-      "apiRetry": { "description": "Service temporarily unavailable — retrying automatically ({{attempt}}/{{max}}), please wait" },
-      "cancelled": { "description": "Request cancelled by user" },
+      "queued": {
+        "title": "Request queued",
+        "description": "Preparing to send your message"
+      },
+      "mcp_syncing": {
+        "title": "Connecting MCP",
+        "description": "Starting MCP gateway and loading tools"
+      },
+      "connecting": {
+        "title": "Starting runtime",
+        "description": "Launching the AI CLI process"
+      },
+      "awaiting_model": {
+        "title": "Waiting for model response",
+        "description": "Request sent, waiting for the model's first output"
+      },
+      "understanding": {
+        "title": "Waiting for model",
+        "description": "Waiting for the model to respond"
+      },
+      "thinking": {
+        "title": "Thinking",
+        "description": "Analyzing context and planning the response"
+      },
+      "tooling": {
+        "title": "Using tools",
+        "description": "Running the requested operation and waiting for results"
+      },
+      "responding": {
+        "title": "Responding",
+        "description": "Streaming the answer back to the chat"
+      },
+      "done": {
+        "title": "Response complete",
+        "description": "Finalizing the answer"
+      },
+      "error": {
+        "title": "Response interrupted",
+        "description": "The request could not be completed"
+      },
+      "apiRetry": {
+        "description": "Service temporarily unavailable — retrying automatically ({{attempt}}/{{max}}), please wait"
+      },
+      "cancelled": {
+        "description": "Request cancelled by user"
+      },
       "elapsed": "{{seconds}}s",
       "retryHint": "Retry"
     },
@@ -47,7 +81,7 @@
     "createNewSession": "Create New Session",
     "confirmNewSession": "Current session has messages. Are you sure you want to create a new session?",
     "confirmInterrupt": "A conversation is in progress. Creating a new session will interrupt it. Continue?",
-"backgroundTasksRunning": "{{count}} background tasks running",
+    "backgroundTasksRunning": "{{count}} background tasks running",
     "backgroundTasksRunning_one": "{{count}} background task running",
     "backgroundTasksRunning_other": "{{count}} background tasks running",
     "stopBackgroundTasks": "Stop background tasks",
@@ -902,7 +936,6 @@
       "providerNotInstalledToast": "{{name}} CLI is not installed. Install it in Settings → CLI Environment first.",
       "recheck": "Re-check CLI environment",
       "rechecking": "Checking…",
-
       "updating": "Updating…",
       "title": "CLI Environment Check",
       "description": "Detect locally installed AI CLI tools, including version information and installation paths.",
@@ -957,29 +990,29 @@
       "copyFailed": "Failed to copy",
       "tools": {
         "reportFindings": {
-        "title": "Report Findings",
-        "findingsCount_one": "{{count}} finding",
-        "findingsCount_other": "{{count}} findings",
-        "confirmedCount_one": "{{count}} confirmed",
-        "confirmedCount_other": "{{count}} confirmed",
-        "plausibleCount_one": "{{count}} to review",
-        "plausibleCount_other": "{{count}} to review",
-        "confirmed": "Confirmed",
-        "plausible": "To review",
-        "fixed": "Fixed",
-        "skipped": "Skipped",
-        "noChangeNeeded": "No change needed",
-        "empty": "No findings",
-        "summaryLabel": "Review summary",
-        "summary": "Summary",
-        "failureScenario": "Failure scenario",
-        "reviewLevel": "Review level: {{level}}",
-        "openFile": "Open {{filePath}}",
-        "expandFinding": "Expand finding",
-        "collapseFinding": "Collapse finding",
-        "expandReport": "Expand findings report",
-        "collapseReport": "Collapse findings report",
-        "untitled": "Untitled finding"
+          "title": "Report Findings",
+          "findingsCount_one": "{{count}} finding",
+          "findingsCount_other": "{{count}} findings",
+          "confirmedCount_one": "{{count}} confirmed",
+          "confirmedCount_other": "{{count}} confirmed",
+          "plausibleCount_one": "{{count}} to review",
+          "plausibleCount_other": "{{count}} to review",
+          "confirmed": "Confirmed",
+          "plausible": "To review",
+          "fixed": "Fixed",
+          "skipped": "Skipped",
+          "noChangeNeeded": "No change needed",
+          "empty": "No findings",
+          "summaryLabel": "Review summary",
+          "summary": "Summary",
+          "failureScenario": "Failure scenario",
+          "reviewLevel": "Review level: {{level}}",
+          "openFile": "Open {{filePath}}",
+          "expandFinding": "Expand finding",
+          "collapseFinding": "Collapse finding",
+          "expandReport": "Expand findings report",
+          "collapseReport": "Collapse findings report",
+          "untitled": "Untitled finding"
         },
         "minimax": {
           "name": "MiniMax Code",
@@ -1085,7 +1118,7 @@
       "update": "Update"
     },
     "mcp": "MCP Servers",
-"hooks": {
+    "hooks": {
       "tab": "Hooks",
       "title": "Hooks",
       "description": "Inspect Claude Code hooks and toggle them safely (managed disable/enable).",
@@ -1675,7 +1708,12 @@
     "wechatPay": "WeChat Pay",
     "paypal": "PayPal",
     "comingSoon": "Coming soon...",
-    "promptsDesc": "Manage common prompt templates for quick insertion during chat"
+    "promptsDesc": "Manage common prompt templates for quick insertion during chat",
+    "gemini": {
+      "idleReapLabel": "Stop silent turns automatically",
+      "idleReapHelp": "Ends a Gemini turn that has produced no output for this many minutes — usually a CLI stuck at an interactive prompt or a stalled backend. 0 disables automatic stopping.",
+      "idleReapDisabled": "Disabled"
+    }
   },
   "history": {
     "sessionDeleted": "Session deleted",
@@ -1926,12 +1964,12 @@
     "quoteSuccess": "Quoted!"
   },
   "contextMenu": {
-      "cut": "Cut",
-      "copy": "Copy",
-      "paste": "Paste",
-      "newline": "Insert Newline",
-      "quote": "Quote",
-      "copyLink": "Copy Link Address"
+    "cut": "Cut",
+    "copy": "Copy",
+    "paste": "Paste",
+    "newline": "Insert Newline",
+    "quote": "Quote",
+    "copyLink": "Copy Link Address"
   },
   "mcp": {
     "title": "MCP Servers",

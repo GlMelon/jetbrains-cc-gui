@@ -53,6 +53,8 @@ public enum UpstreamAction implements ProtocolValue {
     SET_AUTO_OPEN_FILE_ENABLED("set_auto_open_file_enabled"),
     GET_PERMISSION_DIALOG_TIMEOUT("get_permission_dialog_timeout"),
     SET_PERMISSION_DIALOG_TIMEOUT("set_permission_dialog_timeout"),
+    GET_GEMINI_IDLE_REAP_MINUTES("get_gemini_idle_reap_minutes"),
+    SET_GEMINI_IDLE_REAP_MINUTES("set_gemini_idle_reap_minutes"),
     GET_SESSION_RUNTIME_STATE("get_session_runtime_state"),
     GET_CODEX_SANDBOX_MODE("get_codex_sandbox_mode"),
     SET_CODEX_SANDBOX_MODE("set_codex_sandbox_mode"),

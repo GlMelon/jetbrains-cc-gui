@@ -28,18 +28,52 @@
   },
   "chat": {
     "responsePhase": {
-      "queued": { "title": "リクエスト待機中", "description": "メッセージの送信を準備中" },
-      "mcp_syncing": { "title": "MCP に接続中", "description": "MCP ゲートウェイを起動しツールを読み込み中" },
-      "connecting": { "title": "ランタイムを起動中", "description": "AI CLI プロセスを起動中" },
-      "awaiting_model": { "title": "モデルの応答待ち", "description": "リクエストを送信済み、モデルの最初の出力を待機中" },
-      "understanding": { "title": "モデルの応答を待っています", "description": "応答の開始を待っています" },
-      "thinking": { "title": "思考中", "description": "コンテキストを分析し、応答を計画中" },
-      "tooling": { "title": "ツールを使用中", "description": "リクエストされた操作を実行し、結果を待機中" },
-      "responding": { "title": "応答中", "description": "チャットに回答をストリーミング中" },
-      "done": { "title": "応答完了", "description": "最終回答を整理中" },
-      "error": { "title": "応答が中断されました", "description": "リクエストを完了できませんでした" },
-      "apiRetry": { "description": "サービスが一時的に利用不可、自動リトライ中（{{attempt}}/{{max}}）です。お待ちください" },
-      "cancelled": { "description": "ユーザーがリクエストをキャンセルしました" },
+      "queued": {
+        "title": "リクエスト待機中",
+        "description": "メッセージの送信を準備中"
+      },
+      "mcp_syncing": {
+        "title": "MCP に接続中",
+        "description": "MCP ゲートウェイを起動しツールを読み込み中"
+      },
+      "connecting": {
+        "title": "ランタイムを起動中",
+        "description": "AI CLI プロセスを起動中"
+      },
+      "awaiting_model": {
+        "title": "モデルの応答待ち",
+        "description": "リクエストを送信済み、モデルの最初の出力を待機中"
+      },
+      "understanding": {
+        "title": "モデルの応答を待っています",
+        "description": "応答の開始を待っています"
+      },
+      "thinking": {
+        "title": "思考中",
+        "description": "コンテキストを分析し、応答を計画中"
+      },
+      "tooling": {
+        "title": "ツールを使用中",
+        "description": "リクエストされた操作を実行し、結果を待機中"
+      },
+      "responding": {
+        "title": "応答中",
+        "description": "チャットに回答をストリーミング中"
+      },
+      "done": {
+        "title": "応答完了",
+        "description": "最終回答を整理中"
+      },
+      "error": {
+        "title": "応答が中断されました",
+        "description": "リクエストを完了できませんでした"
+      },
+      "apiRetry": {
+        "description": "サービスが一時的に利用不可、自動リトライ中（{{attempt}}/{{max}}）です。お待ちください"
+      },
+      "cancelled": {
+        "description": "ユーザーがリクエストをキャンセルしました"
+      },
       "elapsed": "{{seconds}}秒",
       "retryHint": "再試行"
     },
@@ -47,7 +81,7 @@
     "createNewSession": "新規セッションを作成",
     "confirmNewSession": "現在のセッションにメッセージがあります。新規セッションを作成してもよろしいですか?",
     "confirmInterrupt": "会話が進行中です。新規セッションを作成すると中断されます。続行しますか?",
-"backgroundTasksRunning": "{{count}} 件のバックグラウンドタスクを実行中",
+    "backgroundTasksRunning": "{{count}} 件のバックグラウンドタスクを実行中",
     "backgroundTasksRunning_one": "{{count}} 件のバックグラウンドタスクを実行中",
     "backgroundTasksRunning_other": "{{count}} 件のバックグラウンドタスクを実行中",
     "stopBackgroundTasks": "バックグラウンドタスクを停止",
@@ -569,7 +603,7 @@
       "update": "更新"
     },
     "mcp": "MCPサーバー",
-"hooks": {
+    "hooks": {
       "tab": "Hooks",
       "title": "Hooks",
       "description": "Claude Code の hooks を確認し、安全に切り替えます（管理された無効化/有効化）。",
@@ -1026,7 +1060,6 @@
       "providerNotInstalledToast": "{{name}} CLI がインストールされていません。設定 → CLI 環境 で先にインストールしてください",
       "recheck": "CLI 環境を再検出",
       "rechecking": "検出中…",
-
       "updating": "更新中…",
       "title": "CLI 環境チェック",
       "description": "バージョン情報とインストールパスを含む、ローカルにインストールされた AI CLI ツールを検出します。",
@@ -1081,29 +1114,29 @@
       "copyFailed": "Failed to copy",
       "tools": {
         "reportFindings": {
-        "title": "レビュー指摘",
-        "findingsCount_one": "{{count}} 件の指摘",
-        "findingsCount_other": "{{count}} 件の指摘",
-        "confirmedCount_one": "確認済み {{count}} 件",
-        "confirmedCount_other": "確認済み {{count}} 件",
-        "plausibleCount_one": "要確認 {{count}} 件",
-        "plausibleCount_other": "要確認 {{count}} 件",
-        "confirmed": "確認済み",
-        "plausible": "要確認",
-        "fixed": "修正済み",
-        "skipped": "スキップ",
-        "noChangeNeeded": "修正不要",
-        "empty": "指摘はありません",
-        "summaryLabel": "レビュー概要",
-        "summary": "概要",
-        "failureScenario": "発生シナリオ",
-        "reviewLevel": "レビューレベル: {{level}}",
-        "openFile": "{{filePath}} を開く",
-        "expandFinding": "指摘の詳細を展開",
-        "collapseFinding": "指摘の詳細を折りたたむ",
-        "expandReport": "レビュー指摘を展開",
-        "collapseReport": "レビュー指摘を折りたたむ",
-        "untitled": "無題の指摘"
+          "title": "レビュー指摘",
+          "findingsCount_one": "{{count}} 件の指摘",
+          "findingsCount_other": "{{count}} 件の指摘",
+          "confirmedCount_one": "確認済み {{count}} 件",
+          "confirmedCount_other": "確認済み {{count}} 件",
+          "plausibleCount_one": "要確認 {{count}} 件",
+          "plausibleCount_other": "要確認 {{count}} 件",
+          "confirmed": "確認済み",
+          "plausible": "要確認",
+          "fixed": "修正済み",
+          "skipped": "スキップ",
+          "noChangeNeeded": "修正不要",
+          "empty": "指摘はありません",
+          "summaryLabel": "レビュー概要",
+          "summary": "概要",
+          "failureScenario": "発生シナリオ",
+          "reviewLevel": "レビューレベル: {{level}}",
+          "openFile": "{{filePath}} を開く",
+          "expandFinding": "指摘の詳細を展開",
+          "collapseFinding": "指摘の詳細を折りたたむ",
+          "expandReport": "レビュー指摘を展開",
+          "collapseReport": "レビュー指摘を折りたたむ",
+          "untitled": "無題の指摘"
         },
         "minimax": {
           "name": "MiniMax Code",
@@ -1181,7 +1214,12 @@
     "wechatPay": "WeChat Pay",
     "paypal": "PayPal",
     "comingSoon": "近日公開予定...",
-    "promptsDesc": "Manage common prompt templates for quick insertion during chat"
+    "promptsDesc": "Manage common prompt templates for quick insertion during chat",
+    "gemini": {
+      "idleReapLabel": "無応答のターンを自動停止",
+      "idleReapHelp": "指定した分数出力のない Gemini ターンを終了します。通常は CLI が対話プロンプトで止まっているか、バックエンドが停止しています。0 で自動停止を無効にします。",
+      "idleReapDisabled": "無効"
+    }
   },
   "history": {
     "sessionDeleted": "セッションが削除されました",
@@ -1418,12 +1456,12 @@
     "quoteSuccess": "引用しました!"
   },
   "contextMenu": {
-      "cut": "切り取り",
-      "copy": "コピー",
-      "paste": "貼り付け",
-      "newline": "改行を挿入",
-      "quote": "引用",
-      "copyLink": "リンクアドレスをコピー"
+    "cut": "切り取り",
+    "copy": "コピー",
+    "paste": "貼り付け",
+    "newline": "改行を挿入",
+    "quote": "引用",
+    "copyLink": "リンクアドレスをコピー"
   },
   "mcp": {
     "title": "MCPサーバー",

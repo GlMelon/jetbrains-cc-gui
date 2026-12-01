@@ -28,18 +28,52 @@
   },
   "chat": {
     "responsePhase": {
-      "queued": { "title": "अनुरोध कतार में", "description": "आपका संदेश भेजने की तैयारी हो रही है" },
-      "mcp_syncing": { "title": "MCP से कनेक्ट हो रहा है", "description": "MCP गेटवे शुरू कर रहा है और टूल लोड कर रहा है" },
-      "connecting": { "title": "रनटाइम शुरू हो रहा है", "description": "AI CLI प्रक्रिया शुरू की जा रही है" },
-      "awaiting_model": { "title": "मॉडल प्रतिक्रिया की प्रतीक्षा में", "description": "अनुरोध भेजा गया, मॉडल की पहली सामग्री की प्रतीक्षा हो रही है" },
-      "understanding": { "title": "मॉडल की प्रतिक्रिया की प्रतीक्षा में", "description": "प्रतिक्रिया शुरू होने की प्रतीक्षा" },
-      "thinking": { "title": "सोच रहा है", "description": "संदर्भ का विश्लेषण कर रहा है और उत्तर की योजना बना रहा है" },
-      "tooling": { "title": "उपकरण उपयोग कर रहा है", "description": "अनुरोधित ऑपरेशन चला रहा है और परिणामों की प्रतीक्षा कर रहा है" },
-      "responding": { "title": "उत्तर दे रहा है", "description": "चैट में उत्तर स्ट्रीमिंग कर रहा है" },
-      "done": { "title": "उत्तर पूर्ण", "description": "अंतिम उत्तर को अंतिम रूप दे रहा है" },
-      "error": { "title": "उत्तर बाधित", "description": "अनुरोध पूरा नहीं हो सका" },
-      "apiRetry": { "description": "सेवा अस्थायी रूप से अनुपलब्ध — स्वतः पुनः प्रयास जारी ({{attempt}}/{{max}}), कृपया प्रतीक्षा करें" },
-      "cancelled": { "description": "उपयोगकर्ता द्वारा अनुरोध रद्द किया गया" },
+      "queued": {
+        "title": "अनुरोध कतार में",
+        "description": "आपका संदेश भेजने की तैयारी हो रही है"
+      },
+      "mcp_syncing": {
+        "title": "MCP से कनेक्ट हो रहा है",
+        "description": "MCP गेटवे शुरू कर रहा है और टूल लोड कर रहा है"
+      },
+      "connecting": {
+        "title": "रनटाइम शुरू हो रहा है",
+        "description": "AI CLI प्रक्रिया शुरू की जा रही है"
+      },
+      "awaiting_model": {
+        "title": "मॉडल प्रतिक्रिया की प्रतीक्षा में",
+        "description": "अनुरोध भेजा गया, मॉडल की पहली सामग्री की प्रतीक्षा हो रही है"
+      },
+      "understanding": {
+        "title": "मॉडल की प्रतिक्रिया की प्रतीक्षा में",
+        "description": "प्रतिक्रिया शुरू होने की प्रतीक्षा"
+      },
+      "thinking": {
+        "title": "सोच रहा है",
+        "description": "संदर्भ का विश्लेषण कर रहा है और उत्तर की योजना बना रहा है"
+      },
+      "tooling": {
+        "title": "उपकरण उपयोग कर रहा है",
+        "description": "अनुरोधित ऑपरेशन चला रहा है और परिणामों की प्रतीक्षा कर रहा है"
+      },
+      "responding": {
+        "title": "उत्तर दे रहा है",
+        "description": "चैट में उत्तर स्ट्रीमिंग कर रहा है"
+      },
+      "done": {
+        "title": "उत्तर पूर्ण",
+        "description": "अंतिम उत्तर को अंतिम रूप दे रहा है"
+      },
+      "error": {
+        "title": "उत्तर बाधित",
+        "description": "अनुरोध पूरा नहीं हो सका"
+      },
+      "apiRetry": {
+        "description": "सेवा अस्थायी रूप से अनुपलब्ध — स्वतः पुनः प्रयास जारी ({{attempt}}/{{max}}), कृपया प्रतीक्षा करें"
+      },
+      "cancelled": {
+        "description": "उपयोगकर्ता द्वारा अनुरोध रद्द किया गया"
+      },
       "elapsed": "{{seconds}}s",
       "retryHint": "पुनः प्रयास करें"
     },
@@ -47,7 +81,7 @@
     "createNewSession": "नया सत्र बनाएं",
     "confirmNewSession": "वर्तमान सत्र में संदेश हैं, क्या आप नया सत्र बनाना चाहते हैं?",
     "confirmInterrupt": "वर्तमान में बातचीत चल रही है, नया सत्र बनाने से वर्तमान बातचीत बाधित होगी, क्या जारी रखें?",
-"backgroundTasksRunning": "{{count}} पृष्ठभूमि कार्य चल रहे हैं",
+    "backgroundTasksRunning": "{{count}} पृष्ठभूमि कार्य चल रहे हैं",
     "backgroundTasksRunning_one": "{{count}} पृष्ठभूमि कार्य चल रहा है",
     "backgroundTasksRunning_other": "{{count}} पृष्ठभूमि कार्य चल रहे हैं",
     "stopBackgroundTasks": "पृष्ठभूमि कार्य रोकें",
@@ -569,7 +603,7 @@
       "update": "अपडेट करें"
     },
     "mcp": "MCP सर्वर",
-"hooks": {
+    "hooks": {
       "tab": "Hooks",
       "title": "Hooks",
       "description": "Claude Code hooks देखें और सुरक्षित रूप से टॉगल करें (प्रबंधित अक्षम/सक्षम)।",
@@ -1021,7 +1055,6 @@
       "providerNotInstalledToast": "{{name}} CLI इंस्टॉल नहीं है। पहले सेटिंग्स → CLI वातावरण में इंस्टॉल करें",
       "recheck": "CLI वातावरण पुनः जाँचें",
       "rechecking": "जाँच हो रही है…",
-
       "updating": "अपडेट हो रहा है…",
       "title": "CLI वातावरण जाँच",
       "description": "स्थानीय रूप से इंस्टॉल किए गए AI CLI टूल का पता लगाता है, जिनमें संस्करण जानकारी और इंस्टॉल पथ शामिल हैं।",
@@ -1076,29 +1109,29 @@
       "copyFailed": "Failed to copy",
       "tools": {
         "reportFindings": {
-        "title": "समीक्षा निष्कर्ष",
-        "findingsCount_one": "{{count}} निष्कर्ष",
-        "findingsCount_other": "{{count}} निष्कर्ष",
-        "confirmedCount_one": "{{count}} पुष्ट",
-        "confirmedCount_other": "{{count}} पुष्ट",
-        "plausibleCount_one": "{{count}} समीक्षा शेष",
-        "plausibleCount_other": "{{count}} समीक्षा शेष",
-        "confirmed": "पुष्ट",
-        "plausible": "समीक्षा शेष",
-        "fixed": "ठीक किया गया",
-        "skipped": "छोड़ा गया",
-        "noChangeNeeded": "कोई बदलाव आवश्यक नहीं",
-        "empty": "कोई निष्कर्ष नहीं",
-        "summaryLabel": "समीक्षा सारांश",
-        "summary": "सारांश",
-        "failureScenario": "विफलता परिदृश्य",
-        "reviewLevel": "समीक्षा स्तर: {{level}}",
-        "openFile": "{{filePath}} खोलें",
-        "expandFinding": "निष्कर्ष विस्तृत करें",
-        "collapseFinding": "निष्कर्ष संक्षिप्त करें",
-        "expandReport": "समीक्षा निष्कर्ष विस्तृत करें",
-        "collapseReport": "समीक्षा निष्कर्ष संक्षिप्त करें",
-        "untitled": "शीर्षकहीन निष्कर्ष"
+          "title": "समीक्षा निष्कर्ष",
+          "findingsCount_one": "{{count}} निष्कर्ष",
+          "findingsCount_other": "{{count}} निष्कर्ष",
+          "confirmedCount_one": "{{count}} पुष्ट",
+          "confirmedCount_other": "{{count}} पुष्ट",
+          "plausibleCount_one": "{{count}} समीक्षा शेष",
+          "plausibleCount_other": "{{count}} समीक्षा शेष",
+          "confirmed": "पुष्ट",
+          "plausible": "समीक्षा शेष",
+          "fixed": "ठीक किया गया",
+          "skipped": "छोड़ा गया",
+          "noChangeNeeded": "कोई बदलाव आवश्यक नहीं",
+          "empty": "कोई निष्कर्ष नहीं",
+          "summaryLabel": "समीक्षा सारांश",
+          "summary": "सारांश",
+          "failureScenario": "विफलता परिदृश्य",
+          "reviewLevel": "समीक्षा स्तर: {{level}}",
+          "openFile": "{{filePath}} खोलें",
+          "expandFinding": "निष्कर्ष विस्तृत करें",
+          "collapseFinding": "निष्कर्ष संक्षिप्त करें",
+          "expandReport": "समीक्षा निष्कर्ष विस्तृत करें",
+          "collapseReport": "समीक्षा निष्कर्ष संक्षिप्त करें",
+          "untitled": "शीर्षकहीन निष्कर्ष"
         },
         "minimax": {
           "name": "MiniMax Code",
@@ -1176,7 +1209,12 @@
     "wechatPay": "WeChat Pay",
     "paypal": "PayPal",
     "comingSoon": "सुविधा जल्द आ रही है...",
-    "promptsDesc": "Manage common prompt templates for quick insertion during chat"
+    "promptsDesc": "Manage common prompt templates for quick insertion during chat",
+    "gemini": {
+      "idleReapLabel": "मौन टर्न को स्वतः रोकें",
+      "idleReapHelp": "इतने मिनटों तक बिना किसी आउटपुट के चल रहे Gemini टर्न को समाप्त कर देता है — आमतौर पर इंटरैक्टिव प्रॉम्प्ट पर अटकी CLI या अटका हुआ बैकएंड। 0 से स्वतः रोकना बंद हो जाता है।",
+      "idleReapDisabled": "अक्षम"
+    }
   },
   "history": {
     "sessionDeleted": "सत्र हटा दिया गया",
@@ -1413,12 +1451,12 @@
     "quoteSuccess": "उद्धृत किया गया!"
   },
   "contextMenu": {
-      "cut": "काटें",
-      "copy": "कॉपी करें",
-      "paste": "पेस्ट करें",
-      "newline": "नई लाइन डालें",
-      "quote": "उद्धृत करें",
-      "copyLink": "लिंक पता कॉपी करें"
+    "cut": "काटें",
+    "copy": "कॉपी करें",
+    "paste": "पेस्ट करें",
+    "newline": "नई लाइन डालें",
+    "quote": "उद्धृत करें",
+    "copyLink": "लिंक पता कॉपी करें"
   },
   "mcp": {
     "title": "MCP सर्वर",

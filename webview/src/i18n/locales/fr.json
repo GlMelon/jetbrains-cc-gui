@@ -28,18 +28,52 @@
   },
   "chat": {
     "responsePhase": {
-      "queued": { "title": "Demande en file d'attente", "description": "Préparation de l'envoi de votre message" },
-      "mcp_syncing": { "title": "Connexion à MCP", "description": "Démarrage de la passerelle MCP et chargement des outils" },
-      "connecting": { "title": "Démarrage du runtime", "description": "Lancement du processus CLI d'IA" },
-      "awaiting_model": { "title": "En attente de la réponse du modèle", "description": "Demande envoyée, en attente du premier contenu du modèle" },
-      "understanding": { "title": "En attente du modèle", "description": "En attente de la réponse du modèle" },
-      "thinking": { "title": "Réflexion", "description": "Analyse du contexte et planification de la réponse" },
-      "tooling": { "title": "Utilisation des outils", "description": "Exécution de l'opération demandée et attente des résultats" },
-      "responding": { "title": "Réponse", "description": "Diffusion de la réponse vers le chat" },
-      "done": { "title": "Réponse terminée", "description": "Finalisation de la réponse" },
-      "error": { "title": "Réponse interrompue", "description": "La demande n'a pas pu être complétée" },
-      "apiRetry": { "description": "Service temporairement indisponible — nouvelle tentative automatique ({{attempt}}/{{max}}), patientez" },
-      "cancelled": { "description": "Demande annulée par l'utilisateur" },
+      "queued": {
+        "title": "Demande en file d'attente",
+        "description": "Préparation de l'envoi de votre message"
+      },
+      "mcp_syncing": {
+        "title": "Connexion à MCP",
+        "description": "Démarrage de la passerelle MCP et chargement des outils"
+      },
+      "connecting": {
+        "title": "Démarrage du runtime",
+        "description": "Lancement du processus CLI d'IA"
+      },
+      "awaiting_model": {
+        "title": "En attente de la réponse du modèle",
+        "description": "Demande envoyée, en attente du premier contenu du modèle"
+      },
+      "understanding": {
+        "title": "En attente du modèle",
+        "description": "En attente de la réponse du modèle"
+      },
+      "thinking": {
+        "title": "Réflexion",
+        "description": "Analyse du contexte et planification de la réponse"
+      },
+      "tooling": {
+        "title": "Utilisation des outils",
+        "description": "Exécution de l'opération demandée et attente des résultats"
+      },
+      "responding": {
+        "title": "Réponse",
+        "description": "Diffusion de la réponse vers le chat"
+      },
+      "done": {
+        "title": "Réponse terminée",
+        "description": "Finalisation de la réponse"
+      },
+      "error": {
+        "title": "Réponse interrompue",
+        "description": "La demande n'a pas pu être complétée"
+      },
+      "apiRetry": {
+        "description": "Service temporairement indisponible — nouvelle tentative automatique ({{attempt}}/{{max}}), patientez"
+      },
+      "cancelled": {
+        "description": "Demande annulée par l'utilisateur"
+      },
       "elapsed": "{{seconds}}s",
       "retryHint": "Réessayer"
     },
@@ -47,7 +81,7 @@
     "createNewSession": "Créer une nouvelle session",
     "confirmNewSession": "La session actuelle contient des messages, êtes-vous sûr de vouloir créer une nouvelle session ?",
     "confirmInterrupt": "Une conversation est en cours, créer une nouvelle session l'interrompra, continuer ?",
-"backgroundTasksRunning": "{{count}} tâches en arrière-plan en cours",
+    "backgroundTasksRunning": "{{count}} tâches en arrière-plan en cours",
     "backgroundTasksRunning_one": "{{count}} tâche en arrière-plan en cours",
     "backgroundTasksRunning_other": "{{count}} tâches en arrière-plan en cours",
     "stopBackgroundTasks": "Arrêter les tâches en arrière-plan",
@@ -569,7 +603,7 @@
       "update": "Mettre à jour"
     },
     "mcp": "Serveurs MCP",
-"hooks": {
+    "hooks": {
       "tab": "Hooks",
       "title": "Hooks",
       "description": "Consultez et activez ou désactivez en toute sécurité les hooks Claude Code (désactivation/activation gérées).",
@@ -1021,7 +1055,6 @@
       "providerNotInstalledToast": "La CLI de {{name}} n'est pas installée. Installez-la d'abord dans Paramètres → Environnement CLI",
       "recheck": "Revérifier l'environnement CLI",
       "rechecking": "Vérification…",
-
       "updating": "Mise à jour…",
       "title": "Vérification de l'environnement CLI",
       "description": "Détecte les outils CLI d'IA installés localement, y compris les informations de version et les chemins d'installation.",
@@ -1076,29 +1109,29 @@
       "copyFailed": "Failed to copy",
       "tools": {
         "reportFindings": {
-        "title": "Constats de la revue",
-        "findingsCount_one": "{{count}} constat",
-        "findingsCount_other": "{{count}} constats",
-        "confirmedCount_one": "{{count}} confirmé",
-        "confirmedCount_other": "{{count}} confirmés",
-        "plausibleCount_one": "{{count}} à vérifier",
-        "plausibleCount_other": "{{count}} à vérifier",
-        "confirmed": "Confirmé",
-        "plausible": "À vérifier",
-        "fixed": "Corrigé",
-        "skipped": "Ignoré",
-        "noChangeNeeded": "Aucune modification requise",
-        "empty": "Aucun constat",
-        "summaryLabel": "Résumé de la revue",
-        "summary": "Résumé",
-        "failureScenario": "Scénario d'échec",
-        "reviewLevel": "Niveau de revue : {{level}}",
-        "openFile": "Ouvrir {{filePath}}",
-        "expandFinding": "Déplier le constat",
-        "collapseFinding": "Replier le constat",
-        "expandReport": "Déplier les constats",
-        "collapseReport": "Replier les constats",
-        "untitled": "Constat sans titre"
+          "title": "Constats de la revue",
+          "findingsCount_one": "{{count}} constat",
+          "findingsCount_other": "{{count}} constats",
+          "confirmedCount_one": "{{count}} confirmé",
+          "confirmedCount_other": "{{count}} confirmés",
+          "plausibleCount_one": "{{count}} à vérifier",
+          "plausibleCount_other": "{{count}} à vérifier",
+          "confirmed": "Confirmé",
+          "plausible": "À vérifier",
+          "fixed": "Corrigé",
+          "skipped": "Ignoré",
+          "noChangeNeeded": "Aucune modification requise",
+          "empty": "Aucun constat",
+          "summaryLabel": "Résumé de la revue",
+          "summary": "Résumé",
+          "failureScenario": "Scénario d'échec",
+          "reviewLevel": "Niveau de revue : {{level}}",
+          "openFile": "Ouvrir {{filePath}}",
+          "expandFinding": "Déplier le constat",
+          "collapseFinding": "Replier le constat",
+          "expandReport": "Déplier les constats",
+          "collapseReport": "Replier les constats",
+          "untitled": "Constat sans titre"
         },
         "minimax": {
           "name": "MiniMax Code",
@@ -1176,7 +1209,12 @@
     "wechatPay": "WeChat Pay",
     "paypal": "PayPal",
     "comingSoon": "Bientôt disponible...",
-    "promptsDesc": "Manage common prompt templates for quick insertion during chat"
+    "promptsDesc": "Manage common prompt templates for quick insertion during chat",
+    "gemini": {
+      "idleReapLabel": "Arrêter automatiquement les tours silencieux",
+      "idleReapHelp": "Met fin à un tour Gemini sans aucune sortie pendant ce nombre de minutes — généralement une CLI bloquée sur une invite interactive ou un backend en panne. 0 désactive l'arrêt automatique.",
+      "idleReapDisabled": "Désactivé"
+    }
   },
   "history": {
     "sessionDeleted": "Session supprimée",
@@ -1413,12 +1451,12 @@
     "quoteSuccess": "Cité !"
   },
   "contextMenu": {
-      "cut": "Couper",
-      "copy": "Copier",
-      "paste": "Coller",
-      "newline": "Insérer un saut de ligne",
-      "quote": "Citer",
-      "copyLink": "Copier l'adresse du lien"
+    "cut": "Couper",
+    "copy": "Copier",
+    "paste": "Coller",
+    "newline": "Insérer un saut de ligne",
+    "quote": "Citer",
+    "copyLink": "Copier l'adresse du lien"
   },
   "mcp": {
     "title": "Serveurs MCP",

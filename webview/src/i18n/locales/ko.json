@@ -28,18 +28,52 @@
   },
   "chat": {
     "responsePhase": {
-      "queued": { "title": "요청 대기 중", "description": "메시지 전송 준비 중" },
-      "mcp_syncing": { "title": "MCP 연결 중", "description": "MCP 게이트웨이 시작 및 도구 로드 중" },
-      "connecting": { "title": "런타임 시작 중", "description": "AI CLI 프로세스 시작 중" },
-      "awaiting_model": { "title": "모델 첫 응답 대기 중", "description": "요청을 전송했으며 모델의 첫 출력을 기다리는 중" },
-      "understanding": { "title": "모델 응답 대기 중", "description": "응답 시작 대기 중" },
-      "thinking": { "title": "생각 중", "description": "컨텍스트 분석 및 응답 계획 중" },
-      "tooling": { "title": "도구 사용 중", "description": "요청된 작업 실행 및 결과 대기 중" },
-      "responding": { "title": "응답 중", "description": "채팅으로 답변 스트리밍 중" },
-      "done": { "title": "응답 완료", "description": "최종 답변 정리 중" },
-      "error": { "title": "응답 중단됨", "description": "요청을 완료하지 못했습니다" },
-      "apiRetry": { "description": "서비스 일시적으로 사용 불가 — 자동 재시도 중({{attempt}}/{{max}}), 잠시만 기다려 주세요" },
-      "cancelled": { "description": "사용자가 요청을 취소했습니다" },
+      "queued": {
+        "title": "요청 대기 중",
+        "description": "메시지 전송 준비 중"
+      },
+      "mcp_syncing": {
+        "title": "MCP 연결 중",
+        "description": "MCP 게이트웨이 시작 및 도구 로드 중"
+      },
+      "connecting": {
+        "title": "런타임 시작 중",
+        "description": "AI CLI 프로세스 시작 중"
+      },
+      "awaiting_model": {
+        "title": "모델 첫 응답 대기 중",
+        "description": "요청을 전송했으며 모델의 첫 출력을 기다리는 중"
+      },
+      "understanding": {
+        "title": "모델 응답 대기 중",
+        "description": "응답 시작 대기 중"
+      },
+      "thinking": {
+        "title": "생각 중",
+        "description": "컨텍스트 분석 및 응답 계획 중"
+      },
+      "tooling": {
+        "title": "도구 사용 중",
+        "description": "요청된 작업 실행 및 결과 대기 중"
+      },
+      "responding": {
+        "title": "응답 중",
+        "description": "채팅으로 답변 스트리밍 중"
+      },
+      "done": {
+        "title": "응답 완료",
+        "description": "최종 답변 정리 중"
+      },
+      "error": {
+        "title": "응답 중단됨",
+        "description": "요청을 완료하지 못했습니다"
+      },
+      "apiRetry": {
+        "description": "서비스 일시적으로 사용 불가 — 자동 재시도 중({{attempt}}/{{max}}), 잠시만 기다려 주세요"
+      },
+      "cancelled": {
+        "description": "사용자가 요청을 취소했습니다"
+      },
       "elapsed": "{{seconds}}초",
       "retryHint": "다시 시도"
     },
@@ -47,7 +81,7 @@
     "createNewSession": "새 세션 만들기",
     "confirmNewSession": "현재 세션에 메시지가 있습니다. 새 세션을 만드시겠습니까?",
     "confirmInterrupt": "대화가 진행 중입니다. 새 세션을 만들면 중단됩니다. 계속하시겠습니까?",
-"backgroundTasksRunning": "백그라운드 작업 {{count}}개 실행 중",
+    "backgroundTasksRunning": "백그라운드 작업 {{count}}개 실행 중",
     "backgroundTasksRunning_one": "백그라운드 작업 {{count}}개 실행 중",
     "backgroundTasksRunning_other": "백그라운드 작업 {{count}}개 실행 중",
     "stopBackgroundTasks": "백그라운드 작업 중지",
@@ -569,7 +603,7 @@
       "update": "업데이트"
     },
     "mcp": "MCP 서버",
-"hooks": {
+    "hooks": {
       "tab": "Hooks",
       "title": "Hooks",
       "description": "Claude Code hooks를 확인하고 안전하게 켜거나 끕니다(관리형 비활성화/활성화).",
@@ -1117,7 +1151,6 @@
       "providerNotInstalledToast": "{{name}} CLI가 설치되어 있지 않습니다. 설정 → CLI 환경에서 먼저 설치하세요",
       "recheck": "CLI 환경 재검사",
       "rechecking": "검사 중…",
-
       "updating": "업데이트 중…",
       "title": "CLI 환경 검사",
       "description": "버전 정보와 설치 경로를 포함하여 로컬에 설치된 AI CLI 도구를 감지합니다.",
@@ -1172,29 +1205,29 @@
       "copyFailed": "Failed to copy",
       "tools": {
         "reportFindings": {
-        "title": "리뷰 지적 사항",
-        "findingsCount_one": "지적 {{count}}건",
-        "findingsCount_other": "지적 {{count}}건",
-        "confirmedCount_one": "확인됨 {{count}}건",
-        "confirmedCount_other": "확인됨 {{count}}건",
-        "plausibleCount_one": "검토 필요 {{count}}건",
-        "plausibleCount_other": "검토 필요 {{count}}건",
-        "confirmed": "확인됨",
-        "plausible": "검토 필요",
-        "fixed": "수정됨",
-        "skipped": "건너뜀",
-        "noChangeNeeded": "수정 불필요",
-        "empty": "지적 사항 없음",
-        "summaryLabel": "리뷰 요약",
-        "summary": "요약",
-        "failureScenario": "발생 시나리오",
-        "reviewLevel": "리뷰 수준: {{level}}",
-        "openFile": "{{filePath}} 열기",
-        "expandFinding": "지적 사항 펼치기",
-        "collapseFinding": "지적 사항 접기",
-        "expandReport": "리뷰 지적 사항 펼치기",
-        "collapseReport": "리뷰 지적 사항 접기",
-        "untitled": "제목 없는 지적"
+          "title": "리뷰 지적 사항",
+          "findingsCount_one": "지적 {{count}}건",
+          "findingsCount_other": "지적 {{count}}건",
+          "confirmedCount_one": "확인됨 {{count}}건",
+          "confirmedCount_other": "확인됨 {{count}}건",
+          "plausibleCount_one": "검토 필요 {{count}}건",
+          "plausibleCount_other": "검토 필요 {{count}}건",
+          "confirmed": "확인됨",
+          "plausible": "검토 필요",
+          "fixed": "수정됨",
+          "skipped": "건너뜀",
+          "noChangeNeeded": "수정 불필요",
+          "empty": "지적 사항 없음",
+          "summaryLabel": "리뷰 요약",
+          "summary": "요약",
+          "failureScenario": "발생 시나리오",
+          "reviewLevel": "리뷰 수준: {{level}}",
+          "openFile": "{{filePath}} 열기",
+          "expandFinding": "지적 사항 펼치기",
+          "collapseFinding": "지적 사항 접기",
+          "expandReport": "리뷰 지적 사항 펼치기",
+          "collapseReport": "리뷰 지적 사항 접기",
+          "untitled": "제목 없는 지적"
         },
         "minimax": {
           "name": "MiniMax Code",
@@ -1265,6 +1298,11 @@
         "autoStart": "필요 시 자동 시작",
         "moreActions": "더 보기"
       }
+    },
+    "gemini": {
+      "idleReapLabel": "출력 없는 턴 자동 중지",
+      "idleReapHelp": "지정한 분 동안 출력이 없는 Gemini 턴을 종료합니다. 보통 CLI가 대화형 프롬프트에서 멈췄거나 백엔드가 멈춘 경우입니다. 0이면 자동 중지가 비활성화됩니다.",
+      "idleReapDisabled": "비활성화됨"
     }
   },
   "history": {
@@ -1502,12 +1540,12 @@
     "quoteSuccess": "인용됨!"
   },
   "contextMenu": {
-      "cut": "잘라내기",
-      "copy": "복사",
-      "paste": "붙여넣기",
-      "newline": "줄바꿈 삽입",
-      "quote": "인용",
-      "copyLink": "링크 주소 복사"
+    "cut": "잘라내기",
+    "copy": "복사",
+    "paste": "붙여넣기",
+    "newline": "줄바꿈 삽입",
+    "quote": "인용",
+    "copyLink": "링크 주소 복사"
   },
   "mcp": {
     "title": "MCP 서버",

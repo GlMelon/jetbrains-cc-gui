@@ -22,6 +22,7 @@ public enum DownstreamEvent implements ProtocolValue {
     SETTING_AUTO_OPEN_FILE("setting.auto_open_file"),
     SETTING_THINKING_ENABLED("setting.thinking_enabled"),
     SETTING_PERMISSION_DIALOG_TIMEOUT("setting.permission_dialog_timeout"),
+    SETTING_GEMINI_IDLE_REAP_MINUTES("setting.gemini_idle_reap_minutes"),
 
     // ── Mode/Model ──
     MODE_RECEIVED("mode.received"),
