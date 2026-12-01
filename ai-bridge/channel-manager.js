@@ -111,7 +111,7 @@ const providerRegistry = getDefaultProviderRegistry();
     // Validate provider
     console.error('[DIAG-EXEC] Validating provider...');
     if (!provider || !providerRegistry.has(provider)) {
-      console.error('Invalid provider. Use "claude", "codex", "grok", "kimi", "opencode", "pi", "omp", or "dsh"');
+      console.error('Invalid provider. Use "claude", "codex", "grok", "kimi", "opencode", "pi", "omp", "dsh", "minimax", or "gemini"');
       writeJsonAndExit({
         success: false,
         error: 'Invalid provider: ' + provider

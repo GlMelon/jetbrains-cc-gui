@@ -13,6 +13,7 @@ const STDIN_ENV_BY_PROVIDER = {
   omp: 'OMP_USE_STDIN',
   dsh: 'DSH_USE_STDIN',
   minimax: 'MINIMAX_USE_STDIN',
+  gemini: 'GEMINI_USE_STDIN',
 };
 
 /**
