@@ -138,6 +138,13 @@ public class ClaudeSession {
 
         void onSlashCommandsReceived(List<String> slashCommands);
 
+        /**
+         * task_* SDK system 事件 + background_tasks_changed 原生快照(async 子代理生命周期 /
+         * 后台任务清单)。payload 为未转义原始 JSON,出口统一转义。
+         */
+        default void onTaskEvent(String eventJson) {
+        }
+
         void onNodeLog(String log);
 
         void onSummaryReceived(String summary);

@@ -67,6 +67,13 @@ public class CallbackHandler {
         }
     }
 
+    /** task_* / background_tasks_changed SDK system 事件透传(async 子代理生命周期 + 后台任务清单)。 */
+    public void notifyTaskEvent(String eventJson) {
+        if (callback != null) {
+            callback.onTaskEvent(eventJson);
+        }
+    }
+
     /**
      * Notify of a Node.js log (forwarded to frontend console).
      */

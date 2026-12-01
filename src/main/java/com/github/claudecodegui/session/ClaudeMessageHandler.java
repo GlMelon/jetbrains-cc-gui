@@ -998,6 +998,23 @@ public class ClaudeMessageHandler implements MessageCallback {
     private void handleSystemMessage(String content) {
         LOG.debug("System message: " + content);
 
+        // task_* / background_tasks_changed SDK system 事件透传前端(async 子代理生命周期:
+        // task_started / task_progress / task_notification;后台任务清单:background_tasks_changed)。
+        // 异步 agent 的详细消息不进主流,这些轻量事件是其存在的唯一主流信号。
+        // task_* 事件不携带 slash_commands,转发后跳过其余解析(上游同语义)。
+        try {
+            JsonObject systemObj = gson.fromJson(content, JsonObject.class);
+            String subtype = systemObj != null && systemObj.has("subtype") && !systemObj.get("subtype").isJsonNull()
+                    && systemObj.get("subtype").isJsonPrimitive()
+                    ? systemObj.get("subtype").getAsString() : null;
+            if (subtype != null && (subtype.startsWith("task_") || "background_tasks_changed".equals(subtype))) {
+                callbackHandler.notifyTaskEvent(content);
+                return;
+            }
+        } catch (Exception e) {
+            LOG.debug("System message subtype probe skipped: " + e.getMessage());
+        }
+
         // Parse slash_commands field from the system message
         try {
             JsonObject systemObj = gson.fromJson(content, JsonObject.class);

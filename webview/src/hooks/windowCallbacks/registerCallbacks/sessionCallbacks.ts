@@ -7,6 +7,7 @@
  */
 
 import { sendAction, subscribeEvent } from '../../../bridge/typed';
+import { resetClaudeBackgroundTasks } from '../../../utils/claudeBackgroundTasks';
 import { UPSTREAM, DOWNSTREAM } from '../../../generated/protocol';
 import type { HistoryArchiveResultPayloadWire } from '../../../generated/protocol';
 import type { MutableRefObject } from 'react';
@@ -57,6 +58,10 @@ export function registerSessionCallbacks(
     releaseSessionTransition();
     currentSessionIdRef.current = sessionId;
     setCurrentSessionId(sessionId);
+    // 会话切换:清空 Claude 后台任务快照(旧会话的任务不得跨会话残留)
+    if (!sessionId || (oldId && oldId !== sessionId)) {
+      resetClaudeBackgroundTasks();
+    }
 
     // B-011 + B-014: Persist custom title under the real SDK session ID.
     // NOTE: We intentionally do NOT delete the old ID's title to prevent

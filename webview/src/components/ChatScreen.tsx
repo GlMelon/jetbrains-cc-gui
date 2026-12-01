@@ -6,6 +6,7 @@ import { MessageAnchorRail } from './MessageAnchorRail';
 import { MessageList } from './MessageList';
 import { ScrollControl } from './ScrollControl';
 import { StatusPanel, StatusPanelErrorBoundary } from './StatusPanel';
+import { ClaudeBackgroundTasksPanel } from './StatusPanel/ClaudeBackgroundTasksPanel';
 import { WelcomeScreen } from './WelcomeScreen';
 import { ConversationSearch } from './ConversationSearch';
 import type { MessageListRevealHandle } from './ConversationSearch/types';
@@ -333,6 +334,10 @@ export const ChatScreen = ({
       </div>
 
       <ScrollControl containerRef={messagesContainerRef} inputAreaRef={inputAreaRef} />
+
+      {/* Zero-height anchor: its pill rides the status tabs' top border. */}
+      <ClaudeBackgroundTasksPanel provider={currentProvider} sessionId={currentSessionId}
+        foregroundActive={streamingActive} onStop={onInterrupt} />
 
       <StatusPanelErrorBoundary>
         <StatusPanel

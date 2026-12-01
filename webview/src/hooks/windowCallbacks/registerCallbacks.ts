@@ -20,6 +20,7 @@ declare global {
 import type { MutableRefObject } from 'react';
 import type { UseWindowCallbacksOptions } from '../useWindowCallbacks';
 import { parseTaskNotification } from '../../utils/taskEventParser';
+import { receiveClaudeBackgroundTasks } from '../../utils/claudeBackgroundTasks';
 import { deepEqual } from '../../utils/deepEqual';
 import {
   setupSlashCommandsCallback,
@@ -209,6 +210,9 @@ if (existing && existing.success === result.success
   //      update the agent it was emitted for, never mislabel another.
   window.onTaskEvent = (eventJson: string) => {
     try {
+      // background_tasks_changed(原生后台任务快照)优先消费:独立于 task_notification
+      // 边缘,是 pill 面板的数据源;消费成功即返回(上游同语义)。
+      if (receiveClaudeBackgroundTasks(JSON.parse(eventJson), options.currentSessionIdRef.current)) return;
       if (!options.setTaskEvents) return;
       const taskEvent = parseTaskNotification(JSON.parse(eventJson));
       if (!taskEvent) return;
