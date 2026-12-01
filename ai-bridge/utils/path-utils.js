@@ -5,7 +5,8 @@
  */
 
 import fs from 'fs';
-import { resolve, join } from 'path';
+import { dirname, resolve, join } from 'path';
+import { fileURLToPath } from 'url';
 import { homedir, tmpdir, platform } from 'os';
 
 // Cache the resolved home directory path to avoid redundant computation
@@ -294,6 +295,15 @@ export function selectWorkingDirectory(requestedCwd) {
     const normalized = sanitizePath(candidate);
     if (!normalized) continue;
 
+    // Never resolve the working directory to the ai-bridge install dir itself
+    // (issue #1343). The daemon launches with process.cwd() === the bridge dir,
+    // so an empty requestedCwd + missing IDEA_PROJECT_PATH would otherwise land
+    // here and make history persist under a bogus sanitized-bridge-dir project.
+    if (isBridgeDirectory(normalized)) {
+      console.log('[DEBUG] Skipping ai-bridge directory candidate:', normalized);
+      continue;
+    }
+
     if (isTempDirectory(normalized) && envProjectPath) {
       console.log('[DEBUG] Skipping temp directory candidate:', normalized);
       continue;
@@ -313,4 +323,46 @@ export function selectWorkingDirectory(requestedCwd) {
 
   console.log('[DEBUG] selectWorkingDirectory fallback triggered');
   return envProjectPath || getRealHomeDir();
+}
+
+
+/**
+ * Resolve the ai-bridge install directory from this module's own location.
+ * This file lives at <bridge>/utils/path-utils.js, so the bridge root is one
+ * level up from its directory. Deriving it from import.meta.url is reliable
+ * regardless of process.cwd(), which the daemon mutates via process.chdir()
+ * between turns.
+ * @returns {string} The resolved physical ai-bridge directory path
+ */
+let cachedBridgeDir = null;
+
+function getBridgeDir() {
+  if (cachedBridgeDir) {
+    return cachedBridgeDir;
+  }
+  const bridgeDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+  try {
+    // Match getRealHomeDir(): resolve symlinks/junctions so comparisons against
+    // a possibly-realpath'd process.cwd() stay consistent.
+    cachedBridgeDir = fs.realpathSync(bridgeDir);
+  } catch (err) {
+    console.warn('[WARN] getBridgeDir: realpathSync failed, using unresolved path:', err.message);
+    cachedBridgeDir = bridgeDir;
+  }
+  return cachedBridgeDir;
+}
+
+/**
+ * Check whether a path points at the ai-bridge install directory itself.
+ *
+ * The daemon launches with process.cwd() === the bridge dir, and a per-process
+ * worker falls back to it when no valid cwd is supplied. Resolving the working
+ * directory to it scatters history into one bogus folder; such a candidate
+ * must always be rejected.
+ * @param {string} pathValue - The path to check
+ * @returns {boolean}
+ */
+export function isBridgeDirectory(pathValue) {
+  if (!pathValue) return false;
+  return normalizePathForComparison(pathValue) === normalizePathForComparison(getBridgeDir());
 }
