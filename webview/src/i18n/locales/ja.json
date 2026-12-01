@@ -541,6 +541,24 @@
       "update": "更新"
     },
     "mcp": "MCPサーバー",
+"hooks": {
+      "tab": "Hooks",
+      "title": "Hooks",
+      "description": "Claude Code の hooks を確認し、安全に切り替えます（管理された無効化/有効化）。",
+      "refresh": "更新",
+      "empty": "hook が見つかりませんでした。",
+      "loadError": "hooks の読み込みに失敗しました：{{message}}",
+      "invalid": "無効な設定",
+      "disabledByApp": "アプリにより無効化されています（復元で再有効化）",
+      "sharedConfirm": {
+        "text": "チームで共有されるプロジェクトの settings.json で hook を無効化すると、このプロジェクトを開く全員に影響します。続行しますか？"
+      },
+      "scope": {
+        "GLOBAL": "グローバル",
+        "PROJECT": "プロジェクト",
+        "PROJECT_LOCAL": "プロジェクトローカル"
+      }
+    },
     "mcpDesc": "Model Context Protocolサーバーを設定および管理",
     "permissions": "権限",
     "permissionsDesc": "Claude Codeのファイルアクセスおよび操作権限を管理",

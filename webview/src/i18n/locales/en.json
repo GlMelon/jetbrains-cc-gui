@@ -1057,6 +1057,24 @@
       "update": "Update"
     },
     "mcp": "MCP Servers",
+"hooks": {
+      "tab": "Hooks",
+      "title": "Hooks",
+      "description": "Inspect Claude Code hooks and toggle them safely (managed disable/enable).",
+      "refresh": "Refresh",
+      "empty": "No hooks were discovered.",
+      "loadError": "Failed to load hooks: {{message}}",
+      "invalid": "Invalid",
+      "disabledByApp": "Disabled by the app (restore to re-enable)",
+      "sharedConfirm": {
+        "text": "Disabling hooks in the shared project settings.json affects everyone who opens this project. Continue?"
+      },
+      "scope": {
+        "GLOBAL": "Global",
+        "PROJECT": "Project",
+        "PROJECT_LOCAL": "Project local"
+      }
+    },
     "mcpDesc": "Configure and manage Model Context Protocol servers",
     "permissions": "Permissions",
     "permissionsDesc": "Manage Claude Code file access and operation permissions",

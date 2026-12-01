@@ -541,6 +541,24 @@
       "update": "Mettre à jour"
     },
     "mcp": "Serveurs MCP",
+"hooks": {
+      "tab": "Hooks",
+      "title": "Hooks",
+      "description": "Consultez et activez ou désactivez en toute sécurité les hooks Claude Code (désactivation/activation gérées).",
+      "refresh": "Actualiser",
+      "empty": "Aucun hook trouvé.",
+      "loadError": "Échec du chargement des hooks : {{message}}",
+      "invalid": "Invalide",
+      "disabledByApp": "Désactivé par l'application (restaurez pour réactiver)",
+      "sharedConfirm": {
+        "text": "Désactiver des hooks dans le settings.json partagé du projet affecte tous ceux qui l'ouvrent. Continuer ?"
+      },
+      "scope": {
+        "GLOBAL": "Global",
+        "PROJECT": "Projet",
+        "PROJECT_LOCAL": "Projet local"
+      }
+    },
     "mcpDesc": "Configurer et gérer les serveurs Model Context Protocol",
     "permissions": "Permissions",
     "permissionsDesc": "Gérer les permissions d'accès et d'opération de fichiers de Claude Code",

@@ -2,7 +2,7 @@ import {useMemo, useState} from 'react';
 import styles from './style.module.less';
 import { useTranslation } from 'react-i18next';
 
-export type SettingsTab = 'basic' | 'providers' | 'models' | 'dependencies' | 'permissions' | 'promptEnhancer' | 'commit' | 'mcp' | 'agents' | 'prompts' | 'skills' | 'other' | 'versionHistory';
+export type SettingsTab = 'basic' | 'providers' | 'models' | 'dependencies' | 'permissions' | 'promptEnhancer' | 'commit' | 'mcp' | 'agents' | 'skills' | 'hooks' | 'prompts' | 'other' | 'versionHistory';
 
 interface SidebarItem {
   key: SettingsTab;
@@ -38,6 +38,7 @@ const sidebarGroups: SidebarGroup[] = [
       { key: 'mcp', icon: 'server', labelKey: 'settings.mcp' },
       { key: 'agents', icon: 'bot', labelKey: 'settings.agents' },
       { key: 'skills', icon: 'bookOpen', labelKey: 'settings.skills' },
+      { key: 'hooks', icon: 'zap', labelKey: 'settings.hooks.tab' },
     ],
   },
   {
@@ -94,6 +95,9 @@ const iconPaths: Record<string, string> = {
   // Book Open
   bookOpen:
     '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  // Zap
+  zap:
+    '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
   // More Horizontal (ellipsis)
   moreHorizontal:
     '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',

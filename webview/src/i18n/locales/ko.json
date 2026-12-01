@@ -541,6 +541,24 @@
       "update": "업데이트"
     },
     "mcp": "MCP 서버",
+"hooks": {
+      "tab": "Hooks",
+      "title": "Hooks",
+      "description": "Claude Code hooks를 확인하고 안전하게 켜거나 끕니다(관리형 비활성화/활성화).",
+      "refresh": "새로고침",
+      "empty": "발견된 hook가 없습니다.",
+      "loadError": "hooks 로드 실패: {{message}}",
+      "invalid": "잘못된 설정",
+      "disabledByApp": "앱에 의해 비활성화됨(복원으로 다시 활성화)",
+      "sharedConfirm": {
+        "text": "팀이 공유하는 프로젝트 settings.json에서 hook를 비활성화하면 이 프로젝트를 여는 모든 사람에게 영향을 줍니다. 계속할까요?"
+      },
+      "scope": {
+        "GLOBAL": "전역",
+        "PROJECT": "프로젝트",
+        "PROJECT_LOCAL": "프로젝트 로컬"
+      }
+    },
     "mcpDesc": "Model Context Protocol 서버 설정 및 관리",
     "permissions": "권한",
     "permissionsDesc": "Claude Code 파일 접근 및 작업 권한 관리",

@@ -541,6 +541,24 @@
       "update": "अपडेट करें"
     },
     "mcp": "MCP सर्वर",
+"hooks": {
+      "tab": "Hooks",
+      "title": "Hooks",
+      "description": "Claude Code hooks देखें और सुरक्षित रूप से टॉगल करें (प्रबंधित अक्षम/सक्षम)।",
+      "refresh": "रिफ्रेश",
+      "empty": "कोई hook नहीं मिला।",
+      "loadError": "hooks लोड करने में विफल: {{message}}",
+      "invalid": "अमान्य",
+      "disabledByApp": "ऐप द्वारा अक्षम (पुनः सक्षम करने के लिए पुनर्स्थापित करें)",
+      "sharedConfirm": {
+        "text": "साझा प्रोजेक्ट settings.json में hook अक्षम करना इसे खोलने वाले सभी को प्रभावित करता है। जारी रखें?"
+      },
+      "scope": {
+        "GLOBAL": "ग्लोबल",
+        "PROJECT": "प्रोजेक्ट",
+        "PROJECT_LOCAL": "प्रोजेक्ट लोकल"
+      }
+    },
     "mcpDesc": "Model Context Protocol सर्वर कॉन्फ़िगर और प्रबंधित करें",
     "permissions": "अनुमति कॉन्फ़िगरेशन",
     "permissionsDesc": "Claude Code की फ़ाइल एक्सेस और ऑपरेशन अनुमतियां प्रबंधित करें",

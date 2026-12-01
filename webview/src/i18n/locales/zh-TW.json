@@ -542,6 +542,24 @@
       "update": "更新"
     },
     "mcp": "MCP 伺服器",
+"hooks": {
+      "tab": "Hooks",
+      "title": "Hooks",
+      "description": "檢視 Claude Code hooks 並安全啟停（託管式停用/啟用）。",
+      "refresh": "重新整理",
+      "empty": "未發現任何 hook。",
+      "loadError": "載入 hooks 失敗：{{message}}",
+      "invalid": "設定無效",
+      "disabledByApp": "已由外掛停用（恢復即可重新啟用）",
+      "sharedConfirm": {
+        "text": "在團隊共享的專案 settings.json 中停用 hook 會影響所有開啟此專案的人。繼續？"
+      },
+      "scope": {
+        "GLOBAL": "全域",
+        "PROJECT": "專案",
+        "PROJECT_LOCAL": "專案本地"
+      }
+    },
     "mcpDesc": "配置和管理 Model Context Protocol 伺服器",
     "permissions": "權限配置",
     "permissionsDesc": "管理 Claude Code 的檔案存取和操作權限",

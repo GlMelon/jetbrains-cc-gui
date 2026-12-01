@@ -13,6 +13,7 @@ import SettingsSidebar, { type SettingsTab } from './SettingsSidebar';
 import BasicConfigSection from './BasicConfigSection';
 import ProviderTabSection, { type ProviderManageTab } from './ProviderTabSection';
 import CliEnvironmentSection from './CliEnvironmentSection';
+import HooksSection from './HooksSection';
 import PlaceholderSection from './PlaceholderSection';
 import PermissionsSection from './PermissionsSection';
 import VersionHistorySection from './VersionHistorySection';
@@ -680,6 +681,11 @@ const SettingsView = ({
           {/* CLI environment check */}
           <SettingsTabPanel active={currentTab === 'dependencies'}>
             <CliEnvironmentSection isActive={currentTab === 'dependencies'} />
+          </SettingsTabPanel>
+
+          {/* Claude hooks management */}
+          <SettingsTabPanel active={currentTab === 'hooks'}>
+            <HooksSection isActive={currentTab === 'hooks'} />
           </SettingsTabPanel>
 
           {/* MCP servers */}
