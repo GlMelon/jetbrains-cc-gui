@@ -312,6 +312,16 @@ export function useSessionManagement({
 
   // Load history session
   const loadHistorySession = useCallback((sessionId: string, provider?: string, cwdOverride?: string) => {
+    // Re-opening the session that is already live must not take the destructive
+    // replacement path: it would interrupt the native turn, hide the stop action
+    // and drop queued messages. The on-screen transcript is fresher than the
+    // on-disk snapshot, so keep it and just return to the chat view. Idle
+    // re-opens keep the full reload so the on-disk refresh still works.
+    if (loading && sessionId && sessionId === currentSessionIdRef.current) {
+      setCurrentView('chat');
+      return;
+    }
+
     // [FIX] Send interrupt signal if AI is responding
     if (loading) {
       sendAction(UPSTREAM.INTERRUPT_SESSION);

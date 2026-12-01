@@ -10,6 +10,7 @@ import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 public class SessionLifecycleManagerTest {
@@ -65,6 +66,39 @@ public class SessionLifecycleManagerTest {
         assertEquals("claude", newSession.getProvider());
     }
 
+    @Test
+    public void loadHistorySessionKeepsLiveSessionOnSameSessionReopen() {
+        FakeSessionHost host = new FakeSessionHost();
+        ClaudeSession live = new ClaudeSession(null);
+        live.getState().setSessionId("s1");
+        live.getState().setBusy(true);
+        host.sessionToReturn = live;
+
+        new SessionLifecycleManager(host).loadHistorySession("s1", null, "codex");
+
+        // 活会话不被替换(setSession 从未被调用)、webview 流状态与消息不被清,仅释放前端过渡守卫。
+        assertNull(host.lastSetSession);
+        assertFalse(host.javaScriptCalls.contains("clearMessages"));
+        assertTrue(host.javaScriptCalls.contains("historyLoadComplete"));
+    }
+
+    @Test
+    public void isLiveSameSessionReopenMatrix() {
+        ClaudeSession busy = new ClaudeSession(null);
+        busy.getState().setSessionId("s1");
+        busy.getState().setBusy(true);
+        ClaudeSession idle = new ClaudeSession(null);
+        idle.getState().setSessionId("s1");
+
+        assertTrue(SessionLifecycleManager.isLiveSameSessionReopen("s1", busy));
+        // 空闲时的同会话重开保留全量重载(磁盘刷新能力)
+        assertFalse(SessionLifecycleManager.isLiveSameSessionReopen("s1", idle));
+        assertFalse(SessionLifecycleManager.isLiveSameSessionReopen("s2", busy));
+        assertFalse(SessionLifecycleManager.isLiveSameSessionReopen("s1", null));
+        assertFalse(SessionLifecycleManager.isLiveSameSessionReopen(null, busy));
+        assertFalse(SessionLifecycleManager.isLiveSameSessionReopen("  ", busy));
+    }
+
     private static final class FakeSessionHost implements SessionLifecycleManager.SessionHost {
         private final List<String> javaScriptCalls = new ArrayList<>();
         private final StreamMessageCoalescer streamCoalescer = new StreamMessageCoalescer(new StreamMessageCoalescer.JsCallbackTarget() {
@@ -90,6 +124,8 @@ public class SessionLifecycleManagerTest {
         private boolean invalidateSessionCallbacksCalled;
         private boolean clearPendingPermissionRequestsCalled;
         private boolean resetTabStatusCalled;
+        ClaudeSession sessionToReturn;
+        ClaudeSession lastSetSession;
 
         @Override
         public Project getProject() {
@@ -98,12 +134,12 @@ public class SessionLifecycleManagerTest {
 
         @Override
         public ClaudeSession getSession() {
-            throw new UnsupportedOperationException();
+            return sessionToReturn;
         }
 
         @Override
         public void setSession(ClaudeSession session) {
-            throw new UnsupportedOperationException();
+            lastSetSession = session;
         }
 
         @Override

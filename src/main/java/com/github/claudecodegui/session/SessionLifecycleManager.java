@@ -172,6 +172,14 @@ public class SessionLifecycleManager {
         LOG.info("Loading history session: " + sessionId + " from project: " + projectPath);
 
         ClaudeSession oldSession = host.getSession();
+        // 同会话重开且回合活跃:保留活会话与原生回合,不走出破坏性替换(上游 793253d65 软刷新
+        // 语义)。破坏性替换会 interrupt 原生回合、清 webview 流状态并丢排队消息;空闲时仍走
+        // 全量重载,保留从磁盘刷新 transcript 的能力。
+        if (isLiveSameSessionReopen(sessionId, oldSession)) {
+            LOG.info("Same-session re-open with a live turn, keeping the live session: " + sessionId);
+            host.callJavaScript("historyLoadComplete");
+            return;
+        }
         String previousPermissionMode;
         String previousProvider;
         String previousModel;
@@ -241,6 +249,16 @@ public class SessionLifecycleManager {
             });
             return null;
         });
+    }
+
+    /**
+     * 同会话重开且回合活跃判定:目标 sessionId 与当前会话一致且仍有活跃回合。
+     * session 级 id 由 provider 消息处理器在首回合写入(CodexMessageHandler 写 threadId、
+     * ClaudeMessageHandler 写 session id),与历史列表条目的 sessionId 同源。
+     */
+    static boolean isLiveSameSessionReopen(String sessionId, ClaudeSession oldSession) {
+        return oldSession != null && sessionId != null && !sessionId.isBlank()
+                       && sessionId.equals(oldSession.getSessionId()) && oldSession.isBusy();
     }
 
     /**

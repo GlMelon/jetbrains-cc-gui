@@ -269,6 +269,11 @@ public class ClaudeSession {
         return state.isLoading();
     }
 
+    /** Returns whether a runtime turn is currently live (set at send, cleared at message end). */
+    public boolean isBusy() {
+        return state.isBusy();
+    }
+
     public String getError() {
         return state.getError();
     }
