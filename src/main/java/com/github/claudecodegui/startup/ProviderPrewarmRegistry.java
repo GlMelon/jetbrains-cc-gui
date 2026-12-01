@@ -78,7 +78,9 @@ public final class ProviderPrewarmRegistry {
                 channel(ProviderType.OMP, Duration.ofSeconds(5),
                         ProviderChannelPrewarm.COMMAND_LIST_MODELS, PrewarmFallback.DIRECT_CHANNEL),
                 channel(ProviderType.DSH, Duration.ofSeconds(5),
-                        ProviderChannelPrewarm.COMMAND_STATUS, PrewarmFallback.HOST_CHANNEL)
+                        ProviderChannelPrewarm.COMMAND_STATUS, PrewarmFallback.HOST_CHANNEL),
+                channel(ProviderType.GEMINI, Duration.ofSeconds(5),
+                        ProviderChannelPrewarm.COMMAND_LIST_MODELS, PrewarmFallback.DIRECT_CHANNEL)
         ));
     }
 

@@ -37,6 +37,8 @@ public class CliCompatibilityProviderMatrixTest {
         // (加枚举时漏配会以 null 进 evaluate 解析失败,与 omp/dsh 当年同坑)。
         // 输入用官方主命令名 `mcode`(官方安装器/npm bin 均此名)。
         compatibleOutputs.put(ProviderType.MINIMAX, "mcode 1.4.0");
+        // gemini(Antigravity agy)同 <value>|agy [^0-9]*v?<ver> 双标签模式,补齐矩阵覆盖。
+        compatibleOutputs.put(ProviderType.GEMINI, "agy 1.4.0");
 
         Map<ProviderType, String> blockedOutputs = new EnumMap<>(ProviderType.class);
         blockedOutputs.put(ProviderType.CLAUDE, "Claude Code 1.5.0");
@@ -48,6 +50,7 @@ public class CliCompatibilityProviderMatrixTest {
         blockedOutputs.put(ProviderType.OMP, "OMP 1.5.0");
         blockedOutputs.put(ProviderType.DSH, "DSH 1.5.0");
         blockedOutputs.put(ProviderType.MINIMAX, "mcode 1.5.0");
+        blockedOutputs.put(ProviderType.GEMINI, "agy 1.5.0");
 
         for (ProviderType provider : ProviderType.values()) {
             CliCompatibilityDecision compatible = service.evaluate(provider, compatibleOutputs.get(provider));

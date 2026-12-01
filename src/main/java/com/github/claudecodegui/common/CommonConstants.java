@@ -39,6 +39,8 @@ public final class CommonConstants {
     public static final String PROVIDER_DSH = "dsh";
     /** MiniMax Code AI 提供者标识(纯 CLI provider,mcode exec stream-json —— 上游 v0.5.6 引入) */
     public static final String PROVIDER_MINIMAX = "minimax";
+    /** Gemini(Antigravity CLI,agy)提供者标识(marker 协议,经 ai-bridge gemini channel —— 上游 v0.6.7 引入) */
+    public static final String PROVIDER_GEMINI = "gemini";
 
     // ===== 权限模式 =====
     // 控制工具调用（文件写入、命令执行等）的自动审批策略

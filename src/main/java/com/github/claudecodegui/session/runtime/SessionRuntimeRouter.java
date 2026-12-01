@@ -40,6 +40,7 @@ public class SessionRuntimeRouter implements Disposable {
         registry.register(new OmpCliSessionRuntime(cliManager));
         registry.register(new DshCliSessionRuntime(cliManager));
         registry.register(new MiniMaxCliSessionRuntime(cliManager));
+        registry.register(new GeminiCliSessionRuntime(cliManager));
     }
 
     /**

@@ -49,6 +49,8 @@ public class SessionState {
         providers.add(CommonConstants.PROVIDER_DSH);
         // minimax:上游 v0.5.6 新增的纯 CLI provider,纳入白名单供 setProvider 持久化。
         providers.add(CommonConstants.PROVIDER_MINIMAX);
+        // gemini:上游 v0.6.7 新增的 Antigravity CLI provider,纳入白名单供 setProvider 持久化。
+        providers.add(CommonConstants.PROVIDER_GEMINI);
         VALID_PROVIDERS = Collections.unmodifiableSet(providers);
     }
 

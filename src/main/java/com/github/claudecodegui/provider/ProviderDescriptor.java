@@ -111,6 +111,11 @@ public record ProviderDescriptor(
                 ProviderCapability.REASONING_THINKING, ProviderCapability.HISTORY);
     }
 
+    /** Gemini(Antigravity agy)Provider 描述符(marker 协议 channel;历史 reader 待接线,暂不承诺 HISTORY)。 */
+    public static ProviderDescriptor gemini() {
+        return cliBuiltin(ProviderType.GEMINI);
+    }
+
     private static ProviderDescriptor builtin(ProviderType type) {
         return new ProviderDescriptor(
                 type.value(),
@@ -140,8 +145,8 @@ public record ProviderDescriptor(
         );
     }
 
-    /** 内置 Provider 描述符(全 9 家),按 {@link ProviderType} 声明顺序。 */
+    /** 内置 Provider 描述符(全 10 家),按 {@link ProviderType} 声明顺序。 */
     public static List<ProviderDescriptor> builtins() {
-        return List.of(claude(), codex(), opencode(), grok(), kimi(), pi(), omp(), dsh(), minimax());
+        return List.of(claude(), codex(), opencode(), grok(), kimi(), pi(), omp(), dsh(), minimax(), gemini());
     }
 }

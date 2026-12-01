@@ -37,7 +37,8 @@ public final class CliVersionParserRegistry {
                 new PiCliVersionParser(),
                 new OmpCliVersionParser(),
                 new DshCliVersionParser(),
-                new MiniMaxCliVersionParser()));
+                new MiniMaxCliVersionParser(),
+                new GeminiCliVersionParser()));
     }
 
     public Optional<String> parse(ProviderType provider, String rawVersion) {

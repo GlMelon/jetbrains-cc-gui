@@ -362,6 +362,7 @@ const PROVIDER_INFO: Record<ProviderType, { label: string; icon: string }> = {
   [PROVIDER_TYPE.OMP]: { label: 'OMP', icon: 'codicon-terminal' },
   [PROVIDER_TYPE.DSH]: { label: 'DeepSeek Harness', icon: 'codicon-terminal' },
   [PROVIDER_TYPE.MINIMAX]: { label: 'MiniMax', icon: 'codicon-terminal' },
+  [PROVIDER_TYPE.GEMINI]: { label: 'Antigravity', icon: 'codicon-terminal' },
 };
 
 /**

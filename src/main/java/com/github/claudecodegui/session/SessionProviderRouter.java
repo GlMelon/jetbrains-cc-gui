@@ -81,7 +81,10 @@ public class SessionProviderRouter {
                 // MiniMax:本地 v2 snapshot 落盘(MiniMaxHistoryReader);分页 loader 暂不注入
                 //(omp/dsh 同款 backlog:消息形状的轮边界判定未验证)。
                 new CliOnlyProviderAdapter(ProviderId.MINIMAX, "MiniMax",
-                        NativeCliHistoryReaders.minimax()::read)
+                        NativeCliHistoryReaders.minimax()::read),
+                // Gemini(Antigravity agy):历史 reader(上游 GeminiHistoryReader)待接线,
+                // 暂不注入 loader —— 历史面板对该 provider fail-fast,记批次五-C backlog。
+                new CliOnlyProviderAdapter(ProviderId.GEMINI, "Antigravity")
         );
     }
 

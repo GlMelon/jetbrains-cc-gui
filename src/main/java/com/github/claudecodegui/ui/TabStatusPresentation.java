@@ -169,6 +169,7 @@ final class TabStatusPresentation {
             case OMP -> CODEX_ICON;
             case DSH -> OPENCODE_ICON;
             case MINIMAX -> CODEX_ICON;
+            case GEMINI -> OPENCODE_ICON;
         };
     }
 

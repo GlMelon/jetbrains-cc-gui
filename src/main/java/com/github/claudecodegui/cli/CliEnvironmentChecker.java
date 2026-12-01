@@ -93,6 +93,13 @@ public class CliEnvironmentChecker {
             "mcode",
             CliToolId.MINIMAX.getAltBinaryName()
         ),
+        // gemini:Antigravity CLI(agy,Google 官方安装器 antigravity.google/cli)。
+        new CliToolDefinition(
+            ProviderType.GEMINI.value(),
+            "Antigravity CLI",
+            "Antigravity CLI tool (agy, Google Gemini terminal agent)",
+            null
+        ),
     };
 
     /**

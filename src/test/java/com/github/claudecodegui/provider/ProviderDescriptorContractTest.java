@@ -21,7 +21,7 @@ public class ProviderDescriptorContractTest {
     @Test
     public void builtinsReturnsAllProvidersWithExpectedCapabilities() {
         List<ProviderDescriptor> builtins = ProviderDescriptor.builtins();
-        assertEquals(8, builtins.size());
+        assertEquals(10, builtins.size());
         // claude/codex/opencode:全能力
         for (ProviderDescriptor d : List.of(
                 ProviderDescriptor.claude(), ProviderDescriptor.codex(), ProviderDescriptor.opencode())) {
@@ -96,7 +96,7 @@ public class ProviderDescriptorContractTest {
     @Test
     public void registryHasBuiltinProvidersByDefault() {
         ProviderDescriptorRegistry registry = new ProviderDescriptorRegistry();
-        assertEquals(8, registry.all().size());
+        assertEquals(10, registry.all().size());
         assertTrue(registry.has("claude"));
         assertTrue(registry.has("codex"));
         assertTrue(registry.has("opencode"));
@@ -119,9 +119,9 @@ public class ProviderDescriptorContractTest {
         // 覆盖:claude 被自定义覆盖(override 只声明 STREAMING,内置全能力含 MCP → 不再支持 MCP)
         assertEquals("Claude Override", registry.get("claude").displayLabel());
         assertFalse(registry.get("claude").supports(ProviderCapability.MCP));
-        // 新增:acme(8 内置 + acme = 9)
+        // 新增:acme(10 内置 + acme = 11)
         assertTrue(registry.has("acme"));
-        assertEquals(9, registry.all().size());
+        assertEquals(11, registry.all().size());
     }
 
     @Test
@@ -141,8 +141,8 @@ public class ProviderDescriptorContractTest {
         // 其余 cliBuiltin 与 acme 只声明 CLI_SESSION
         List<ProviderDescriptor> mcpProviders = registry.withCapability(ProviderCapability.MCP);
         assertEquals(4, mcpProviders.size());
-        // 8 内置(全部声明 CLI_SESSION)+ acme = 9
+        // 10 内置(全部声明 CLI_SESSION)+ acme = 11
         List<ProviderDescriptor> cliOnlyProviders = registry.withCapability(ProviderCapability.CLI_SESSION);
-        assertEquals(9, cliOnlyProviders.size());
+        assertEquals(11, cliOnlyProviders.size());
     }
 }

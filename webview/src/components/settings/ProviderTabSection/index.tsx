@@ -12,6 +12,7 @@ import GrokProviderSection from '../GrokProviderSection';
 import OmpProviderSection from '../OmpProviderSection';
 import DshProviderSection from '../DshProviderSection';
 import MiniMaxProviderSection from '../MiniMaxProviderSection';
+import GeminiProviderSection from '../GeminiProviderSection';
 import KimiProviderSection from '../KimiProviderSection';
 import PiProviderSection from '../PiProviderSection';
 import styles from './style.module.less';
@@ -62,6 +63,8 @@ const tabIconPaths: Record<string, string> = {
   dsh: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>',
   // MiniMax - four-point star
   minimax: '<path d="M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z"/>',
+  // Gemini (Antigravity) - sparkle
+  gemini: '<path d="M12 2l2.9 6.2L21 9.3l-4.5 4.3 1.1 6.2L12 16.8 6.4 19.8l1.1-6.2L3 9.3l6.1-1.1z"/>',
 };
 
 /** i18n 缺 key 时的页签 fallback 文案(穷尽表;有 locale 走 locale)。 */
@@ -75,6 +78,7 @@ const TAB_FALLBACK_LABELS: Record<ProviderTab, string> = {
   omp: 'OMP',
   dsh: 'DeepSeek Harness',
   minimax: 'MiniMax',
+  gemini: 'Antigravity',
 };
 
 interface ProviderTabSectionProps {
@@ -219,6 +223,7 @@ const ProviderTabSection = ({
     omp: <OmpProviderSection showHeader={false} />,
     dsh: <DshProviderSection showHeader={false} />,
     minimax: <MiniMaxProviderSection showHeader={false} />,
+    gemini: <GeminiProviderSection showHeader={false} />,
   };
 
   return (

@@ -59,7 +59,8 @@ public final class GetCliModelsActionHandler implements FrontendActionHandler<St
             CommonConstants.PROVIDER_OPENCODE, CommonConstants.PROVIDER_KIMI,
             CommonConstants.PROVIDER_PI, CommonConstants.PROVIDER_OMP,
             CommonConstants.PROVIDER_CODEX, CommonConstants.PROVIDER_GROK,
-            CommonConstants.PROVIDER_DSH, CommonConstants.PROVIDER_MINIMAX);
+            CommonConstants.PROVIDER_DSH, CommonConstants.PROVIDER_MINIMAX,
+            CommonConstants.PROVIDER_GEMINI);
 
     @Override
     public UpstreamAction action() {

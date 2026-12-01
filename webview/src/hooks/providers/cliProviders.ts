@@ -106,6 +106,15 @@ export const PROVIDER_CLASSIFICATION: Record<ProviderType, ProviderClassificatio
     aiFeatureCapable: false,
     defaultContextWindow: 200_000,
   },
+  // Gemini(Antigravity agy):marker 协议经 ai-bridge channel;listModels 提供动态模型表。
+  [PROVIDER_TYPE.GEMINI]: {
+    dynamicModels: true,
+    nativeConfigOnly: false,
+    nativeAutoApproval: false,
+    opencodePermissionFamily: false,
+    aiFeatureCapable: false,
+    defaultContextWindow: 200_000,
+  },
 };
 
 /** 全量 provider id(SSOT 派生,顺序 = Java 枚举声明序)。 */

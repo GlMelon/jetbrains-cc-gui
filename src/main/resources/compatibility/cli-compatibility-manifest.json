@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": 2026090701,
-  "generatedAt": "2026-09-07",
+  "revision": 2026120101,
+  "generatedAt": "2026-12-01",
   "providers": {
     "claude": {
       "minimumSupported": "0.0.0",
@@ -68,6 +68,13 @@
     "minimax": {
       "minimumSupported": "0.0.0",
       "maximumTested": "0.0.0",
+      "blockedVersions": [],
+      "unknownVersionPolicy": "WARN_ALLOW",
+      "higherVersionPolicy": "WARN_ALLOW"
+    },
+    "gemini": {
+      "minimumSupported": "1.1.15",
+      "maximumTested": "1.1.24",
       "blockedVersions": [],
       "unknownVersionPolicy": "WARN_ALLOW",
       "higherVersionPolicy": "WARN_ALLOW"

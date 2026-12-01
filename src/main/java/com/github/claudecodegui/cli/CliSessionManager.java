@@ -84,7 +84,8 @@ public class CliSessionManager {
                 new KimiCliSessionFactory(), new PiCliSessionFactory(),
                 new com.github.claudecodegui.cli.omp.OmpCliSessionFactory(),
                 new com.github.claudecodegui.cli.dsh.DshCliSessionFactory(),
-                new com.github.claudecodegui.cli.minimax.MiniMaxCliSessionFactory()));
+                new com.github.claudecodegui.cli.minimax.MiniMaxCliSessionFactory(),
+                new com.github.claudecodegui.cli.gemini.GeminiCliSessionFactory()));
     }
 
     /**
@@ -115,6 +116,8 @@ public class CliSessionManager {
                         LifecycleObservabilityService.getInstance(project)),
                 new com.github.claudecodegui.cli.minimax.MiniMaxCliSessionFactory(
                         McpGatewayService.getInstance(project),
+                        LifecycleObservabilityService.getInstance(project)),
+                new com.github.claudecodegui.cli.gemini.GeminiCliSessionFactory(NodeService.getInstance(),
                         LifecycleObservabilityService.getInstance(project))
         ));
     }

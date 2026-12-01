@@ -55,6 +55,9 @@ public enum ProviderType implements ProtocolValue {
     // (官方文档/install 脚本核实,不存在 `minimax` 命令)——探测层(CliToolId.MINIMAX
     // altBinaryName)与 ProviderCliResolver 的 altCommand 机制保留 `minimax` 作防御性回退。
     MINIMAX("minimax", "MiniMax", "mcode", "mcode.cmd"),
+    // gemini:上游 v0.6.7 新增 Antigravity CLI provider(wire id gemini,二进制 agy),
+    // marker 协议经 ai-bridge gemini channel,Java 侧经 ChannelCliSession spawn channel-manager。
+    GEMINI("gemini", "Antigravity", "agy", "agy.cmd"),
     ;
 
     private final String value;
