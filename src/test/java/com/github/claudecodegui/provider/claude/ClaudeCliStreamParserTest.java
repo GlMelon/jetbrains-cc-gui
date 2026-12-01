@@ -511,6 +511,64 @@ public class ClaudeCliStreamParserTest {
         assertTrue(result.error.contains(UNSUPPORTED_IMAGE_MESSAGE_KEY));
     }
 
+    @Test
+    public void assistantSnapshotTextFoldsIntoContentWhenNoTextDeltaStreamed() {
+        // 中转只流 thinking 增量、正文只在 assistant snapshot:text delta 从未流过,
+        // snapshot 是唯一来源,必须折入正文(上游 c3c4a68e9)。
+        ClaudeCliStreamParser parser = new ClaudeCliStreamParser(new Gson());
+        RecordingCallback callback = new RecordingCallback();
+        CliResult result = new CliResult();
+        StringBuilder assistantContent = new StringBuilder();
+        AtomicBoolean hadSendError = new AtomicBoolean(false);
+
+        parser.parseLine(
+                "{\"type\":\"stream_event\",\"event\":{\"type\":\"content_block_delta\",\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"let me think\"}}}",
+                callback, result, assistantContent, hadSendError, false);
+        parser.parseLine(
+                "{\"type\":\"assistant\",\"message\":{\"content\":[{\"type\":\"text\",\"text\":\"The answer is 42.\"}]}}",
+                callback, result, assistantContent, hadSendError, false);
+
+        assertEquals("The answer is 42.", assistantContent.toString());
+        assertEquals(List.of("The answer is 42."), callback.contentsOfType("content"));
+        assertTrue(callback.events.stream().noneMatch(event -> "content_delta".equals(event.type)));
+    }
+
+    @Test
+    public void repeatedAssistantSnapshotTextFoldsOnlyOnce() {
+        // snapshot 可能连续到达多条(逐 turn/修正),折叠只发生一次,不重复下发。
+        ClaudeCliStreamParser parser = new ClaudeCliStreamParser(new Gson());
+        RecordingCallback callback = new RecordingCallback();
+        CliResult result = new CliResult();
+        StringBuilder assistantContent = new StringBuilder();
+        AtomicBoolean hadSendError = new AtomicBoolean(false);
+        String snapshotLine =
+                "{\"type\":\"assistant\",\"message\":{\"content\":[{\"type\":\"text\",\"text\":\"answer\"}]}}";
+
+        parser.parseLine(snapshotLine, callback, result, assistantContent, hadSendError, false);
+        parser.parseLine(snapshotLine, callback, result, assistantContent, hadSendError, false);
+
+        assertEquals("answer", assistantContent.toString());
+        assertEquals(1, callback.contentsOfType("content").size());
+    }
+
+    @Test
+    public void assistantSnapshotTextIsSkippedAfterTextDeltasStreamed() {
+        // 正文已通过增量流过时,snapshot 的 text 块跳过,避免重复。
+        ClaudeCliStreamParser parser = new ClaudeCliStreamParser(new Gson());
+        RecordingCallback callback = new RecordingCallback();
+        CliResult result = new CliResult();
+        StringBuilder assistantContent = new StringBuilder();
+        AtomicBoolean hadSendError = new AtomicBoolean(false);
+
+        parser.parseLine(textDelta("streamed "), callback, result, assistantContent, hadSendError, false);
+        parser.parseLine(
+                "{\"type\":\"assistant\",\"message\":{\"content\":[{\"type\":\"text\",\"text\":\"snapshot answer\"}]}}",
+                callback, result, assistantContent, hadSendError, false);
+
+        assertEquals("streamed ", assistantContent.toString());
+        assertTrue(callback.contentsOfType("content").isEmpty());
+    }
+
     private static class RecordingCallback implements MessageCallback {
         private final List<Event> events = new ArrayList<>();
 

@@ -48,6 +48,8 @@ public class ClaudeCliStreamParser {
     private boolean imageToolResultSeen;
     private boolean imageUnderstandingObserved;
     private TextBlockRoute currentTextBlockRoute = TextBlockRoute.NONE;
+    /** 本运行是否已有正文文本经增量/缓冲路径流过;false 时 assistant snapshot 的 text 块是唯一来源。 */
+    private boolean textDeltaStreamed;
     private final Set<String> emittedToolUseIds = new LinkedHashSet<>();
     private final Map<Integer, PendingToolUse> pendingToolUses = new LinkedHashMap<>();
 
@@ -58,6 +60,7 @@ public class ClaudeCliStreamParser {
      */
     public void resetState() {
         streamStarted = false;
+        textDeltaStreamed = false;
         messageStarted = false;
         thinkingActive = false;
         textBlockAfterToolStructure = false;
@@ -228,7 +231,7 @@ public class ClaudeCliStreamParser {
                 handleStreamEvent(obj, callback, assistantContent, suppressThinking);
                 break;
             case CommonConstants.MSG_TYPE_ASSISTANT:
-                handleAssistant(obj, callback);
+                handleAssistant(obj, callback, assistantContent);
                 break;
             case CommonConstants.MSG_TYPE_USER:
                 handleUser(obj, callback);
@@ -310,7 +313,7 @@ public class ClaudeCliStreamParser {
         }
     }
 
-    private void handleAssistant(JsonObject obj, MessageCallback callback) {
+    private void handleAssistant(JsonObject obj, MessageCallback callback, StringBuilder assistantContent) {
         if (!obj.has("message")) {
             return;
         }
@@ -328,8 +331,24 @@ public class ClaudeCliStreamParser {
             } else if (CommonConstants.BLOCK_TYPE_SERVER_TOOL_USE.equals(blockType)) {
                 nextTextBlockIsAfterToolStructure = true;
                 emitServerToolUse(block, callback);
+            } else if (CommonConstants.BLOCK_TYPE_TEXT.equals(blockType)) {
+                // 中转只流 thinking、正文只在 assistant snapshot 给出时:正文从未增量流过,
+                // snapshot 即唯一来源,折入并按既有 result 兜底同款路径下发(上游 c3c4a68e9 的
+                // 按 kind 落盘门)。折叠后置位,后续 snapshot 事件不再重复折入。
+                if (!textDeltaStreamed) {
+                    String text = getString(block, "text");
+                    if (text != null && !text.isEmpty()) {
+                        String accepted = CliOutputLimits.appendBounded(
+                                assistantContent, text, CliOutputLimits.MAX_ASSISTANT_CHARS);
+                        if (!accepted.isEmpty()) {
+                            textDeltaStreamed = true;
+                            markImageUnderstandingObserved(accepted);
+                            sectionEmitter(callback).content(accepted);
+                        }
+                    }
+                }
             }
-            // text 类型的内容已通过 content_block_delta 接收，跳过
+            // text 已流过增量时,snapshot 的 text 块跳过,避免与增量重复
         }
     }
 
@@ -580,6 +599,7 @@ public class ClaudeCliStreamParser {
     }
 
     private void emitContentDelta(String text, MessageCallback callback, StringBuilder assistantContent) {
+        textDeltaStreamed = true;
         sectionEmitter(callback).contentDelta(assistantContent, text);
     }
 
