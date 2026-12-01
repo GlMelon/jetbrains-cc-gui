@@ -4,6 +4,7 @@ import com.github.claudecodegui.bridge.NodeDetector;
 import com.github.claudecodegui.handler.core.FrontendActionContext;
 import com.github.claudecodegui.handler.core.FrontendActionHandler;
 import com.github.claudecodegui.handler.core.HandlerContext;
+import com.github.claudecodegui.i18n.ClaudeCodeGuiBundle;
 import com.github.claudecodegui.model.NodeDetectionResult;
 import com.github.claudecodegui.protocol.DownstreamEvent;
 import com.github.claudecodegui.protocol.UpstreamAction;
@@ -95,7 +96,7 @@ public final class GetNodePathActionHandler implements FrontendActionHandler<Str
             } catch (Exception e) {
                 LOG.error("[GetNodePathActionHandler] Failed to get Node.js path: " + e.getMessage(), e);
                 ApplicationManager.getApplication().invokeLater(() ->
-                    ctx.dispatchEvent(DownstreamEvent.TOAST_ERROR.value(), "获取 Node.js 路径失败: " + e.getMessage())
+                    ctx.dispatchEvent(DownstreamEvent.TOAST_ERROR.value(), ClaudeCodeGuiBundle.message("nodePath.getFailed", e.getMessage()))
                 );
             }
         }, AppExecutorUtil.getAppExecutorService()).exceptionally(ex -> {

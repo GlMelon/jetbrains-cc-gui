@@ -4,6 +4,7 @@ import com.github.claudecodegui.bridge.NodeDetector;
 import com.github.claudecodegui.handler.core.FrontendActionContext;
 import com.github.claudecodegui.handler.core.FrontendActionHandler;
 import com.github.claudecodegui.handler.core.HandlerContext;
+import com.github.claudecodegui.i18n.ClaudeCodeGuiBundle;
 import com.github.claudecodegui.protocol.DownstreamEvent;
 import com.github.claudecodegui.protocol.UpstreamAction;
 import com.github.claudecodegui.util.ClaudeConfigDir;
@@ -60,7 +61,8 @@ public final class SetClaudeConfigDirActionHandler implements FrontendActionHand
         } catch (Exception e) {
             LOG.error("[SetClaudeConfigDirActionHandler] Failed to parse set_claude_config_dir content: " + e.getMessage(), e);
             ApplicationManager.getApplication().invokeLater(() ->
-                ctx.dispatchEvent(DownstreamEvent.TOAST_ERROR.value(), "保存 Claude 配置目录失败: " + e.getMessage())
+                ctx.dispatchEvent(DownstreamEvent.TOAST_ERROR.value(),
+                        ClaudeCodeGuiBundle.message("claudeConfigDir.saveFailed", e.getMessage()))
             );
             return;
         }
@@ -86,7 +88,8 @@ public final class SetClaudeConfigDirActionHandler implements FrontendActionHand
                 GetClaudeConfigDirActionHandler.sendPath(ctx, pathArg);
                 ApplicationManager.getApplication().invokeLater(() ->
                     ctx.dispatchEvent(DownstreamEvent.TOAST_SWITCH_SUCCESS.value(),
-                        pathArg.isEmpty() ? "已恢复默认 Claude 配置目录(~/.claude),无需重启IDE" : "Claude 配置目录已保存并生效,无需重启IDE")
+                        pathArg.isEmpty() ? ClaudeCodeGuiBundle.message("claudeConfigDir.resetToDefault")
+                                          : ClaudeCodeGuiBundle.message("claudeConfigDir.saved"))
                 );
             } catch (Exception e) {
                 LOG.error("[SetClaudeConfigDirActionHandler] Failed to set Claude config dir: " + e.getMessage(), e);
@@ -108,10 +111,10 @@ public final class SetClaudeConfigDirActionHandler implements FrontendActionHand
             Path expanded = ClaudeConfigDir.expand(raw, NodeDetector.resolveHomeForFileOps(), wslNode,
                     WslUncConverter.INSTANCE);
             if (expanded == null || !expanded.isAbsolute()) {
-                return "路径经 ~ 展开后不是绝对路径: " + raw;
+                return ClaudeCodeGuiBundle.message("claudeConfigDir.notAbsolute", raw);
             }
         } catch (InvalidPathException e) {
-            return "路径格式无效: " + raw;
+            return ClaudeCodeGuiBundle.message("claudeConfigDir.invalidPath", raw);
         } catch (IllegalArgumentException e) {
             return e.getMessage();
         }
@@ -120,7 +123,8 @@ public final class SetClaudeConfigDirActionHandler implements FrontendActionHand
 
     private static void sendFailure(HandlerContext ctx, String message) {
         ApplicationManager.getApplication().invokeLater(() ->
-            ctx.dispatchEvent(DownstreamEvent.TOAST_ERROR.value(), "保存 Claude 配置目录失败: " + message)
+            ctx.dispatchEvent(DownstreamEvent.TOAST_ERROR.value(),
+                    ClaudeCodeGuiBundle.message("claudeConfigDir.saveFailed", message))
         );
     }
 
@@ -132,7 +136,8 @@ public final class SetClaudeConfigDirActionHandler implements FrontendActionHand
         public String apply(String linuxPath) {
             String unc = com.github.claudecodegui.util.WslPathUtil.convertWslPathToWindowsUnc(linuxPath);
             if (unc == null) {
-                throw new IllegalArgumentException("WSL 路径无法转换为可读取的 Windows UNC 形式: " + linuxPath);
+                throw new IllegalArgumentException(
+                        ClaudeCodeGuiBundle.message("claudeConfigDir.wslNotConvertible", linuxPath));
             }
             return unc;
         }

@@ -4,6 +4,7 @@ import com.github.claudecodegui.bridge.NodeDetector;
 import com.github.claudecodegui.handler.core.FrontendActionContext;
 import com.github.claudecodegui.handler.core.FrontendActionHandler;
 import com.github.claudecodegui.handler.core.HandlerContext;
+import com.github.claudecodegui.i18n.ClaudeCodeGuiBundle;
 import com.github.claudecodegui.model.NodeDetectionResult;
 import com.github.claudecodegui.protocol.DownstreamEvent;
 import com.github.claudecodegui.protocol.UpstreamAction;
@@ -57,7 +58,8 @@ public final class SetNodePathActionHandler implements FrontendActionHandler<Str
         } catch (Exception e) {
             LOG.error("[SetNodePathActionHandler] Failed to parse set_node_path content: " + e.getMessage(), e);
             ApplicationManager.getApplication().invokeLater(() ->
-                ctx.dispatchEvent(DownstreamEvent.TOAST_ERROR.value(), "保存 Node.js 路径失败: " + e.getMessage())
+                ctx.dispatchEvent(DownstreamEvent.TOAST_ERROR.value(),
+                        ClaudeCodeGuiBundle.message("nodePath.saveFailed", e.getMessage()))
             );
             return;
         }
@@ -86,7 +88,7 @@ public final class SetNodePathActionHandler implements FrontendActionHandler<Str
                         ctx.getNodeService().verifyAndCacheNodePath(finalPath);
                         verifySuccess = true;
                     } else {
-                        failureMsg = "已清空自定义路径，但无法自动检测到 Node.js，请手动配置路径";
+                        failureMsg = ClaudeCodeGuiBundle.message("nodePath.clearedNotDetected");
                     }
                 } else {
                     // Verify before saving to avoid caching invalid path
@@ -101,7 +103,7 @@ public final class SetNodePathActionHandler implements FrontendActionHandler<Str
                     } else {
                         // Verification failed, don't save invalid path
                         finalPath = "";
-                        failureMsg = result != null ? result.getErrorMessage() : "无法验证指定的 Node.js 路径";
+                        failureMsg = result != null ? result.getErrorMessage() : ClaudeCodeGuiBundle.message("nodePath.notVerified");
                         LOG.warn("[SetNodePathActionHandler] Node.js path verification failed: " + pathArg + " - " + failureMsg);
                     }
                 }
@@ -120,19 +122,22 @@ public final class SetNodePathActionHandler implements FrontendActionHandler<Str
 
                     if (successFlag) {
                         // Trigger environment re-check, no IDE restart needed
-                        ctx.dispatchEvent(DownstreamEvent.TOAST_SWITCH_SUCCESS.value(), "Node.js 路径已保存并生效,无需重启IDE");
+                        ctx.dispatchEvent(DownstreamEvent.TOAST_SWITCH_SUCCESS.value(),
+                                ClaudeCodeGuiBundle.message("nodePath.saved"));
 
                         // Notify DependencySection to re-check Node.js environment
                         ctx.dispatchEvent(DownstreamEvent.NODE_CHECK_ENV.value(), "");
                     } else {
-                        String msg = failureMsgFinal != null ? failureMsgFinal : "无法验证指定的 Node.js 路径";
-                        ctx.dispatchEvent(DownstreamEvent.TOAST_ERROR.value(), "保存的 Node.js 路径无效: " + msg);
+                        String msg = failureMsgFinal != null ? failureMsgFinal : ClaudeCodeGuiBundle.message("nodePath.notVerified");
+                        ctx.dispatchEvent(DownstreamEvent.TOAST_ERROR.value(),
+                                ClaudeCodeGuiBundle.message("nodePath.invalid", msg));
                     }
                 });
             } catch (Exception e) {
                 LOG.error("[SetNodePathActionHandler] Failed to set Node.js path: " + e.getMessage(), e);
                 ApplicationManager.getApplication().invokeLater(() ->
-                    ctx.dispatchEvent(DownstreamEvent.TOAST_ERROR.value(), "保存 Node.js 路径失败: " + e.getMessage())
+                    ctx.dispatchEvent(DownstreamEvent.TOAST_ERROR.value(),
+                            ClaudeCodeGuiBundle.message("nodePath.saveFailed", e.getMessage()))
                 );
             }
         }, AppExecutorUtil.getAppExecutorService()).exceptionally(ex -> {
