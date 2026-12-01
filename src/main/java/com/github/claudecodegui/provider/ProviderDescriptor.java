@@ -111,9 +111,9 @@ public record ProviderDescriptor(
                 ProviderCapability.REASONING_THINKING, ProviderCapability.HISTORY);
     }
 
-    /** Gemini(Antigravity agy)Provider 描述符(marker 协议 channel;历史 reader 待接线,暂不承诺 HISTORY)。 */
+    /** Gemini(Antigravity agy)Provider 描述符(marker 协议 channel;历史经本地 SQLite 只读解析)。 */
     public static ProviderDescriptor gemini() {
-        return cliBuiltin(ProviderType.GEMINI);
+        return cliBuiltin(ProviderType.GEMINI, ProviderCapability.HISTORY);
     }
 
     private static ProviderDescriptor builtin(ProviderType type) {

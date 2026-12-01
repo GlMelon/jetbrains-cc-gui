@@ -31,7 +31,8 @@ final class HistoryProviderRegistry {
                 new PiHistoryProviderAdapter(),
                 new OmpHistoryProviderAdapter(),
                 new DshHistoryProviderAdapter(),
-                new MiniMaxHistoryProviderAdapter()
+                new MiniMaxHistoryProviderAdapter(),
+                new GeminiHistoryProviderAdapter()
         ));
     }
 

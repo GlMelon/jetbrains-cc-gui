@@ -1,6 +1,7 @@
 package com.github.claudecodegui.session;
 
 import com.github.claudecodegui.provider.CliOnlyProviderAdapter;
+import com.github.claudecodegui.provider.gemini.GeminiHistoryReader;
 import com.github.claudecodegui.provider.ProviderAdapter;
 import com.github.claudecodegui.provider.ProviderCapability;
 import com.github.claudecodegui.provider.ProviderId;
@@ -50,6 +51,7 @@ public class SessionProviderRouter {
         // + pageInfo,更早轮经 LOAD_CODEX_HISTORY_PAGE 前端按需 prepend;omp/dsh 暂不注入
         // (消息形状的轮边界判定未验证,handler 白名单不含,记 backlog)。
         OmpHistoryReader ompReader = new OmpHistoryReader();
+        GeminiHistoryReader geminiReader = new GeminiHistoryReader();
         DshHistoryReader dshReader = new DshHistoryReader();
         CliOnlyProviderAdapter.SessionMessagesLoader grokLoader = NativeCliHistoryReaders.grok()::read;
         CliOnlyProviderAdapter.SessionMessagesLoader kimiLoader = NativeCliHistoryReaders.kimi()::read;
@@ -82,9 +84,15 @@ public class SessionProviderRouter {
                 //(omp/dsh 同款 backlog:消息形状的轮边界判定未验证)。
                 new CliOnlyProviderAdapter(ProviderId.MINIMAX, "MiniMax",
                         NativeCliHistoryReaders.minimax()::read),
-                // Gemini(Antigravity agy):历史 reader(上游 GeminiHistoryReader)待接线,
-                // 暂不注入 loader —— 历史面板对该 provider fail-fast,记批次五-C backlog。
-                new CliOnlyProviderAdapter(ProviderId.GEMINI, "Antigravity")
+                // Gemini(Antigravity agy):agy 本地 SQLite 落盘(~/.gemini/antigravity-cli),
+                // GeminiHistoryReader 只读 JDBC 解析;分页 loader 暂不注入(omp/dsh 同款 backlog)。
+                new CliOnlyProviderAdapter(ProviderId.GEMINI, "Antigravity", (sessionId, cwd) -> {
+                    try {
+                        return geminiReader.getSessionMessages(sessionId, cwd);
+                    } catch (Exception e) {
+                        return List.of();
+                    }
+                })
         );
     }
 
