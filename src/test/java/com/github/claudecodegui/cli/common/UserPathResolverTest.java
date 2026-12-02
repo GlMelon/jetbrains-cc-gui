@@ -28,6 +28,8 @@ public class UserPathResolverTest {
         assertTrue(dirs.contains("C:\\Users\\me\\scoop\\shims")); // scoop shim
         assertTrue(dirs.contains("C:\\Users\\me\\.bun\\bin")); // bun 全局
         assertTrue(dirs.contains("C:\\Local\\Volta\\bin")); // volta shim
+        assertTrue(dirs.contains("C:\\Local\\omp")); // OMP 原生安装器
+        assertTrue(dirs.contains("C:\\Local\\agy\\bin")); // Antigravity 官方安装器
         assertTrue(dirs.contains("C:\\Local\\Programs\\nodejs")); // nodejs per-user
         assertTrue(dirs.contains("C:\\Program Files\\nodejs")); // nodejs machine
     }

@@ -114,6 +114,9 @@ public final class UserPathResolver {
         if (localAppData != null && !localAppData.isBlank()) {
             dirs.add(localAppData + "\\Volta\\bin"); // volta shim(node/binary manager)
             dirs.add(localAppData + "\\omp"); // OMP Windows 原生安装器(%LOCALAPPDATA%\omp\omp.exe)
+            // Antigravity CLI 官方安装器(install.ps1:%LOCALAPPDATA%\agy\bin\agy.exe;
+            // 脚本会写用户 PATH,但 IDE 进程未必继承刷新后的 PATH)
+            dirs.add(localAppData + "\\agy\\bin");
             dirs.add(localAppData + "\\Programs\\nodejs"); // nodejs 官方安装器(per-user)
         }
         if (programFiles != null && !programFiles.isBlank()) {
