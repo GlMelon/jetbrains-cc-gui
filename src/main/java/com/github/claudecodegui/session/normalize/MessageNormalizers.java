@@ -38,7 +38,10 @@ public final class MessageNormalizers {
             entry(CommonConstants.PROVIDER_GROK, GrokMessageNormalizer::new),
             entry(CommonConstants.PROVIDER_KIMI, KimiMessageNormalizer::new),
             entry(CommonConstants.PROVIDER_PI, PiMessageNormalizer::new),
-            entry(CommonConstants.PROVIDER_MINIMAX, MiniMaxMessageNormalizer::new)
+            entry(CommonConstants.PROVIDER_MINIMAX, MiniMaxMessageNormalizer::new),
+            // Gemini: agy 事件经 ai-bridge gemini channel 归一为统一 MSG_* marker,
+            // 归一化器仅需透传(同 Grok/Kimi/Pi 模式;不注册会回退 Claude 归一化器)。
+            entry(CommonConstants.PROVIDER_GEMINI, GeminiMessageNormalizer::new)
     );
 
     private MessageNormalizers() {

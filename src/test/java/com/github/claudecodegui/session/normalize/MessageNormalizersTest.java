@@ -34,6 +34,16 @@ public class MessageNormalizersTest {
                 MessageNormalizers.forProvider("opencode", delegate).getClass());
     }
 
+    // Gemini 同理:经 ai-bridge gemini channel 已归一为统一 MSG_*,必须走透传
+    // 而不是回退 Claude 归一化器(协议事件错配)。
+    @Test
+    public void geminiNormalizerRegistered() {
+        RecordingCallback delegate = new RecordingCallback();
+
+        assertEquals(GeminiMessageNormalizer.class,
+                MessageNormalizers.forProvider("gemini", delegate).getClass());
+    }
+
     @Test
     public void codexCliNormalizerSuppressesTextOnlyAssistantSnapshotsButKeepsToolUse() {
         RecordingCallback delegate = new RecordingCallback();
