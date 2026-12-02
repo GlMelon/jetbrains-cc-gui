@@ -20,7 +20,7 @@ public class RuntimePolicyConfig {
 
     /**
      * 构建默认配置。
-     * <p>6 个 provider 全部 enabled(SDK 调用模式已移除,统一 CLI 单一路径)。
+     * <p>全部 provider(按 {@link ProviderType} 枚举派生)enabled(SDK 调用模式已移除,统一 CLI 单一路径)。
      */
     private static final RuntimePolicyConfig DEFAULT = buildDefault();
 
@@ -72,14 +72,11 @@ public class RuntimePolicyConfig {
 
     private static RuntimePolicyConfig buildDefault() {
         var m = new LinkedHashMap<ProviderType, ProviderRuntimePolicy>();
-        // 所有 provider 默认启用,统一 CLI 单一路径
-        m.put(ProviderType.CLAUDE, new ProviderRuntimePolicy(true));
-        m.put(ProviderType.CODEX, new ProviderRuntimePolicy(true));
-        m.put(ProviderType.OPENCODE, new ProviderRuntimePolicy(true));
-        m.put(ProviderType.GROK, new ProviderRuntimePolicy(true));
-        m.put(ProviderType.KIMI, new ProviderRuntimePolicy(true));
-        m.put(ProviderType.PI, new ProviderRuntimePolicy(true));
-        m.put(ProviderType.MINIMAX, new ProviderRuntimePolicy(true));
+        // 所有 provider 默认启用,统一 CLI 单一路径。按枚举派生而非手抄名单:名单漏登记时
+        // of(PROVIDER)=null,路由层直接抛 "Provider disabled/unknown",该 provider 发不出消息。
+        for (ProviderType type : ProviderType.values()) {
+            m.put(type, new ProviderRuntimePolicy(true));
+        }
         return new RuntimePolicyConfig(m);
     }
 }

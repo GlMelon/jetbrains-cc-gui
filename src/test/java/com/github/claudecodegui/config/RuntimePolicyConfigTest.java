@@ -62,4 +62,27 @@ public class RuntimePolicyConfigTest {
         assertFalse("codex 用户显式禁用应被保留(不被默认重新启用)", merged.of(ProviderType.CODEX).enabled());
         assertNotNull("opencode 缺失仍应被补全", merged.of(ProviderType.OPENCODE));
     }
+
+    @Test
+    public void getDefault_覆盖全部Provider() {
+        // 穷举 ProviderType 枚举而非手抄名单:默认策略漏登记任一 provider,resolveProvider 都会抛
+        // "Provider disabled/unknown"(omp/dsh/gemini 曾被手抄名单漏掉,发送直接失败)。
+        RuntimePolicyConfig defaults = RuntimePolicyConfig.getDefault();
+
+        for (ProviderType type : ProviderType.values()) {
+            ProviderRuntimePolicy policy = defaults.of(type);
+            assertNotNull("默认策略缺 " + type.value(), policy);
+            assertTrue(type.value() + " 默认应 enabled", policy.enabled());
+        }
+    }
+
+    @Test
+    public void mergeWithDefaults_覆盖全部Provider() {
+        // 存量 config.json 只持久化了部分 provider:merge 后仍须覆盖全部枚举。
+        RuntimePolicyConfig merged = legacyConfig().mergeWithDefaults();
+
+        for (ProviderType type : ProviderType.values()) {
+            assertNotNull("merge 后缺 " + type.value(), merged.of(type));
+        }
+    }
 }
