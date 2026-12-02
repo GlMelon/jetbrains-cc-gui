@@ -155,7 +155,8 @@ public class NodeProcessRegistryHelpersTest {
     public void detectProviderIgnoresCoincidentalGrokSubstring() {
         // "grokky" contains "grok" but is not the provider — word-boundary
         // matching must not mislabel a process that merely lives under such a path.
-        assertNull(
+        // The command line still carries a real `kimi` token, so that is the label.
+        assertEquals("kimi",
                 NodeProcessRegistry.detectProviderFromCmd("node /home/grokky/tools/channel-manager.js kimi send"));
         assertNull(
                 NodeProcessRegistry.detectProviderFromCmd("node /home/grokky/some-agent.js --stdio"));
@@ -164,8 +165,10 @@ public class NodeProcessRegistryHelpersTest {
     @Test
     public void detectProviderIgnoresCoincidentalGeminiSubstring() {
         // "mygemini" has no word boundary around "gemini" — must not match.
-        assertNull(
+        assertEquals("kimi",
                 NodeProcessRegistry.detectProviderFromCmd("node /home/mygemini/channel-manager.js kimi send"));
+        assertNull(
+                NodeProcessRegistry.detectProviderFromCmd("node /home/mygemini/some-agent.js --stdio"));
     }
 
     @Test
