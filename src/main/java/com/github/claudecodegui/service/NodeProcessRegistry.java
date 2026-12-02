@@ -440,6 +440,9 @@ public final class NodeProcessRegistry implements Disposable {
                 || containsProviderToken(lower, com.github.claudecodegui.cli.CliToolId.MINIMAX.getBinaryName())) {
             return CommonConstants.PROVIDER_MINIMAX;
         }
+        if (containsProviderToken(lower, CommonConstants.PROVIDER_GEMINI)) {
+            return CommonConstants.PROVIDER_GEMINI;
+        }
         if (containsProviderToken(lower, CommonConstants.PROVIDER_CLAUDE)) {
             return CommonConstants.PROVIDER_CLAUDE;
         }

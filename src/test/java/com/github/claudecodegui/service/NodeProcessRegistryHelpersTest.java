@@ -1,5 +1,6 @@
 package com.github.claudecodegui.service;
 
+import com.github.claudecodegui.session.runtime.ProviderType;
 import org.junit.Test;
 
 import java.util.Arrays;
@@ -121,11 +122,22 @@ public class NodeProcessRegistryHelpersTest {
 
     @Test
     public void detectProviderCoversAllSupportedProviders() {
-        String[] providers = {"claude", "codex", "opencode", "grok", "kimi", "pi", "omp", "dsh"};
-        for (String provider : providers) {
-            assertEquals(provider, NodeProcessRegistry.detectProviderFromCmd(
-                    "node /path/channel-manager.js " + provider + " send"));
+        // 穷举 ProviderType 枚举而非手抄名单:新增 provider 漏登记时在此失败,
+        // 而不是等到孤儿扫描把它的 channel 进程标成 provider=null。
+        for (ProviderType type : ProviderType.values()) {
+            assertEquals(type.value(), NodeProcessRegistry.detectProviderFromCmd(
+                    "node /path/channel-manager.js " + type.value() + " send"));
         }
+    }
+
+    @Test
+    public void detectProviderClassifiesGeminiAfterOtherExplicitProviders() {
+        // gemini 排在其余显式 provider 之后、claude 兜底之前:命令行同时含别的 provider token 时,
+        // 不得被模型 slug 里的 "gemini-" 抢走。
+        assertEquals("omp", NodeProcessRegistry.detectProviderFromCmd(
+                "node /path/channel-manager.js omp send --model gemini-3.7-flash-high"));
+        assertEquals("gemini", NodeProcessRegistry.detectProviderFromCmd(
+                "node /path/channel-manager.js gemini send --model gemini-3.7-flash-high"));
     }
 
     @Test
