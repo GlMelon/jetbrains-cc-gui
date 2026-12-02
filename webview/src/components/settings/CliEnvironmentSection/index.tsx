@@ -99,6 +99,14 @@ const CLI_TOOLS: CliToolConfig[] = [
     icon: 'minimax',
     docUrl: 'https://www.npmmirror.com/package/@minimax-ai/code',
   },
+  {
+    // Antigravity CLI: provider id "gemini", binary "agy" (Google official installer).
+    id: 'gemini',
+    nameKey: 'settings.cli.tools.gemini.name',
+    description: 'settings.cli.tools.gemini.description',
+    icon: 'gemini',
+    docUrl: 'https://antigravity.google/docs/cli/install/',
+  },
 ];
 
 const CliEnvironmentSection = ({ isActive }: CliEnvironmentSectionProps) => {

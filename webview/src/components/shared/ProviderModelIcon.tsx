@@ -44,6 +44,8 @@ import GrokMono from '@lobehub/icons/es/Grok/components/Mono';
 import OpenRouterMono from '@lobehub/icons/es/OpenRouter/components/Mono';
 import YiColor from '@lobehub/icons/es/Yi/components/Color';
 import YiMono from '@lobehub/icons/es/Yi/components/Mono';
+import GeminiColor from '@lobehub/icons/es/Gemini/components/Color';
+import GeminiMono from '@lobehub/icons/es/Gemini/components/Mono';
 import XiaomiMiMoMono from '@lobehub/icons/es/XiaomiMiMo/components/Mono';
 import type { ReactElement } from 'react';
 import { resolveIconVendor, type ModelVendor } from '../../utils/modelIconMapping';
@@ -138,6 +140,8 @@ const VENDOR_ICON_MAP: Record<
     <OpenRouterMono size={size} />,
   yi: (size, colored) =>
     colored ? <YiColor size={size} /> : <YiMono size={size} />,
+  gemini: (size, colored) =>
+    colored ? <GeminiColor size={size} /> : <GeminiMono size={size} />,
 };
 
 /**

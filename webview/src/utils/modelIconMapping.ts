@@ -34,7 +34,8 @@ export type ModelVendor =
   | 'cohere'
   | 'grok'
   | 'openrouter'
-  | 'yi';
+  | 'yi'
+  | 'gemini';
 
 /**
  * Pattern rules for matching model IDs to vendors.
@@ -119,6 +120,8 @@ const PROVIDER_TO_VENDOR: Record<string, ModelVendor> = {
   dsh: 'deepseek',
   openrouter: 'openrouter',
   grok: 'grok',
+  // Antigravity CLI provider — brand is Google Gemini.
+  gemini: 'gemini',
 };
 
 /**

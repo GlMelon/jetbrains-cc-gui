@@ -3,7 +3,7 @@
  * Detection only — the plugin never auto-installs these binaries.
  */
 
-export type CliToolId = 'grok' | 'kimi' | 'opencode' | 'pi' | 'dsh' | 'omp' | 'minimax';
+export type CliToolId = 'grok' | 'kimi' | 'opencode' | 'pi' | 'dsh' | 'omp' | 'minimax' | 'gemini';
 
 export interface CliToolStatus {
   id: CliToolId;
@@ -104,5 +104,16 @@ export const CLI_TOOL_DEFINITIONS: CliToolDefinition[] = [
     docsUrl: 'https://www.npmmirror.com/package/@minimax-ai/code',
     installCommand: 'npm install -g @minimax-ai/code',
     installCommandWindows: 'npm install -g @minimax-ai/code',
+  },
+  {
+    // Antigravity CLI: provider id "gemini", binary "agy" (Google official
+    // installer, not an npm package).
+    id: 'gemini',
+    nameKey: 'settings.cli.tools.gemini.name',
+    descriptionKey: 'settings.cli.tools.gemini.description',
+    binaryName: 'agy',
+    docsUrl: 'https://antigravity.google/docs/cli/install/',
+    installCommand: 'curl -fsSL https://antigravity.google/cli/install.sh | bash',
+    installCommandWindows: 'irm https://antigravity.google/cli/install.ps1 | iex',
   },
 ];
