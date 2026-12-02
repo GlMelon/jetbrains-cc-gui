@@ -324,6 +324,11 @@ public class CliEnvironmentChecker {
             // minimax 官方安装器目录(install.ps1: %USERPROFILE%\.minimax-code,launcher 在根下)
             String userHomeWin = PlatformUtils.getHomeDirectory();
             dirs.add(userHomeWin + "\\.minimax-code");
+            // gemini:Antigravity 官方安装器目录(install.ps1: %LOCALAPPDATA%\agy\bin,二进制 agy.exe)。
+            // 脚本会写用户 PATH,但 IDE 进程未必继承刷新后的 PATH,显式目录兜底。
+            if (localAppData != null) {
+                dirs.add(localAppData + "\\agy\\bin");
+            }
             
             // Volta
             String voltaHome = System.getenv("VOLTA_HOME");
