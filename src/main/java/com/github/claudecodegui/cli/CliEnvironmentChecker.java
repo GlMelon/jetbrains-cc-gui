@@ -93,14 +93,27 @@ public class CliEnvironmentChecker {
             "mcode",
             CliToolId.MINIMAX.getAltBinaryName()
         ),
-        // gemini:Antigravity CLI(agy,Google 官方安装器 antigravity.google/cli)。
+        // gemini:Antigravity CLI,Google 官方安装器(antigravity.google/cli)而非 npm 包 → npmPackage
+        // 置 null(检测/门控照常,仅无版本检查与一键安装)。provider id 是 "gemini" 而可执行名是 `agy`:
+        // 探测名必须显式取 CliToolId 的二进制名——4 参构造会把 probeName 落成 provider id,
+        // 探到另一款同名 CLI 或直接落空,而 CliStatusDetector(走 CliToolId)却能探到,两条路径结论不一致。
         new CliToolDefinition(
             ProviderType.GEMINI.value(),
             "Antigravity CLI",
             "Antigravity CLI tool (agy, Google Gemini terminal agent)",
-            null
+            null,
+            CliToolId.GEMINI.getBinaryName(),
+            CliToolId.GEMINI.getAltBinaryName()
         ),
     };
+
+    /**
+     * 工具定义只读副本,供探测名矩阵测试逐项核对 CliToolId / ProviderType。
+     * Package-private for unit testing.
+     */
+    static CliToolDefinition[] cliTools() {
+        return CLI_TOOLS.clone();
+    }
 
     /**
      * 版本号正则表达式
