@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ALL_PROVIDER_IDS,
+  NATIVE_CONFIG_ONLY_PROVIDERS,
   NATIVE_PLAN_MODE_PROVIDERS,
   isCliOnlyProvider,
   normalizeCliPermissionMode,
@@ -61,6 +62,16 @@ describe('normalizeCliPermissionMode', () => {
     expect(normalizeCliPermissionMode('acceptEdits', 'pi')).toBe('acceptEdits');
     expect(normalizeCliPermissionMode('autoEdit', 'pi')).toBe('acceptEdits');
     expect(normalizeCliPermissionMode('bypassPermissions', 'grok')).toBe('bypassPermissions');
+  });
+});
+
+describe('provider classification', () => {
+  it('treats Antigravity as native-config-only, like the CLIs without provider management', () => {
+    // Antigravity 走 agy 原生配置(~/.gemini),没有后端 provider 管理协议:供应商下拉只显示
+    // 「原生 CLI 配置」固定项,不得去拉 claude 体系的 provider 列表(与 MiniMax 同类)。
+    expect(NATIVE_CONFIG_ONLY_PROVIDERS.has('gemini')).toBe(true);
+    expect(NATIVE_CONFIG_ONLY_PROVIDERS.has('minimax')).toBe(true);
+    expect(NATIVE_CONFIG_ONLY_PROVIDERS.has('claude')).toBe(false);
   });
 });
 

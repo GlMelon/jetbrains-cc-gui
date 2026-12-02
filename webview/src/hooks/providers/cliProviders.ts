@@ -122,9 +122,10 @@ export const PROVIDER_CLASSIFICATION: Record<ProviderType, ProviderClassificatio
     defaultContextWindow: 200_000,
   },
   // Gemini(Antigravity agy):marker 协议经 ai-bridge channel;listModels 提供动态模型表。
+  // 配置走 agy 原生配置(~/.gemini),无后端 provider 管理协议 → nativeConfigOnly(同 MiniMax)。
   [PROVIDER_TYPE.GEMINI]: {
     dynamicModels: true,
-    nativeConfigOnly: false,
+    nativeConfigOnly: true,
     nativeAutoApproval: false,
     nativePlanMode: true,
     opencodePermissionFamily: false,
