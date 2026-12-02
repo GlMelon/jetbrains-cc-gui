@@ -5,7 +5,6 @@ import com.github.claudecodegui.handler.core.FrontendActionHandler;
 import com.github.claudecodegui.handler.core.HandlerContext;
 import com.github.claudecodegui.protocol.DownstreamEvent;
 import com.github.claudecodegui.protocol.UpstreamAction;
-import com.github.claudecodegui.settings.CodemossSettingsService;
 import com.github.claudecodegui.util.GsonHolder;
 import com.google.gson.JsonObject;
 
@@ -31,8 +30,9 @@ public final class GetGeminiIdleReapMinutesActionHandler implements FrontendActi
     public void handle(String payload, FrontendActionContext context) {
         HandlerContext ctx = context.handlerContext();
         JsonObject response = new JsonObject();
+        // 设置服务取自 HandlerContext 注入(与其余 typed handler 一致),不直取全局单例。
         response.addProperty("geminiIdleReapMinutes",
-                CodemossSettingsService.getInstance().getGeminiIdleReapMinutes());
+                ctx.getSettingsService().getGeminiIdleReapMinutes());
         ctx.dispatchEvent(DownstreamEvent.SETTING_GEMINI_IDLE_REAP_MINUTES.value(), GsonHolder.GSON.toJson(response));
     }
 }

@@ -41,7 +41,8 @@ public final class SetGeminiIdleReapMinutesActionHandler implements FrontendActi
                     minutes = CodemossSettingsService.clampGeminiIdleReapMinutes(element.getAsDouble());
                 }
             }
-            CodemossSettingsService.getInstance().setGeminiIdleReapMinutes(minutes);
+            // 设置服务取自 HandlerContext 注入(与其余 typed handler 一致),不直取全局单例。
+            ctx.getSettingsService().setGeminiIdleReapMinutes(minutes);
         } catch (Exception e) {
             JsonObject error = new JsonObject();
             error.addProperty("error", "Failed to set the Gemini idle reap window: " + e.getMessage());
