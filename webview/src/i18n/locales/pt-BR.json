@@ -1285,6 +1285,10 @@
           "name": "MiniMax Code",
           "description": "Agente de código em terminal da MiniMax. Requer Node.js 22.19+ / 24+ (não 23); comandos: mcode (minimax)"
         },
+        "gemini": {
+          "name": "Antigravity CLI",
+          "description": "Agente de código no terminal Google Antigravity (agy)"
+        },
         "grok": {
           "name": "Grok CLI",
           "description": "xAI Grok terminal coding agent"
@@ -1355,6 +1359,13 @@
       "idleReapLabel": "Interromper turnos silenciosos automaticamente",
       "idleReapHelp": "Encerra um turno do Gemini que não produz saída por estes minutos — normalmente uma CLI presa em um prompt interativo ou um backend parado. 0 desativa a interrupção automática.",
       "idleReapDisabled": "Desativado"
+    },
+    "geminiProvider": {
+      "title": "Provedor Antigravity",
+      "description": "Configuração do provedor Antigravity CLI (agy)",
+      "cliConfig": "Configuração nativa da CLI",
+      "cliConfigDesc": "O Antigravity usa a configuração nativa da CLI (~/.gemini). As configurações do provedor são gerenciadas diretamente pela CLI agy.",
+      "info": "O Antigravity é um provedor exclusivamente via CLI. A autenticação é feita pela CLI agy: execute \"agy\" uma vez no terminal e conclua o login do Google; o plugin não trata o login do Google."
     }
   },
   "history": {

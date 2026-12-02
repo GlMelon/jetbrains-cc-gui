@@ -1142,6 +1142,10 @@
           "name": "MiniMax Code",
           "description": "MiniMax ターミナルコーディングエージェント。Node.js 22.19+ / 24+（23 は不可）が必要。コマンド: mcode (minimax)"
         },
+        "gemini": {
+          "name": "Antigravity CLI",
+          "description": "Google Antigravity ターミナルコーディングエージェント (agy)"
+        },
         "grok": {
           "name": "Grok CLI",
           "description": "xAI Grok terminal coding agent"
@@ -1219,6 +1223,13 @@
       "idleReapLabel": "無応答のターンを自動停止",
       "idleReapHelp": "指定した分数出力のない Gemini ターンを終了します。通常は CLI が対話プロンプトで止まっているか、バックエンドが停止しています。0 で自動停止を無効にします。",
       "idleReapDisabled": "無効"
+    },
+    "geminiProvider": {
+      "title": "Antigravity プロバイダー",
+      "description": "Antigravity CLI（agy）のプロバイダー設定",
+      "cliConfig": "ネイティブ CLI 設定",
+      "cliConfigDesc": "Antigravity はネイティブの CLI 設定（~/.gemini）を使用します。プロバイダー設定は agy CLI から直接管理してください。",
+      "info": "Antigravity は CLI 専用プロバイダーです。認証は agy CLI が処理します。ターミナルで一度 \"agy\" を実行し、Google ログインを完了してください。プラグイン自体は Google ログインを扱いません。"
     }
   },
   "history": {

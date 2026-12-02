@@ -19,8 +19,8 @@ const GeminiProviderSection = ({ showHeader = true }: GeminiProviderSectionProps
     <div className={styles.configSection}>
       {showHeader && (
         <>
-          <h3 className={styles.sectionTitle}>{t('settings.geminiProvider.title', 'Antigravity Provider')}</h3>
-          <p className={styles.sectionDesc}>{t('settings.geminiProvider.description', 'Antigravity CLI (agy) provider configuration')}</p>
+          <h3 className={styles.sectionTitle}>{t('settings.geminiProvider.title')}</h3>
+          <p className={styles.sectionDesc}>{t('settings.geminiProvider.description')}</p>
         </>
       )}
 
@@ -29,16 +29,16 @@ const GeminiProviderSection = ({ showHeader = true }: GeminiProviderSectionProps
           <TerminalIcon size={20} />
         </div>
         <div className={styles.cliInfoContent}>
-          <div className={styles.cliInfoTitle}>{t('settings.geminiProvider.cliConfig', 'Native CLI Configuration')}</div>
+          <div className={styles.cliInfoTitle}>{t('settings.geminiProvider.cliConfig')}</div>
           <div className={styles.cliInfoDesc}>
-            {t('settings.geminiProvider.cliConfigDesc', 'Antigravity uses native CLI configuration (~/.gemini). Provider settings are managed through the agy CLI directly.')}
+            {t('settings.geminiProvider.cliConfigDesc')}
           </div>
         </div>
       </div>
 
       <div className={styles.infoSection}>
         <InfoIcon size={16} />
-        <p>{t('settings.geminiProvider.info', 'Antigravity is a CLI-only provider. Authentication is handled by the agy CLI tool. To sign in, run "agy" once in your terminal and follow the Google login flow; the plugin does not handle Google login itself.')}</p>
+        <p>{t('settings.geminiProvider.info')}</p>
       </div>
 
       <GeminiIdleReapCard />

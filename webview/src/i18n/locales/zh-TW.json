@@ -1108,6 +1108,10 @@
           "name": "MiniMax Code",
           "description": "MiniMax 終端編碼智能體。需 Node.js 22.19+ / 24+（不支援 23）；命令：mcode (minimax)"
         },
+        "gemini": {
+          "name": "Antigravity CLI",
+          "description": "Google Antigravity 終端程式碼智慧體 (agy)"
+        },
         "grok": {
           "name": "Grok CLI",
           "description": "xAI Grok 終端編碼助手"
@@ -1185,6 +1189,13 @@
       "idleReapLabel": "自動停止無輸出的回合",
       "idleReapHelp": "若 Gemini 回合連續此分鐘數沒有任何輸出，則自動結束——通常是 CLI 卡在互動提示或後端停止回應。設為 0 可停用自動停止。",
       "idleReapDisabled": "已停用"
+    },
+    "geminiProvider": {
+      "title": "Antigravity 供應商",
+      "description": "Antigravity CLI（agy）供應商設定",
+      "cliConfig": "原生 CLI 設定",
+      "cliConfigDesc": "Antigravity 使用原生 CLI 設定（~/.gemini）。供應商設定請直接透過 agy CLI 管理。",
+      "info": "Antigravity 是純 CLI 供應商。驗證由 agy CLI 工具處理：在終端機執行一次 \"agy\" 並依提示完成 Google 登入即可；外掛本身不處理 Google 登入。"
     }
   },
   "history": {

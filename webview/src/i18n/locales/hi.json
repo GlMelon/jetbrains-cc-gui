@@ -1137,6 +1137,10 @@
           "name": "MiniMax Code",
           "description": "MiniMax terminal coding agent. Node.js 22.19+ / 24+ (23 नहीं) आवश्यक; कमांड: mcode (minimax)"
         },
+        "gemini": {
+          "name": "Antigravity CLI",
+          "description": "गूगल एंटीग्रेविटी टर्मिनल कोडिंग एजेंट (agy)"
+        },
         "grok": {
           "name": "Grok CLI",
           "description": "xAI Grok terminal coding agent"
@@ -1214,6 +1218,13 @@
       "idleReapLabel": "मौन टर्न को स्वतः रोकें",
       "idleReapHelp": "इतने मिनटों तक बिना किसी आउटपुट के चल रहे Gemini टर्न को समाप्त कर देता है — आमतौर पर इंटरैक्टिव प्रॉम्प्ट पर अटकी CLI या अटका हुआ बैकएंड। 0 से स्वतः रोकना बंद हो जाता है।",
       "idleReapDisabled": "अक्षम"
+    },
+    "geminiProvider": {
+      "title": "Antigravity प्रदाता",
+      "description": "Antigravity CLI (agy) प्रदाता कॉन्फ़िगरेशन",
+      "cliConfig": "नेटिव CLI कॉन्फ़िगरेशन",
+      "cliConfigDesc": "Antigravity नेटिव CLI कॉन्फ़िगरेशन (~/.gemini) का उपयोग करता है। प्रदाता सेटिंग्स सीधे agy CLI से प्रबंधित होती हैं।",
+      "info": "Antigravity केवल-CLI प्रदाता है। प्रमाणीकरण agy CLI द्वारा किया जाता है: टर्मिनल में एक बार \"agy\" चलाएँ और Google लॉगिन पूरा करें; प्लगइन स्वयं Google लॉगिन संभालता नहीं है।"
     }
   },
   "history": {
