@@ -316,7 +316,7 @@ test('gemini send maps stdin permissionMode onto the CLI posture flags', () => {
   }
 });
 
-test('gemini send forwards the Thinking flag as summaries and never as --thinking', () => {
+test('gemini send forwards the thinkingOutputEnabled flag as summaries and never as --thinking', () => {
   const dir = mkdtempSync(join(tmpdir(), 'gemini-thinking-flag-'));
   const fixture = join(dir, 'think.jsonl');
   const convId = 'c0180000-0000-4000-8000-000000000018';
@@ -348,7 +348,7 @@ test('gemini send forwards the Thinking flag as summaries and never as --thinkin
           cwd: tmpdir(),
           model: 'gemini-3.8-flash-high',
           reasoningEffort: 'high',
-          thinking,
+          thinkingOutputEnabled: thinking,
         }),
         env: baseEnv({
           GEMINI_USE_STDIN: 'true',

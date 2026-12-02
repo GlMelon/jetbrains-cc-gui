@@ -55,10 +55,11 @@ export async function handleGeminiCommand(command, args, stdinData) {
           // substitution notice (AC5). `cwd` stays the guarded workspace.
           requestedCwd,
           permissionMode,
-          // Plugin Thinking toggle (MarkerCliBridge stdin `thinking`).
-          // agy has no --thinking flag; message-service emits stored summaries
-          // only when this is not false. Omitted stays on.
-          thinking,
+          // Plugin Thinking toggle. The Java side (ChannelCliSession stdin) sends
+          // `thinkingOutputEnabled`, the same key the omp channel reads; absent or
+          // null means on. agy has no --thinking flag; message-service emits stored
+          // summaries only when this is not false.
+          thinkingOutputEnabled,
           // `reasoningEffort` rides along in the Java stdin payload
           // (MarkerCliBridge is provider-neutral) but is deliberately ignored:
           // the effort tier is baked into the full model slug and some slugs
@@ -85,7 +86,7 @@ export async function handleGeminiCommand(command, args, stdinData) {
           // Applied per turn: the unified mode becomes the CLI posture flags
           // inside the service (headless print mode has no mid-turn switch).
           permissionMode: typeof permissionMode === 'string' ? permissionMode : '',
-          thinking,
+          thinking: thinkingOutputEnabled,
         });
       } else {
         const message = args[0];
