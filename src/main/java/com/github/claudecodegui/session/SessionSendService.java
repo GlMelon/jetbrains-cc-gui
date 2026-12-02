@@ -132,9 +132,11 @@ public class SessionSendService {
             resolvedMode = CommonConstants.PERMISSION_MODE_DEFAULT;
         }
 
-        // Codex 与纯 CLI provider(grok/kimi/pi/opencode/omp/dsh)没有 Claude 的 plan 模式等价物,
-        // plan 统一降级为 default(与前端 normalizeCliPermissionMode 双保险)。
-        // 例外:omp 的 "plan" 是 model role(`omp --model plan`)而非 Claude plan 模式,保留原值。
+        // Codex 与纯 CLI provider(grok/kimi/pi/opencode/dsh/minimax)没有 Claude 的 plan 模式等价物,
+        // plan 统一降级为 default(与前端 normalizeCliPermissionMode / ModeSelect 的
+        // NATIVE_PLAN_MODE_PROVIDERS 双保险,两端的 plan 名单须同步修改)。
+        // 例外:omp 的 "plan" 是 model role(`omp --model plan`)而非 Claude plan 模式,保留原值;
+        // gemini 的 agy 原生支持只读 plan 姿态(`agy --mode plan`),同样保留。
         if (CommonConstants.PERMISSION_MODE_PLAN.equals(resolvedMode)
                 && !CommonConstants.PROVIDER_CLAUDE.equals(provider)
                 && !CommonConstants.PROVIDER_OMP.equals(provider)

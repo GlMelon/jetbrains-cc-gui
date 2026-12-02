@@ -5,7 +5,7 @@ import i18n from '../../../i18n/config';
 import { AVAILABLE_MODES, type ModeInfo, type ModelInfo, type PermissionMode } from '../types';
 import { ChatIcon, CheckIcon, CompassIcon, RobotIcon, ShieldIcon, ZapIcon } from '../../Icons';
 import { useOmpRoles } from '../../../hooks/providers/useCliModels';
-import { NATIVE_AUTO_APPROVAL_PROVIDERS } from '../../../hooks/providers/cliProviders';
+import { NATIVE_AUTO_APPROVAL_PROVIDERS, NATIVE_PLAN_MODE_PROVIDERS } from '../../../hooks/providers/cliProviders';
 import { useDropdownPosition } from '../../../hooks/useDropdownPosition';
 
 const RELATIVE_INLINE_BLOCK_STYLE: React.CSSProperties = { position: 'relative', display: 'inline-block' };
@@ -119,9 +119,10 @@ export const ModeSelect = ({ value, onChange, provider }: ModeSelectProps) => {
     }
     const effectiveProvider = provider ?? 'claude';
     return AVAILABLE_MODES.filter((mode) => {
-      // plan 仅 claude 有真实等价物;后端(SessionSendService)对其它 provider
-      // 统一降级为 default,菜单不暴露(omp 的 plan 是 model role,走上方分支)。
-      if (mode.id === 'plan') return effectiveProvider === 'claude';
+      // plan 仅 CLI 原生支持该姿态的 provider 才暴露(claude / gemini,分类表 nativePlanMode 维度);
+      // 后端(SessionSendService)对其余 provider 统一降级为 default,菜单不暴露
+      // (omp 的 plan 是 model role,走上方分支)。
+      if (mode.id === 'plan') return NATIVE_PLAN_MODE_PROVIDERS.has(effectiveProvider);
       // auto(原生自动审批)仅 claude/codex/grok 可用,静态集合镜像后端降级规则。
       if (mode.id === 'auto') return NATIVE_AUTO_APPROVAL_PROVIDERS.has(effectiveProvider);
       return true;

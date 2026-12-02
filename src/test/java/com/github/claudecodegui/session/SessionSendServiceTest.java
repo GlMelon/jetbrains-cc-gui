@@ -1,6 +1,10 @@
 package com.github.claudecodegui.session;
 
+import com.github.claudecodegui.common.CommonConstants;
+import com.github.claudecodegui.session.runtime.ProviderType;
 import org.junit.Test;
+
+import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
@@ -111,6 +115,23 @@ public class SessionSendServiceTest {
                 "slow",
                 SessionSendService.resolveEffectivePermissionMode("omp", null, "slow")
         );
+    }
+
+    @Test
+    public void resolveEffectivePermissionModeKeepsPlanOnlyWhereTheCliHasIt() {
+        // Walk the whole ProviderType enum instead of a hand-written list: plan survives
+        // only on claude, omp (model role) and gemini (`agy --mode plan`). This is the
+        // backend half of the pair with the webview's NATIVE_PLAN_MODE_PROVIDERS.
+        Set<String> keepsPlan = Set.of(
+                CommonConstants.PROVIDER_CLAUDE,
+                CommonConstants.PROVIDER_OMP,
+                CommonConstants.PROVIDER_GEMINI);
+
+        for (ProviderType type : ProviderType.values()) {
+            String expected = keepsPlan.contains(type.value()) ? "plan" : "default";
+            assertEquals(type.value(), expected,
+                    SessionSendService.resolveEffectivePermissionMode(type.value(), "plan", null));
+        }
     }
 
     @Test

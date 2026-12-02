@@ -152,4 +152,12 @@ describe('ModeSelect', () => {
     expect(openAndGetOptionIds('grok')).toEqual(['default', 'acceptEdits', 'auto', 'bypassPermissions']);
   });
 
+  it('keeps plan for gemini (native `agy --mode plan`) while hiding native auto', () => {
+    // 后端 SessionSendService 对 gemini 保留 plan;菜单与归一化须与其一致(双保险)。
+    expect(openAndGetOptionIds('gemini')).toEqual(['default', 'plan', 'acceptEdits', 'bypassPermissions']);
+    cleanup();
+
+    expect(openAndGetOptionIds('dsh')).toEqual(['default', 'acceptEdits', 'bypassPermissions']);
+  });
+
 });

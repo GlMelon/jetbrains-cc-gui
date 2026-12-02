@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { isCliOnlyProvider, normalizeCliPermissionMode, ompModeForModelId } from './cliProviders';
+import {
+  ALL_PROVIDER_IDS,
+  NATIVE_PLAN_MODE_PROVIDERS,
+  isCliOnlyProvider,
+  normalizeCliPermissionMode,
+  ompModeForModelId,
+} from './cliProviders';
 import type { ModelInfo, PermissionMode } from '../../components/ChatInputBox/types';
 
 describe('normalizeCliPermissionMode', () => {
@@ -12,6 +18,22 @@ describe('normalizeCliPermissionMode', () => {
     expect(normalizeCliPermissionMode('auto', 'omp')).toBe('default');
     expect(normalizeCliPermissionMode('autoEdit', 'omp')).toBe('default');
     expect(normalizeCliPermissionMode('acceptEdits', 'omp')).toBe('acceptEdits');
+  });
+
+  it('keeps plan only for the providers whose CLI has the posture, across the whole enum', () => {
+    // 穷举 ALL_PROVIDER_IDS(协议 SSOT 派生)而非手抄名单:plan 只在 claude / gemini 直通。
+    // 与后端 SessionSendService.resolveEffectivePermissionMode 的保留名单双保险。
+    expect([...NATIVE_PLAN_MODE_PROVIDERS].sort()).toEqual(['claude', 'gemini']);
+    for (const provider of ALL_PROVIDER_IDS) {
+      if (provider === 'omp') continue; // omp 的 plan 是 model role,走专属分支
+      expect(normalizeCliPermissionMode('plan', provider)).toBe(NATIVE_PLAN_MODE_PROVIDERS.has(provider) ? 'plan' : 'default');
+    }
+  });
+
+  it('keeps plan for gemini (native `agy --mode plan`) while still coercing auto', () => {
+    expect(normalizeCliPermissionMode('plan', 'gemini')).toBe('plan');
+    expect(normalizeCliPermissionMode('auto', 'gemini')).toBe('default');
+    expect(normalizeCliPermissionMode('autoEdit', 'gemini')).toBe('acceptEdits');
   });
 
   it('keeps coercing unsupported plan/auto modes to default for the other CLI providers', () => {

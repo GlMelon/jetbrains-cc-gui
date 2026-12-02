@@ -25,6 +25,12 @@ export interface ProviderClassification {
   nativeConfigOnly: boolean;
   /** 有原生自动审批('auto' 直通);对齐后端 SessionSendService.resolveEffectivePermissionMode 降级白名单。 */
   nativeAutoApproval: boolean;
+  /**
+   * CLI 原生支持 plan / 只读姿态('plan' 直通);对齐后端 SessionSendService.resolveEffectivePermissionMode
+   * 的 plan 保留名单(claude / gemini `agy --mode plan`)。omp 的 "plan" 是 model role 而非 plan 姿态,
+   * 不在此列,走 normalizeCliPermissionMode 的 omp 专属分支。
+   */
+  nativePlanMode: boolean;
   /** OpenCode 内核家族:无 permission flag,权限由 opencode.json(allow/ask/deny)原生管控。 */
   opencodePermissionFamily: boolean;
   /** 参与 AI 辅助功能(commit AI / prompt enhancer;SDK-capable)。 */
@@ -38,6 +44,7 @@ export const PROVIDER_CLASSIFICATION: Record<ProviderType, ProviderClassificatio
     dynamicModels: false,
     nativeConfigOnly: false,
     nativeAutoApproval: true,
+    nativePlanMode: true,
     opencodePermissionFamily: false,
     aiFeatureCapable: true,
     defaultContextWindow: 200_000,
@@ -46,6 +53,7 @@ export const PROVIDER_CLASSIFICATION: Record<ProviderType, ProviderClassificatio
     dynamicModels: true,
     nativeConfigOnly: false,
     nativeAutoApproval: true,
+    nativePlanMode: false,
     opencodePermissionFamily: false,
     aiFeatureCapable: true,
     defaultContextWindow: 200_000,
@@ -54,6 +62,7 @@ export const PROVIDER_CLASSIFICATION: Record<ProviderType, ProviderClassificatio
     dynamicModels: true,
     nativeConfigOnly: false,
     nativeAutoApproval: false,
+    nativePlanMode: false,
     opencodePermissionFamily: true,
     aiFeatureCapable: true,
     defaultContextWindow: 200_000,
@@ -62,6 +71,7 @@ export const PROVIDER_CLASSIFICATION: Record<ProviderType, ProviderClassificatio
     dynamicModels: true,
     nativeConfigOnly: true,
     nativeAutoApproval: true,
+    nativePlanMode: false,
     opencodePermissionFamily: true,
     aiFeatureCapable: false,
     defaultContextWindow: 256_000,
@@ -70,6 +80,7 @@ export const PROVIDER_CLASSIFICATION: Record<ProviderType, ProviderClassificatio
     dynamicModels: true,
     nativeConfigOnly: true,
     nativeAutoApproval: false,
+    nativePlanMode: false,
     opencodePermissionFamily: true,
     aiFeatureCapable: false,
     defaultContextWindow: 256_000,
@@ -78,6 +89,7 @@ export const PROVIDER_CLASSIFICATION: Record<ProviderType, ProviderClassificatio
     dynamicModels: true,
     nativeConfigOnly: true,
     nativeAutoApproval: false,
+    nativePlanMode: false,
     opencodePermissionFamily: true,
     aiFeatureCapable: false,
     defaultContextWindow: 200_000,
@@ -86,6 +98,7 @@ export const PROVIDER_CLASSIFICATION: Record<ProviderType, ProviderClassificatio
     dynamicModels: true,
     nativeConfigOnly: false,
     nativeAutoApproval: false,
+    nativePlanMode: false,
     opencodePermissionFamily: false,
     aiFeatureCapable: false,
     defaultContextWindow: 200_000,
@@ -94,6 +107,7 @@ export const PROVIDER_CLASSIFICATION: Record<ProviderType, ProviderClassificatio
     dynamicModels: true,
     nativeConfigOnly: false,
     nativeAutoApproval: false,
+    nativePlanMode: false,
     opencodePermissionFamily: false,
     aiFeatureCapable: false,
     defaultContextWindow: 128_000,
@@ -102,6 +116,7 @@ export const PROVIDER_CLASSIFICATION: Record<ProviderType, ProviderClassificatio
     dynamicModels: true,
     nativeConfigOnly: true,
     nativeAutoApproval: false,
+    nativePlanMode: false,
     opencodePermissionFamily: false,
     aiFeatureCapable: false,
     defaultContextWindow: 200_000,
@@ -111,6 +126,7 @@ export const PROVIDER_CLASSIFICATION: Record<ProviderType, ProviderClassificatio
     dynamicModels: true,
     nativeConfigOnly: false,
     nativeAutoApproval: false,
+    nativePlanMode: true,
     opencodePermissionFamily: false,
     aiFeatureCapable: false,
     defaultContextWindow: 200_000,
@@ -150,6 +166,14 @@ export const NATIVE_CONFIG_ONLY_PROVIDERS: ReadonlySet<string> = providersWhere(
  */
 export const NATIVE_AUTO_APPROVAL_PROVIDERS: ReadonlySet<string> = providersWhere((c) => c.nativeAutoApproval);
 
+/**
+ * Providers whose CLI natively supports the plan / read-only posture, so 'plan'
+ * passes through. Aligned with the backend rule in
+ * SessionSendService.resolveEffectivePermissionMode: plan survives on claude and
+ * gemini (`agy --mode plan`); omp keeps its "plan" model role via a dedicated branch.
+ */
+export const NATIVE_PLAN_MODE_PROVIDERS: ReadonlySet<string> = providersWhere((c) => c.nativePlanMode);
+
 /** OpenCode 内核家族(无 permission flag,权限由 opencode.json 原生管控)。 */
 export const OPENCODE_PERMISSION_FAMILY: ReadonlySet<string> = providersWhere((c) => c.opencodePermissionFamily);
 
@@ -179,11 +203,14 @@ export function ompModeForModelId(modelId: string, roles: ModelInfo[]): Permissi
 }
 
 /**
- * Plan mode and provider-native auto review are not exposed for headless CLI providers,
- * so they are coerced to default. The legacy autoEdit alias is migrated to acceptEdits
- * (or default for OMP), while OMP preserves model-role ids (default / smol / slow / plan).
- * Grok is the exception among CLI providers: its ACP harness has a native auto-approve
- * alias, so 'auto' passes through (see NATIVE_AUTO_APPROVAL_PROVIDERS).
+ * Plan mode and provider-native auto review are not exposed for headless CLI providers
+ * unless the CLI has a native equivalent, so they are coerced to default where it is
+ * missing. The legacy autoEdit alias is migrated to acceptEdits (or default for OMP),
+ * while OMP preserves model-role ids (default / smol / slow / plan). Grok is the
+ * exception among CLI providers for 'auto': its ACP harness has a native auto-approve
+ * alias (see NATIVE_AUTO_APPROVAL_PROVIDERS). Gemini is the exception for 'plan':
+ * `agy --mode plan` (see NATIVE_PLAN_MODE_PROVIDERS). The backend keeps the same two
+ * lists — the pair is double insurance, and neither side may drift from the other.
  */
 export function normalizeCliPermissionMode(mode: PermissionMode, provider?: string | null): PermissionMode {
   if (provider === PROVIDER_TYPE.OMP) {
@@ -195,5 +222,5 @@ export function normalizeCliPermissionMode(mode: PermissionMode, provider?: stri
   if (mode === 'auto') {
     return provider && NATIVE_AUTO_APPROVAL_PROVIDERS.has(provider) ? mode : 'default';
   }
-  return mode === 'plan' ? 'default' : mode;
+  return mode === 'plan' && !(provider && NATIVE_PLAN_MODE_PROVIDERS.has(provider)) ? 'default' : mode;
 }
