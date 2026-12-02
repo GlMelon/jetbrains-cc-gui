@@ -66,6 +66,7 @@ const MODEL_VENDOR_PATTERNS: ReadonlyArray<readonly [RegExp, ModelVendor]> = [
   [/llama|meta[-/]/i, 'meta'],
   [/cohere|command[-\s]?[ra]/i, 'cohere'],
   [/grok/i, 'grok'],
+  [/gemini/i, 'gemini'],
 ];
 
 /**
