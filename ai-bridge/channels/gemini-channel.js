@@ -13,7 +13,8 @@ import { listModels as geminiListModels } from '../services/gemini/models-servic
 /**
  * Reject a blank send without spawning `agy -p ""` (which the CLI answers with
  * an interactive-usage error). Fail through the standard marker protocol so
- * Java's BaseSDKBridge records the failure and the webview shows it.
+ * the Java channel session (ChannelCliSession) records the failure and the
+ * webview shows it.
  */
 function rejectEmptyMessage() {
   const text = 'Gemini send failed: the message is empty. Type a message and try again.';
@@ -61,12 +62,12 @@ export async function handleGeminiCommand(command, args, stdinData) {
           // summaries only when this is not false.
           thinkingOutputEnabled,
           // `reasoningEffort` rides along in the Java stdin payload
-          // (MarkerCliBridge is provider-neutral) but is deliberately ignored:
+          // (provider-neutral) but is deliberately ignored:
           // the effort tier is baked into the full model slug and some slugs
           // reject a separate --effort flag, so none is ever sent.
           reasoningEffort: _ignoredReasoningEffort,
-          // `preset` rides along in the Java stdin payload (MarkerCliBridge is
-          // provider-neutral) but is deliberately ignored: gemini has no
+          // `preset` rides along in the Java stdin payload
+          // (provider-neutral) but is deliberately ignored: gemini has no
           // per-turn preset concept.
           preset: _ignoredPreset,
         } = stdinData;

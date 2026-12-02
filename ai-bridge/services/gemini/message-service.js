@@ -38,21 +38,22 @@
  * Thinking summaries are not on the print stream (agy 1.4): `thinking_tokens`
  * is only a count, and a step_update arrives after the narration is already
  * finished. The plugin Thinking flag arrives as stdin `thinking` (missing or
- * null means on, the same default as MarkerCliBridge). When it is on, the
- * conversation DB is polled on a short interval for the whole turn, and again
- * as agent/tool/error steps update, so field 20.3 can reach the Thinking
- * window while the model is still writing it. A summary that grows in place
- * emits only the new suffix. A stream `thinking_delta` is an incremental
- * piece; a stream `thinking` string is a snapshot and only its new suffix is
- * emitted. Field 20.3 is never answer text. agy has no `--thinking` flag, so
- * none is added to argv.
+ * null means on, the same default as the other marker channels). When it is
+ * on, the conversation DB is polled on a short interval for the whole turn,
+ * and again as agent/tool/error steps update, so field 20.3 can reach the
+ * Thinking window while the model is still writing it. A summary that grows
+ * in place emits only the new suffix. A stream `thinking_delta` is an
+ * incremental piece; a stream `thinking` string is a snapshot and only its
+ * new suffix is emitted. Field 20.3 is never answer text. agy has no
+ * `--thinking` flag, so none is added to argv.
  *
  * Workspace: `cwd` is the workspace the turn runs in — already clamped
  * to the project base by Java's `guardWorkingDirectory`. `requestedCwd` (a
- * sendMessage option, forwarded by MarkerCliBridge in the stdin JSON) is what
- * the user asked for BEFORE that clamp. When the two differ, a visible notice
- * is emitted as the leading content delta — substitution must never be silent.
- * Callers that don't pass `requestedCwd` compare `cwd` directly.
+ * sendMessage option, part of the upstream stdin contract; the local Java
+ * channel session does not send it today) is what the user asked for BEFORE
+ * that clamp. When the two differ, a visible notice is emitted as the leading
+ * content delta — substitution must never be silent. Callers that don't pass
+ * `requestedCwd` compare `cwd` directly.
  *
  * Attachments: images are materialized to temp files and referenced as
  * `[Image #N: path]`. Every rejected attachment (explicit non-image, over the
@@ -1440,8 +1441,8 @@ export function readStoredThinkingSteps(convId, cliHome) {
 
 /**
  * Plugin Thinking flag. Java sends a boolean and treats null as enabled
- * (`thinking == null || thinking` in MarkerCliBridge). Explicit false,
- * "false", 0, and "0" turn summaries off. A missing value stays on.
+ * (absent or null means on). Explicit false, "false", 0, and "0" turn
+ * summaries off. A missing value stays on.
  * @param {unknown} value
  * @returns {boolean}
  */
