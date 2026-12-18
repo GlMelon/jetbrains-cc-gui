@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html data-theme="dark" lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>合并功能效果总览（队列恢复 · send-now · 编辑合并行 · tab 等待胶囊）</title>
+<style>
+  :root {
+    /* JetBrains New UI 深色配色(与插件 webview 一致) */
+    --window-bg: #1e1f22;
+    --bar-bg: #2b2d30;
+    --border: #393b40;
+    --text: #dfe1e5;
+    --text-dim: #9da0a8;
+    --text-faint: #6f737a;
+    --accent: #3574f0;
+    --accent-soft: rgba(53, 116, 240, 0.16);
+    --radius: 6px;
+
+    /* TabStatusPresentation 胶囊色板(本地既有常量) */
+    --queued: #e1b56f;
+    --processing: #8fbfff;
+    --completed: #94d9a8;
+    --awaiting: #7ee2a0;
+    --unread: #e5534b;
+
+    /* 通知色板(base.less) */
+    --notice-info-bg: rgba(0, 127, 212, 0.12);
+    --notice-info-border: rgba(0, 127, 212, 0.38);
+    --notice-warn-bg: rgba(255, 193, 7, 0.12);
+    --notice-warn-border: rgba(255, 193, 7, 0.38);
+    --notice-warn-text: #e8b34a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #17181a;
+    color: var(--text);
+    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    font-size: 13px;
+    display: flex;
+    justify-content: center;
+    padding: 24px 12px;
+  }
+
+  .plugin-window {
+    width: 760px;
+    max-width: 100%;
+    background: var(--window-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+  }
+
+  /* ── Tab 条(A1:等待确认胶囊 + 未读红点) ── */
+  .tab-bar {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    padding: 8px 10px 0;
+    background: var(--bar-bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .tab {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    background: transparent;
+    color: var(--text-dim);
+    border-radius: 8px 8px 0 0;
+    font-size: 12px;
+    cursor: pointer;
+    position: relative;
+  }
+  .tab.active { background: var(--window-bg); color: var(--text); }
+  .tab .p-icon {
+    width: 16px; height: 16px; border-radius: 4px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; color: #fff;
+  }
+  .p-icon.claude { background: #d97757; }
+  .p-icon.codex { background: #10a37f; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    line-height: 1.4;
+  }
+  .pill .dot {
+    width: 4px; height: 4px; border-radius: 50%;
+    animation: breathe 1.6s ease-in-out infinite;
+  }
+  .pill.awaiting { background: rgba(126, 226, 160, 0.18); color: var(--awaiting); }
+  .pill.awaiting .dot { background: var(--awaiting); }
+  .pill.processing { background: rgba(143, 191, 255, 0.16); color: var(--processing); }
+  .pill.processing .dot { background: var(--processing); }
+  @keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+  .unread-dot {
+    position: absolute;
+    top: 8px; right: 6px;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--unread);
+  }
+
+  /* ── 说明条 ── */
+  .spec-note {
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--text-dim);
+    background: var(--accent-soft);
+    border-bottom: 1px solid var(--border);
+    line-height: 1.7;
+  }
+  .spec-note b { color: var(--processing); }
+
+  /* ── 消息区(B3:edit-group 合并行) ── */
+  .messages { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .tool-card { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .tool-header {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 12px; cursor: pointer;
+    background: var(--bar-bg);
+  }
+  .tool-header .chev { color: var(--text-faint); font-size: 10px; transition: transform 0.15s ease; }
+  .tool-card.collapsed .chev { transform: rotate(-90deg); }
+  .tool-title { font-weight: 600; }
+  .tool-summary { color: var(--text-dim); }
+  .tool-total { margin-left: auto; font-size: 12px; }
+  .added { color: var(--completed); }
+  .deleted { color: var(--danger, #e5534b); }
+  .tool-body { border-top: 1px solid var(--border); }
+  .tool-card.collapsed .tool-body { display: none; }
+  .edit-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 12px; min-height: 34px;
+  }
+  .edit-row + .edit-row { border-top: 1px solid rgba(57, 59, 64, 0.5); }
+  .file-icon {
+    width: 16px; height: 16px; border-radius: 4px; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 9px; font-weight: 700; color: #fff;
+    background: #4a7ab5;
+  }
+  .file-icon.ts { background: #3178c6; }
+  .file-icon.java { background: #b07219; }
+  .file-name { color: var(--text); cursor: pointer; }
+  .file-name:hover { text-decoration: underline; }
+  .edit-stats { font-size: 12px; display: flex; gap: 8px; }
+  .edit-stats .line-info { color: var(--text-faint); }
+  .edit-count { color: var(--text-dim); font-size: 11px; background: var(--bar-bg); border-radius: 999px; padding: 1px 8px; }
+  .row-actions { margin-left: auto; display: flex; gap: 4px; }
+  .icon-btn {
+    width: 24px; height: 24px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: transparent; border: none; border-radius: 4px;
+    color: var(--text-dim); cursor: pointer; font-size: 13px;
+  }
+  .icon-btn:hover { background: var(--row-hover, #2e3033); color: var(--text); }
+  .row-status { width: 8px; height: 8px; border-radius: 50%; background: var(--completed); flex-shrink: 0; }
+
+  /* ── 输入区(A3 恢复条 + 队列 + send-now) ── */
+  .input-area { border-top: 1px solid var(--border); }
+
+  /* 恢复条(与 QueueRecoveryNotice.css 同构) */
+  .queue-recovery {
+    display: flex; flex-direction: column;
+    color: var(--text);
+    background: var(--notice-warn-bg);
+    border-bottom: 1px solid var(--notice-warn-border);
+    font-size: 12px; line-height: 1.5;
+    padding: 6px 9px;
+  }
+  .qr-toolbar, .qr-review {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 5px 8px;
+  }
+  .qr-summary { display: flex; align-items: flex-start; gap: 6px; flex: 1 1 auto; min-width: 0; }
+  .qr-icon { flex-shrink: 0; color: var(--notice-warn-text); font-size: 15px; }
+  .qr-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-weight: 500; }
+  .qr-actions { display: flex; align-items: center; justify-content: flex-end; margin-left: auto; gap: 4px; }
+  .qr-btn {
+    min-height: 26px; padding: 3px 10px;
+    background: transparent; color: var(--text);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    font-size: 12px; cursor: pointer;
+  }
+  .qr-btn:hover { background: var(--row-hover, #2e3033); }
+  .qr-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .qr-btn.primary:hover { background: var(--accent-hover, #3f7ef5); }
+  .qr-btn.quiet { border-color: transparent; color: var(--text-dim); }
+  .qr-list { max-height: 200px; overflow-y: auto; }
+  .qr-review { padding-top: 5px; }
+  .qr-review + .qr-review { margin-top: 5px; border-top: 1px solid var(--notice-warn-border); }
+  .qr-review-copy { flex: 1 1 150px; min-width: 0; }
+  .qr-status { color: var(--notice-warn-text); font-size: 11px; }
+  .qr-preview { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+
+  /* 队列(message-queue 同构) */
+  .message-queue { padding: 8px 9px 4px; display: flex; flex-direction: column; gap: 4px; }
+  .mq-row {
+    display: flex; align-items: center; gap: 8px;
+    height: 34px; padding: 0 6px;
+    background: var(--bar-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .mq-num { color: var(--text-faint); font-size: 11px; width: 16px; text-align: center; }
+  .mq-content {
+    flex: 1; min-width: 0;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    color: var(--text-dim);
+  }
+  .mq-send, .mq-edit, .mq-remove {
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    width: 18px; height: 18px; padding: 0;
+    background: transparent; border: none; border-radius: 4px;
+    color: var(--text-dim); cursor: pointer;
+    transition: background-color 0.12s ease, color 0.12s ease;
+  }
+  .mq-send:hover { background: var(--accent); color: #fff; }
+  .mq-edit:hover { background: rgba(143, 191, 255, 0.2); color: var(--processing); }
+  .mq-remove:hover { background: var(--unread); color: #fff; }
+
+  /* 输入框(装饰) */
+  .chat-input {
+    display: flex; align-items: center; gap: 8px;
+    margin: 8px 9px 10px;
+    padding: 9px 12px;
+    background: var(--bar-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text-faint);
+    font-size: 13px;
+  }
+
+  /* toast */
+  .toast {
+    position: fixed; right: 18px; bottom: 18px;
+    background: var(--bar-bg);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    font-size: 12px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    opacity: 0; transform: translateY(8px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    pointer-events: none;
+    max-width: 320px;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  .section-label {
+    padding: 8px 14px 0;
+    font-size: 11px;
+    color: var(--text-faint);
+    letter-spacing: 0.4px;
+  }
+</style>
+</head>
+<body>
+<div class="plugin-window">
+  <!-- A1：tab 等待确认胶囊（本地 TabStatusPresentation 效果） -->
+  <div class="tab-bar">
+    <div class="tab active">
+      <span class="p-icon claude">C</span>
+      <span>支付网关重构</span>
+      <span class="pill awaiting"><span class="dot"></span>等待确认</span>
+    </div>
+    <div class="tab">
+      <span class="p-icon codex">X</span>
+      <span>历史分页开发</span>
+      <span class="pill processing"><span class="dot"></span>运行中</span>
+      <span class="unread-dot"></span>
+    </div>
+    <div class="tab">
+      <span class="p-icon codex">X</span>
+      <span>会话恢复测试</span>
+    </div>
+  </div>
+
+  <div class="spec-note">
+    本轮合并功能总览：<b>① tab 等待胶囊</b>（顶部，「等待确认」呼吸点 = 权限/提问/计划弹窗挂起中）·
+    <b>② edit-group 同文件编辑合并</b>（消息区工具块，「2 次编辑」行 + 合计增删）·
+    <b>③ 队列恢复</b>（输入区上方恢复条，可点按钮实际交互）·
+    <b>④ send-now</b>（队列行内 ↑ 按钮，悬停见提示）。历史列表分页另有独立预览页 docs/history-pagination-mockup.html。
+    以下均可点击交互。
+  </div>
+
+  <!-- B3：edit-group 同文件编辑合并 -->
+  <div class="messages">
+    <div class="section-label">ASSISTANT · 工具块（B3：同文件编辑合并为一行）</div>
+    <div class="tool-card" id="editGroup">
+      <div class="tool-header" id="editGroupHeader">
+        <span class="chev">▼</span>
+        <span class="tool-title">✏️ 批量编辑文件</span>
+        <span class="tool-summary">(2)</span>
+        <span class="tool-total"><span class="added">+5</span> <span class="deleted">−3</span></span>
+      </div>
+      <div class="tool-body">
+        <div class="edit-row">
+          <span class="file-icon ts">TS</span>
+          <span class="file-name" title="点击打开文件">src/handler/PaymentGatewayHandler.ts</span>
+          <span class="edit-count">2 次编辑</span>
+          <span class="edit-stats"><span class="added">+4</span><span class="deleted">−2</span></span>
+          <span class="row-actions">
+            <button class="icon-btn" title="在 IDEA 中查看差异（打开可交互批量 diff）">▤</button>
+            <button class="icon-btn" title="刷新文件">⟳</button>
+          </span>
+          <span class="row-status" title="已完成"></span>
+        </div>
+        <div class="edit-row">
+          <span class="file-icon java">J</span>
+          <span class="file-name" title="点击打开文件">src/session/RecoveryLedger.java</span>
+          <span class="edit-stats"><span class="line-info">第 12-18 行</span><span class="added">+1</span><span class="deleted">−1</span></span>
+          <span class="row-actions">
+            <button class="icon-btn" title="在 IDEA 中查看差异">▤</button>
+            <button class="icon-btn" title="刷新文件">⟳</button>
+          </span>
+          <span class="row-status" title="已完成"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- A3 + A2：恢复条 + 队列 -->
+  <div class="input-area">
+    <div class="section-label">输入区（A3：重开会话后的恢复条 · A2：队列行 ↑ 立即发送）</div>
+
+    <div class="queue-recovery" id="recoveryBar" role="region">
+      <div class="qr-toolbar">
+        <div class="qr-summary">
+          <span class="qr-icon">⏳</span>
+          <div class="qr-copy">
+            <span>上次有 <b>2</b> 条未发送</span>
+            <span style="font-weight:400;color:var(--text-dim)">这些消息在本会话关闭前未发出，可恢复到队列。</span>
+          </div>
+        </div>
+        <div class="qr-actions">
+          <button class="qr-btn quiet" id="discardBtn">丢弃备份</button>
+          <button class="qr-btn primary" id="restoreBtn">恢复到队列</button>
+        </div>
+      </div>
+      <div class="qr-list" id="reviewList">
+        <div class="qr-review">
+          <div class="qr-review-copy">
+            <span class="qr-status">发送状态待确认，请先核对历史</span>
+            <span class="qr-preview" title="补一下网关超时的重试逻辑">补一下网关超时的重试逻辑，@TimeoutHandler</span>
+          </div>
+          <div class="qr-actions">
+            <button class="qr-btn" data-requeue>重新入队</button>
+            <button class="qr-btn quiet" data-remove>移除</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="message-queue" id="queueList">
+      <div class="mq-row">
+        <span class="mq-num">1</span>
+        <span class="mq-content" title="把重试阈值改成 5 次，并在日志里打印退避间隔">把重试阈值改成 5 次，并在日志里打印退避间隔</span>
+        <button class="mq-send" title="立即发送：中断当前回合后优先发送此消息" data-toast="已置顶此消息：当前回合结束后将立即发送">↑</button>
+        <button class="mq-edit" title="编辑排队消息">✎</button>
+        <button class="mq-remove" title="从队列移除">✕</button>
+      </div>
+      <div class="mq-row">
+        <span class="mq-num">2</span>
+        <span class="mq-content" title="顺便给 /context 面板加一个 token 占比排序">顺便给 /context 面板加一个 token 占比排序</span>
+        <button class="mq-send" title="立即发送：中断当前回合后优先发送此消息" data-toast="已置顶此消息：当前回合结束后将立即发送">↑</button>
+        <button class="mq-edit" title="编辑排队消息">✎</button>
+        <button class="mq-remove" title="从队列移除">✕</button>
+      </div>
+    </div>
+
+    <div class="chat-input">💬 输入消息…（队列在上方，恢复条置顶）</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const toastEl = document.getElementById('toast');
+  let toastTimer;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+  }
+
+  // edit-group 折叠
+  document.getElementById('editGroupHeader').onclick = () =>
+    document.getElementById('editGroup').classList.toggle('collapsed');
+
+  // A3：恢复到队列 → 备份条消失，未派发项回填队列
+  document.getElementById('restoreBtn').onclick = () => {
+    const review = document.getElementById('reviewList');
+    const queue = document.getElementById('queueList');
+    // 待核对行里未标记移除的项视为可恢复
+    const rows = [...review.querySelectorAll('.qr-review')];
+    let restored = 2;
+    rows.forEach(row => row.remove());
+    document.getElementById('recoveryBar').style.display = 'none';
+    for (let i = 0; i < restored; i++) {
+      const row = document.createElement('div');
+      row.className = 'mq-row';
+      const n = queue.querySelectorAll('.mq-row').length + 1;
+      row.innerHTML = `
+        <span class="mq-num">${n}</span>
+        <span class="mq-content">（恢复）网关超时重试与日志改造 · 恢复项 ${i + 1}</span>
+        <button class="mq-send" title="立即发送：中断当前回合后优先发送此消息" data-toast="已置顶此消息：当前回合结束后将立即发送">↑</button>
+        <button class="mq-edit" title="编辑排队消息">✎</button>
+        <button class="mq-remove" title="从队列移除">✕</button>`;
+      queue.appendChild(row);
+    }
+    bindQueueButtons();
+    toast(`已恢复 ${restored} 条消息到队列，备份已消费`);
+  };
+
+  // A3：丢弃备份
+  document.getElementById('discardBtn').onclick = () => {
+    document.getElementById('recoveryBar').style.display = 'none';
+    toast('备份已丢弃（含待核对 1 条），此操作无法撤销');
+  };
+
+  // A3：待核对单条 重新入队 / 移除
+  document.getElementById('reviewList').addEventListener('click', (e) => {
+    const row = e.target.closest('.qr-review');
+    if (!row) return;
+    if (e.target.matches('[data-requeue]')) {
+      row.remove();
+      const queue = document.getElementById('queueList');
+      const el = document.createElement('div');
+      el.className = 'mq-row';
+      el.innerHTML = `
+        <span class="mq-num">${queue.querySelectorAll('.mq-row').length + 1}</span>
+        <span class="mq-content">（重新入队）补一下网关超时的重试逻辑，@TimeoutHandler</span>
+        <button class="mq-send" title="立即发送：中断当前回合后优先发送此消息" data-toast="已置顶此消息：当前回合结束后将立即发送">↑</button>
+        <button class="mq-edit" title="编辑排队消息">✎</button>
+        <button class="mq-remove" title="从队列移除">✕</button>`;
+      queue.appendChild(el);
+      bindQueueButtons();
+      toast('已重新入队（备份中该条已消费）');
+    } else if (e.target.matches('[data-remove]')) {
+      row.remove();
+      toast('已从备份移除该条，无法再恢复');
+    }
+  });
+
+  // A2：队列行按钮
+  function bindQueueButtons() {
+    document.querySelectorAll('#queueList .mq-row').forEach(row => {
+      row.querySelectorAll('.mq-send').forEach(btn => {
+        btn.onclick = () => toast(btn.dataset.toast || '已置顶');
+      });
+      row.querySelectorAll('.mq-remove').forEach(btn => {
+        btn.onclick = () => { row.remove(); renumber(); toast('已从队列移除'); };
+      });
+    });
+  }
+  function renumber() {
+    document.querySelectorAll('#queueList .mq-row .mq-num').forEach((num, i) => { num.textContent = i + 1; });
+  }
+  bindQueueButtons();
+</script>
+</body>
+</html>

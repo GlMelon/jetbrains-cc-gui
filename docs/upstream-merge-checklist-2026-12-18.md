@@ -3,6 +3,14 @@
 > 基准：merge-base `1c05436e9`；远程参照分支 `feature/v0.7.1`（本地已建，跟踪 `upstream/feature/v0.7.1`）。
 > 结论来源：2026-12-18 全候选可行性评估（4 个专项分析 + 次级候选排查）。
 > 规则：所有项均无法直接 cherry-pick（本地已迁移 typed handler + SSOT 协议体系，远程仍为字符串派发 + 裸 JS 回调），一律「参考远程实现、按本地架构适配重写」。每项合并前必须先做对比分析（防重复/遗漏），完成后在本清单登记 commit。
+> 效果预览：`docs/merged-features-mockup.html`（A1 胶囊/A2 send-now/B3 编辑合并/A3 恢复条，可交互）、`docs/history-pagination-mockup.html`（历史列表分页，可交互）。
+
+## 下次继续（2026-12-18 会话交接）
+
+已落地：A2（send-now）、A3（队列恢复）、B3（edit-group）、历史列表分页（B4 本地化）；A1/B4 裁定不移植。剩余待做：
+- **A4** usage 统计套件瘦身版（5–7 人日）：远程 `7f5994486`，Java 数据层（6 源解析 + SQLite 检查点 + 离线定价，~1490 行自包含可直接搬）+ 基础面板（~2200 行）；跳过分享海报/配额圆环。**待拍板**：报表聚合是否从前端 Worker 下沉后端（推荐下沉，+1.5–2 人日）
+- **B1** steer（5–8 人日）：先做 0.5–1 人日 spike（验证 `claude -p --input-format stream-json` 长驻进程 turn 中收到第二条 user 行的行为），建议排在 A3（已完成）之后
+- **B2** 历史 prompt 跨分页搜索导航（5–8 人日）：前端 TurnDirectory 三件套近原样搬，Java 落本地分页 service；注意本地历史列表已是分页模式（本会话新加），交互需按分页底座适配
 
 ## 状态图例
 

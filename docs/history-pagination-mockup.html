@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html data-theme="dark" lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>历史列表分页效果预览（每页 10/20 条 + 页码跳转）</title>
+<style>
+  :root {
+    /* JetBrains New UI 深色配色(与插件 webview 调色板一致) */
+    --window-bg: #1e1f22;
+    --bar-bg: #2b2d30;
+    --list-bg: #1e1f22;
+    --row-hover: #2e3033;
+    --row-selected: #43454a;
+    --border: #393b40;
+    --text: #dfe1e5;
+    --text-dim: #9da0a8;
+    --text-faint: #6f737a;
+    --accent: #3574f0;
+    --accent-hover: #3f7ef5;
+    --accent-soft: rgba(53, 116, 240, 0.16);
+    --star: #e1b56f;
+    --green: #94d9a8;
+    --blue: #8fbfff;
+    --danger: #e5534b;
+    --radius: 6px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--window-bg);
+    color: var(--text);
+    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    font-size: 13px;
+    display: flex;
+    justify-content: center;
+    padding: 24px 12px;
+  }
+
+  .plugin-window {
+    width: 720px;
+    max-width: 100%;
+    background: var(--window-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  }
+
+  /* ── 顶部标题栏 ── */
+  .titlebar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    background: var(--bar-bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .titlebar .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .titlebar h1 { font-size: 13px; font-weight: 600; }
+  .titlebar .provider-chip {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    background: var(--accent-soft);
+    color: var(--blue);
+    border-radius: 999px;
+    font-size: 12px;
+  }
+
+  /* ── 搜索与每页条数 ── */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .search {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bar-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 6px 10px;
+    color: var(--text-dim);
+  }
+  .search input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-size: 13px;
+  }
+  .page-size {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-dim);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .page-size select {
+    background: var(--bar-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 5px 8px;
+    font-size: 12px;
+    outline: none;
+    cursor: pointer;
+  }
+  .page-size select:focus { border-color: var(--accent); }
+
+  /* ── 会话列表 ── */
+  .session-list {
+    height: 480px;
+    overflow-y: auto;
+    background: var(--list-bg);
+  }
+  .session-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 60px;
+    padding: 0 14px;
+    border-bottom: 1px solid rgba(57, 59, 64, 0.5);
+    cursor: pointer;
+    transition: background-color 0.12s ease;
+  }
+  .session-row:hover { background: var(--row-hover); }
+  .provider-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .provider-icon.claude { background: #d97757; }
+  .provider-icon.codex { background: #10a37f; }
+  .provider-icon.grok { background: #6b7280; }
+  .session-main { flex: 1; min-width: 0; }
+  .session-title {
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .session-meta {
+    margin-top: 3px;
+    font-size: 11px;
+    color: var(--text-faint);
+    display: flex;
+    gap: 10px;
+  }
+  .msg-count {
+    background: var(--bar-bg);
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    color: var(--text-dim);
+    flex-shrink: 0;
+  }
+  .fav { color: var(--star); flex-shrink: 0; font-size: 14px; }
+  .fav.off { color: var(--text-faint); opacity: 0.45; }
+
+  /* 翻页时的骨架行 */
+  .session-list.loading .session-row { opacity: 0.35; pointer-events: none; }
+  .page-loading-tip {
+    position: sticky;
+    bottom: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 6px;
+    background: var(--bar-bg);
+    color: var(--text-dim);
+    font-size: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .session-list.loading .page-loading-tip { display: flex; }
+  .spinner {
+    width: 12px; height: 12px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── 底部分页栏 ── */
+  .pagination {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    background: var(--bar-bg);
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .page-info {
+    color: var(--text-dim);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .page-info b { color: var(--text); font-weight: 600; }
+  .pager { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+  .page-btn {
+    min-width: 28px;
+    height: 28px;
+    padding: 0 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    color: var(--text-dim);
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    font-size: 12px;
+    cursor: pointer;
+    transition: background-color 0.12s ease, color 0.12s ease;
+  }
+  .page-btn:hover:not(:disabled):not(.active) { background: var(--row-hover); color: var(--text); }
+  .page-btn:disabled { opacity: 0.35; cursor: default; }
+  .page-btn.active {
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+  .page-btn.arrow { font-size: 14px; }
+  .ellipsis { color: var(--text-faint); padding: 0 2px; user-select: none; }
+  .jump {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: 10px;
+    color: var(--text-dim);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .jump input {
+    width: 44px;
+    height: 28px;
+    background: var(--window-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    text-align: center;
+    font-size: 12px;
+    outline: none;
+  }
+  .jump input:focus { border-color: var(--accent); }
+
+  /* ── 顶部说明条 ── */
+  .spec-note {
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--text-dim);
+    background: rgba(53, 116, 240, 0.08);
+    border-bottom: 1px solid var(--border);
+    line-height: 1.7;
+  }
+  .spec-note b { color: var(--blue); }
+</style>
+</head>
+<body>
+<div class="plugin-window">
+  <div class="titlebar">
+    <span class="dot" style="background:#e5534b"></span>
+    <span class="dot" style="background:#e1b56f"></span>
+    <span class="dot" style="background:#94d9a8"></span>
+    <h1>历史会话</h1>
+    <span class="provider-chip">◆ Codex</span>
+  </div>
+
+  <div class="spec-note">
+    分页效果预览：每页 <b>10 / 20 / 50</b> 条可切换 · 底部<b>页码导航</b>（上一页 / 页码 / 下一页）· 显示 <b>总页数</b> · 输入页码<b>随意跳转</b> · 移除滚动到底自动加载。
+    数据为 137 条模拟会话，翻页可实际点击体验（含 150ms 模拟加载态）。
+  </div>
+
+  <div class="toolbar">
+    <div class="search">🔍 <input placeholder="搜索会话标题（过滤当前页已加载行）" id="searchInput"></div>
+    <div class="page-size">
+      每页
+      <select id="pageSizeSelect">
+        <option value="10">10 条</option>
+        <option value="20" selected>20 条</option>
+        <option value="50">50 条</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="session-list" id="sessionList">
+    <div class="page-loading-tip"><span class="spinner"></span><span id="loadingText">正在加载第 2 页…</span></div>
+  </div>
+
+  <div class="pagination">
+    <span class="page-info" id="pageInfo"></span>
+    <div class="pager" id="pager"></div>
+    <div class="jump">
+      跳至 <input id="jumpInput" type="number" min="1"> 页
+    </div>
+  </div>
+</div>
+
+<script>
+// ── 模拟数据：137 条会话（模拟真实规模）──
+const TITLE_POOL = [
+  '修复登录态过期后的静默重连', '重构 WebSocket 断线重连机制', 'Atom 工单导出 Excel 样式调优',
+  '排查 Nacos 配置灰度不生效', '历史会话分页方案设计', 'K3s 部署脚本参数化改造',
+  'AI 工单摘要生成联调', '网关限流规则热更新', '代码评审意见整理与修复',
+  'LiteFlow 规则编排拆分', '前端表格虚拟滚动优化', '定时任务重复触发排查',
+  '会话标题 AI 重生成测试', '权限对话框挂起状态修复', 'MCP 工具清单缓存调优',
+  '附件上传大小限制调整', '多标签页队列消息丢失排查', 'Rust 构建缓存加速',
+  '版本升级兼容性回归', '数据库索引优化评审',
+];
+const VERBS = ['优化', '修复', '重构', '排查', '联调', '评审', '设计', '验证'];
+const PROVIDERS = [
+  { key: 'claude', label: 'C' },
+  { key: 'codex', label: 'X' },
+  { key: 'grok', label: 'G' },
+];
+const TOTAL = 137;
+const sessions = Array.from({ length: TOTAL }, (_, i) => {
+  const base = TITLE_POOL[i % TITLE_POOL.length];
+  const title = i < TITLE_POOL.length ? base : `${base} · ${VERBS[i % VERBS.length]}方案${Math.floor(i / TITLE_POOL.length) + 1}`;
+  const ts = new Date(Date.now() - i * 47 * 60 * 1000);
+  return {
+    id: `s-${i + 1}`,
+    title,
+    provider: PROVIDERS[i % PROVIDERS.length],
+    messages: 4 + ((i * 7) % 86),
+    time: `${String(ts.getMonth() + 1).padStart(2, '0')}-${String(ts.getDate()).padStart(2, '0')} ${String(ts.getHours()).padStart(2, '0')}:${String(ts.getMinutes()).padStart(2, '0')}`,
+    fav: i % 11 === 0,
+  };
+});
+
+// ── 分页状态 ──
+let pageSize = 20;
+let currentPage = 1;
+let searchQuery = '';
+
+const listEl = document.getElementById('sessionList');
+const pagerEl = document.getElementById('pager');
+const infoEl = document.getElementById('pageInfo');
+const loadingText = document.getElementById('loadingText');
+
+const filtered = () => {
+  const q = searchQuery.trim().toLowerCase();
+  return q ? sessions.filter((s) => s.title.toLowerCase().includes(q)) : sessions;
+};
+
+const totalPages = () => Math.max(1, Math.ceil(filtered().length / pageSize));
+
+// 紧凑页码序列：总页数 ≤7 全显；否则 1 … cur-1 cur cur+1 … 末页
+function pageSequence(total, cur) {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const set = new Set([1, total, cur, cur - 1, cur + 1]);
+  const pages = [...set].filter((p) => p >= 1 && p <= total).sort((a, b) => a - b);
+  const out = [];
+  let prev = 0;
+  for (const p of pages) {
+    if (p - prev > 1) out.push('…');
+    out.push(p);
+    prev = p;
+  }
+  return out;
+}
+
+function render() {
+  const data = filtered();
+  const total = data.length;
+  const pages = totalPages();
+  if (currentPage > pages) currentPage = pages;
+
+  const start = (currentPage - 1) * pageSize;
+  const rows = data.slice(start, start + pageSize);
+
+  // 列表行
+  listEl.querySelectorAll('.session-row').forEach((el) => el.remove());
+  const tip = listEl.querySelector('.page-loading-tip');
+  for (const s of rows) {
+    const row = document.createElement('div');
+    row.className = 'session-row';
+    row.innerHTML = `
+      <span class="provider-icon ${s.provider.key}">${s.provider.label}</span>
+      <div class="session-main">
+        <div class="session-title">${s.title}</div>
+        <div class="session-meta"><span>${s.time}</span><span>${s.provider.key}</span></div>
+      </div>
+      <span class="msg-count">💬 ${s.messages}</span>
+      <span class="fav ${s.fav ? '' : 'off'}">★</span>`;
+    listEl.insertBefore(row, tip);
+  }
+
+  // 信息与页码
+  infoEl.innerHTML = `共 <b>${total}</b> 条 · <b>${pages}</b> 页 · 每页 ${pageSize} 条`;
+  const seq = pageSequence(pages, currentPage);
+  pagerEl.innerHTML = '';
+  const makeBtn = (label, opts = {}) => {
+    const btn = document.createElement('button');
+    btn.className = 'page-btn' + (opts.active ? ' active' : '') + (opts.arrow ? ' arrow' : '');
+    btn.textContent = label;
+    if (opts.disabled) btn.disabled = true;
+    if (opts.page && !opts.active) btn.onclick = () => goTo(opts.page);
+    pagerEl.appendChild(btn);
+  };
+  makeBtn('‹', { arrow: true, disabled: currentPage === 1, page: currentPage - 1 });
+  for (const p of seq) {
+    if (p === '…') {
+      const span = document.createElement('span');
+      span.className = 'ellipsis';
+      span.textContent = '…';
+      pagerEl.appendChild(span);
+    } else {
+      makeBtn(String(p), { active: p === currentPage, page: p });
+    }
+  }
+  makeBtn('›', { arrow: true, disabled: currentPage === pages, page: currentPage + 1 });
+
+  document.getElementById('jumpInput').max = pages;
+}
+
+// 翻页（模拟后端切片 150ms 延迟，展示加载态）
+function goTo(page, { instant = false } = {}) {
+  const pages = totalPages();
+  page = Math.min(Math.max(1, page), pages);
+  if (page === currentPage && instant) return;
+  const doRender = () => {
+    currentPage = page;
+    render();
+    listEl.classList.remove('loading');
+    listEl.scrollTop = 0;
+  };
+  if (instant) {
+    doRender();
+    return;
+  }
+  loadingText.textContent = `正在加载第 ${page} 页…`;
+  listEl.classList.add('loading');
+  setTimeout(doRender, 150);
+}
+
+document.getElementById('pager').addEventListener('click', () => {});
+document.getElementById('pageSizeSelect').onchange = (e) => {
+  pageSize = Number(e.target.value);
+  goTo(1, { instant: true });
+};
+document.getElementById('jumpInput').onkeydown = (e) => {
+  if (e.key === 'Enter') {
+    const v = Number(e.target.value);
+    if (Number.isFinite(v) && v >= 1) goTo(Math.floor(v));
+    e.target.value = '';
+    e.target.blur();
+  }
+};
+document.getElementById('searchInput').oninput = (e) => {
+  searchQuery = e.target.value;
+  goTo(1, { instant: true });
+};
+
+render();
+</script>
+</body>
+</html>
