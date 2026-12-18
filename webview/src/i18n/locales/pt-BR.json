@@ -125,6 +125,22 @@
     "currentModel": "Modelo atual: {{model}}",
     "noModelConfigured": "Nenhum modelo configurado",
     "removeAttachment": "Remover anexo",
+    "queueRecovery": {
+      "label": "Recuperação de fila",
+      "retrying": "Tentando backup novamente…",
+      "review": "{{count}} para revisar",
+      "error": "Mudanças da fila não estão com backup",
+      "retry": "Tentar backup novamente",
+      "available": "{{count}} não enviadas",
+      "restore": "Restaurar para a fila",
+      "discard": "Descartar backup",
+      "discardConfirm": "Todas as mensagens com backup, incluindo as aguardando revisão, serão descartadas. Não pode ser desfeito.",
+      "removeConfirm": "Remover esta mensagem da recuperação? Não pode ser desfeito.",
+      "uncertain": "Estado de envio incerto. Verifique o histórico antes de reenviar.",
+      "damaged": "Anexo indisponível. O backup foi mantido.",
+      "requeue": "Reenfileirar",
+      "remove": "Remover"
+    },
     "queue": {
       "sendNow": "Enviar agora",
       "sendNowLabel": "Enviar agora a mensagem na fila {{position}}",

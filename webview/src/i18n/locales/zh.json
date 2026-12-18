@@ -127,6 +127,22 @@
     "currentModel": "当前模型: {{model}}",
     "noModelConfigured": "未配置模型",
     "removeAttachment": "移除附件",
+    "queueRecovery": {
+      "label": "队列恢复",
+      "retrying": "正在重试备份…",
+      "review": "{{count}} 条消息需要核对",
+      "error": "队列变更尚未备份",
+      "retry": "重试备份",
+      "available": "上次有 {{count}} 条未发送",
+      "restore": "恢复到队列",
+      "discard": "丢弃备份",
+      "discardConfirm": "备份中的所有消息都将被丢弃，包括待核对的消息。丢弃后无法找回。",
+      "removeConfirm": "移除后将无法从备份恢复这条消息。确定移除吗？",
+      "uncertain": "发送状态待确认，请先核对历史",
+      "damaged": "附件不可用，原备份已保留",
+      "requeue": "重新入队",
+      "remove": "移除"
+    },
     "queue": {
       "sendNow": "立即发送",
       "sendNowLabel": "立即发送排队消息 {{position}}",

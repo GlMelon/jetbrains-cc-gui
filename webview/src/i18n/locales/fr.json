@@ -125,6 +125,22 @@
     "currentModel": "Modèle actuel : {{model}}",
     "noModelConfigured": "Aucun modèle configuré",
     "removeAttachment": "Supprimer la pièce jointe",
+    "queueRecovery": {
+      "label": "Récupération de file",
+      "retrying": "Nouvelle tentative de sauvegarde…",
+      "review": "{{count}} à vérifier",
+      "error": "Les changements de file ne sont pas sauvegardés",
+      "retry": "Réessayer la sauvegarde",
+      "available": "{{count}} non envoyés",
+      "restore": "Restaurer dans la file",
+      "discard": "Abandonner la sauvegarde",
+      "discardConfirm": "Tous les messages sauvegardés, y compris ceux en attente de vérification, seront abandonnés. Action irréversible.",
+      "removeConfirm": "Retirer ce message de la récupération ? Action irréversible.",
+      "uncertain": "Envoi incertain. Vérifiez l’historique avant de renvoyer.",
+      "damaged": "Pièce jointe indisponible. La sauvegarde est conservée.",
+      "requeue": "Remettre en file",
+      "remove": "Retirer"
+    },
     "queue": {
       "sendNow": "Envoyer maintenant",
       "sendNowLabel": "Envoyer maintenant le message en file {{position}}",

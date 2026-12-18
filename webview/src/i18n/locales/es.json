@@ -125,6 +125,22 @@
     "currentModel": "Modelo actual: {{model}}",
     "noModelConfigured": "Sin modelo configurado",
     "removeAttachment": "Eliminar adjunto",
+    "queueRecovery": {
+      "label": "Recuperación de cola",
+      "retrying": "Reintentando copia…",
+      "review": "{{count}} por revisar",
+      "error": "Los cambios de la cola no están respaldados",
+      "retry": "Reintentar copia",
+      "available": "{{count}} sin enviar",
+      "restore": "Restaurar a la cola",
+      "discard": "Descartar copia",
+      "discardConfirm": "Se descartarán todos los mensajes respaldados, incluidos los pendientes de revisión. No se puede deshacer.",
+      "removeConfirm": "¿Quitar este mensaje de la recuperación? No se puede deshacer.",
+      "uncertain": "Estado de envío incierto. Revisa el historial antes de reenviar.",
+      "damaged": "Adjunto no disponible. La copia se conserva.",
+      "requeue": "Volver a encolar",
+      "remove": "Quitar"
+    },
     "queue": {
       "sendNow": "Enviar ahora",
       "sendNowLabel": "Enviar ahora el mensaje en cola {{position}}",

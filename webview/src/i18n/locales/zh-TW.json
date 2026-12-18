@@ -124,6 +124,22 @@
     "currentModel": "目前模型: {{model}}",
     "noModelConfigured": "未設定模型",
     "removeAttachment": "移除附件",
+    "queueRecovery": {
+      "label": "佇列恢復",
+      "retrying": "正在重試備份…",
+      "review": "{{count}} 條訊息需要核對",
+      "error": "佇列變更尚未備份",
+      "retry": "重試備份",
+      "available": "上次有 {{count}} 條未發送",
+      "restore": "恢復到佇列",
+      "discard": "丟棄備份",
+      "discardConfirm": "備份中的所有訊息都將被丟棄，包括待核對的訊息。丟棄後無法找回。",
+      "removeConfirm": "移除後將無法從備份恢復這條訊息。確定移除嗎？",
+      "uncertain": "發送狀態待確認，請先核對歷史",
+      "damaged": "附件不可用，原備份已保留",
+      "requeue": "重新入隊",
+      "remove": "移除"
+    },
     "queue": {
       "sendNow": "立即發送",
       "sendNowLabel": "立即發送排隊訊息 {{position}}",

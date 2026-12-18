@@ -125,6 +125,22 @@
     "currentModel": "現在のモデル: {{model}}",
     "noModelConfigured": "モデルが未設定です",
     "removeAttachment": "添付ファイルを削除",
+    "queueRecovery": {
+      "label": "キュー復元",
+      "retrying": "バックアップを再試行中…",
+      "review": "{{count}} 件を確認が必要",
+      "error": "キューの変更がバックアップされていません",
+      "retry": "バックアップを再試行",
+      "available": "未送信 {{count}} 件",
+      "restore": "キューに復元",
+      "discard": "バックアップを破棄",
+      "discardConfirm": "確認待ちを含むバックアップ済みメッセージがすべて破棄されます。元に戻せません。",
+      "removeConfirm": "このメッセージを復元対象から削除しますか？元に戻せません。",
+      "uncertain": "送信状態が不明です。再送前に履歴を確認してください。",
+      "damaged": "添付ファイルが利用できません。バックアップは保持されています。",
+      "requeue": "再キュー",
+      "remove": "削除"
+    },
     "queue": {
       "sendNow": "今すぐ送信",
       "sendNowLabel": "キューのメッセージ {{position}} を今すぐ送信",
