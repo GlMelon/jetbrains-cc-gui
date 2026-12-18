@@ -2,7 +2,16 @@ import { sendAction } from '../bridge/typed';
 import { UPSTREAM } from '../generated/protocol';
 import { useEffect } from 'react';
 
+/** Session rows per history page; the backend clamps to its own maximum. */
+export const HISTORY_PAGE_SIZE = 100;
 
+/**
+ * Requests one history page. The backend slices its (cached) provider
+ * session-metadata JSON, so only the requested slice travels to the webview.
+ */
+export function requestHistoryPage(provider: string, offset: number, pageSize: number = HISTORY_PAGE_SIZE): void {
+  sendAction(UPSTREAM.LOAD_HISTORY_PAGE, JSON.stringify({ provider, offset, pageSize }));
+}
 
 export function useHistoryLoader(options: { currentView: 'chat' | 'history' | 'settings'; currentProvider: string }): void {
   const { currentView, currentProvider } = options;
@@ -18,7 +27,7 @@ export function useHistoryLoader(options: { currentView: 'chat' | 'history' | 's
 
     const requestHistoryData = () => {
       if (window.sendToJava) {
-        sendAction(UPSTREAM.LOAD_HISTORY_DATA, currentProvider);
+        requestHistoryPage(currentProvider, 0);
       } else {
         historyRetryCount++;
         if (historyRetryCount < MAX_HISTORY_RETRIES) {

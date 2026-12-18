@@ -258,6 +258,8 @@ export interface HistoryData {
   total?: number;
   favorites?: Record<string, { favoritedAt: number }>;
   capabilities?: HistoryCapabilitiesPayloadWire;
+  /** Paged loading: more pages remain behind the loaded prefix. */
+  hasMore?: boolean;
 }
 
 // File changes types

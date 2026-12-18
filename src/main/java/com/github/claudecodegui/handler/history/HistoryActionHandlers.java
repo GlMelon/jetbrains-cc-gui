@@ -78,6 +78,18 @@ public class HistoryActionHandlers implements HistoryRefreshService, Disposable 
                 AppExecutorUtil.getAppExecutorService());
     }
 
+    /**
+     * Paged history list request. The payload carries the provider when the
+     * webview knows it; otherwise the active provider snapshot is used. Runs
+     * async like {@link #handleLoadHistoryData} since the first page may hit
+     * provider storage before the adapter cache warms up.
+     */
+    public void handleLoadHistoryPage(String payload) {
+        String providerSnapshot = currentProvider;
+        CompletableFuture.runAsync(() -> historyWorkflowService.loadPage(payload, providerSnapshot),
+                AppExecutorUtil.getAppExecutorService());
+    }
+
     public void handleLoadSession(String content) {
         LOG.debug("[HistoryHandler] 处理: load_session");
         historyMessageInjector.handleLoadSession(content, currentProvider, sessionLoadCallback);

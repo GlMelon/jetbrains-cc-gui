@@ -66,6 +66,8 @@ interface HistoryViewProps {
   onUpdateTitle: (sessionId: string, newTitle: string) => void; // Update title callback
   onRegenerateTitle?: (sessionId: string, provider?: string) => void; // Regenerate AI title callback
   onConvertToCliSession: (sessionId: string) => void; // Convert sidechain session to CLI session callback
+  /** Infinite-scroll prefetch: requests the next page with the loaded count as offset. */
+  onLoadMore?: (loadedCount: number) => void;
 }
 
 const getComparableTimestamp = (timestamp: string | undefined) => {
@@ -111,7 +113,7 @@ const deduplicateHistorySessions = (sessions: HistorySessionSummary[]) => {
   return Array.from(deduplicated.values());
 };
 
-const HistoryView = ({ historyData, currentProvider, currentSessionId, onLoadSession, onDeleteSession, onDeleteSessions, onArchiveSessions, onExportSession, onPrintSessionPdf, onToggleFavorite, onUpdateTitle, onRegenerateTitle, onConvertToCliSession }: HistoryViewProps) => {
+const HistoryView = ({ historyData, currentProvider, currentSessionId, onLoadSession, onDeleteSession, onDeleteSessions, onArchiveSessions, onExportSession, onPrintSessionPdf, onToggleFavorite, onUpdateTitle, onRegenerateTitle, onConvertToCliSession, onLoadMore }: HistoryViewProps) => {
   const { t } = useTranslation();
   const [viewportHeight, setViewportHeight] = useState(() => window.innerHeight || 600);
   const [deletingSessionId, setDeletingSessionId] = useState<string | null>(null); // Session ID pending deletion
@@ -196,6 +198,27 @@ const HistoryView = ({ historyData, currentProvider, currentSessionId, onLoadSes
     // Merge: favorited first, unfavorited after
     return [...favorited, ...unfavorited];
   }, [historyData?.sessions, searchQuery]);
+
+  // ── Infinite-scroll prefetch (paged history) ──
+  // A single in-flight page request; the guard clears when the loaded row
+  // count changes (page arrived) or hasMore flips off (end of the list).
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const prevLoadedCountRef = useRef(historyData?.sessions?.length ?? 0);
+  useEffect(() => {
+    const loadedCount = historyData?.sessions?.length ?? 0;
+    if (isLoadingMore && loadedCount !== prevLoadedCountRef.current) {
+      setIsLoadingMore(false);
+    }
+    prevLoadedCountRef.current = loadedCount;
+  }, [historyData?.sessions?.length, isLoadingMore]);
+
+  const handleNearBottom = useCallback(() => {
+    if (!onLoadMore || !historyData?.hasMore || isLoadingMore) {
+      return;
+    }
+    setIsLoadingMore(true);
+    onLoadMore(historyData?.sessions?.length ?? 0);
+  }, [onLoadMore, historyData?.hasMore, historyData?.sessions?.length, isLoadingMore]);
 
   const infoBar = !historyData
     ? ''
@@ -572,6 +595,7 @@ const HistoryView = ({ historyData, currentProvider, currentSessionId, onLoadSes
             renderItem={renderHistoryItem}
             getItemKey={(session) => `${session.sessionId}-${session.lastTimestamp ?? '0'}`}
             className="messages-container"
+            onNearBottom={handleNearBottom}
           />
         ) : (
           renderEmptyState()

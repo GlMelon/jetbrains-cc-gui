@@ -16,6 +16,13 @@ interface VirtualListProps<T> {
   renderItem: (item: T, index: number) => ReactNode;
   getItemKey?: (item: T, index: number) => React.Key;
   className?: string;
+  /**
+   * Infinite-scroll prefetch: fired when the viewport comes within
+   * {@link nearBottomThreshold}px of the list bottom. Fires once per approach;
+   * it re-arms only after the user scrolls back up past the threshold.
+   */
+  onNearBottom?: () => void;
+  nearBottomThreshold?: number;
 }
 
 const VirtualList = <T,>({
@@ -26,9 +33,12 @@ const VirtualList = <T,>({
   renderItem,
   getItemKey,
   className,
+  onNearBottom,
+  nearBottomThreshold = 600,
 }: VirtualListProps<T>) => {
   const [scrollTop, setScrollTop] = useState(0);
   const rafRef = useRef<number | null>(null);
+  const nearBottomFiredRef = useRef(false);
 
   const handleScroll = useCallback((event: UIEvent<HTMLDivElement>) => {
     const target = event.currentTarget;
@@ -38,8 +48,18 @@ const VirtualList = <T,>({
 
     rafRef.current = requestAnimationFrame(() => {
       setScrollTop(target.scrollTop);
+      if (onNearBottom) {
+        const nearBottom =
+          target.scrollTop + target.clientHeight >= target.scrollHeight - nearBottomThreshold;
+        if (nearBottom && !nearBottomFiredRef.current) {
+          nearBottomFiredRef.current = true;
+          onNearBottom();
+        } else if (!nearBottom) {
+          nearBottomFiredRef.current = false;
+        }
+      }
     });
-  }, []);
+  }, [onNearBottom, nearBottomThreshold]);
 
   useEffect(() => {
     return () => {

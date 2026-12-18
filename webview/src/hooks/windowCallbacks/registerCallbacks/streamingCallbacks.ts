@@ -17,6 +17,7 @@ import { parseSequence } from '../parseSequence';
 import { getStreamEndHandlingMode } from '../messageSync';
 import { clearStreamScopeState, consumeScopedPendingUpdate, getActiveStreamScopeKey, getOrCreateStreamScopeState, getStreamScopeKey, getScopeLastActivityAt, markScopeActivity, setActiveStreamScopeKey } from '../streamScopeState';
 import { registerLegacyAlias } from '../../../bridge';
+import { HISTORY_PAGE_SIZE } from '../../useHistoryLoader';
 
 /**
  * Scans assistant messages containing tool_use blocks and returns IDs that have
@@ -703,9 +704,12 @@ export function registerStreamingCallbacks(options: UseWindowCallbacksOptions): 
 
     // §问题2b 修复:turn 结束后刷新历史列表,新会话立即可见(跨 provider 统一缺陷)。
     // 历史列表纯 pull 驱动,此前只在切 tab/手动按钮/conversion 时拉取,用户新建会话后不刷新
-    // (OpenCode 用户倾向留在 chat 视图更易暴露,需重启插件才出现)。LOAD_HISTORY_DATA 走缓存
+    // (OpenCode 用户倾向留在 chat 视图更易暴露,需重启插件才出现)。分页首页请求走缓存
     // (Claude/Codex)/直读 SQLite(OpenCode),开销小;幂等守卫保证只 pull 一次/turn。
-    sendAction(UPSTREAM.LOAD_HISTORY_DATA, options.currentProviderRef.current);
+    sendAction(
+      UPSTREAM.LOAD_HISTORY_PAGE,
+      JSON.stringify({ provider: options.currentProviderRef.current, offset: 0, pageSize: HISTORY_PAGE_SIZE }),
+    );
 
     if (handlingMode === 'minimal') {
       if (typeof window.__cancelPendingUpdateMessages === 'function') {

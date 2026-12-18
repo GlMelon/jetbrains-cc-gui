@@ -13,6 +13,7 @@ import {
   useWindowCallbacks,
   useRewindHandlers,
   useHistoryLoader,
+  requestHistoryPage,
   useMessageQueue,
   useThemeInit,
   useContextActions,
@@ -639,6 +640,12 @@ const App = () => {
     }
   }, [messageQueue, reorderMessage, loading, interruptSession]);
 
+  // Infinite-scroll prefetch for the paged history list: the loaded row count
+  // is the backend slice offset for the next page.
+  const handleLoadMoreHistory = useCallback((loadedCount: number) => {
+    requestHistoryPage(currentProvider, loadedCount);
+  }, [currentProvider]);
+
   // ── Chat-view computations (stage 5 of TASK-P1-01) ──
   const {
     findToolResult,
@@ -866,6 +873,7 @@ const App = () => {
               onUpdateTitle={updateHistoryTitle}
               onRegenerateTitle={regenerateHistoryTitle}
               onConvertToCliSession={convertToCliSession}
+              onLoadMore={handleLoadMoreHistory}
             />
           </AnimatedView>
         )}

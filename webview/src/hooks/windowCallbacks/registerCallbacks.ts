@@ -37,6 +37,7 @@ import { registerSessionCallbacks } from './registerCallbacks/sessionCallbacks';
 import { registerUsageModeCallbacks } from './registerCallbacks/usageModeCallbacks';
 import { registerPermissionCallbacks } from './registerCallbacks/permissionCallbacks';
 import { registerAgentAndSelectionCallbacks } from './registerCallbacks/agentCallbacks';
+import { registerHistoryPageCallbacks } from './registerCallbacks/historyPageCallbacks';
 import { bridgeHub } from '../../bridge';
 import { clearAllStreamScopeStates } from './streamScopeState';
 
@@ -142,6 +143,7 @@ export function registerWindowCallbacks(
   registerUsageModeCallbacks(options);
   registerPermissionCallbacks(options);
   registerAgentAndSelectionCallbacks(options);
+  registerHistoryPageCallbacks(options);
 
   window.onSubagentHistoryChunk = appendSubagentHistoryChunk;
 

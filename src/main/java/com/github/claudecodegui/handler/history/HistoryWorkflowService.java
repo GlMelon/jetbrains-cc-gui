@@ -2,8 +2,12 @@ package com.github.claudecodegui.handler.history;
 
 import com.github.claudecodegui.handler.NodeJsServiceCaller;
 import com.github.claudecodegui.handler.core.HandlerContext;
+import com.github.claudecodegui.protocol.DownstreamEvent;
 import com.github.claudecodegui.session.SessionCapabilityMetadataStore;
 import com.github.claudecodegui.util.AttachmentStorageService;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.intellij.openapi.diagnostic.Logger;
 
 import java.io.IOException;
@@ -227,6 +231,88 @@ class HistoryWorkflowService {
             return projectPathSupplier.get();
         }
         return projectPathResolver.resolve(context);
+    }
+
+    // ── Paged history list (shared slice path for every provider) ──
+
+    /**
+     * Loads one page of the history session list. The provider adapter still
+     * serves its full (cached) session-metadata JSON; only the requested slice
+     * is dispatched to the webview so a large history never travels or parses
+     * as one blob. {@code fallbackProvider} substitutes a payload without one.
+     */
+    void loadPage(String payloadJson, String fallbackProvider) {
+        HistoryListPageRequest request = HistoryListPageRequest.parse(payloadJson);
+        String provider = request.provider() != null ? request.provider() : fallbackProvider;
+        try {
+            String projectPath = resolveProjectPath();
+            if (projectPath == null) {
+                LOG.warn("[HistoryHandler] Project base path is null");
+                dispatchPageError(provider, "Project base path is null");
+                return;
+            }
+            HistoryProviderAdapter adapter = providerRegistry.adapter(provider);
+            LOG.debug("[HistoryHandler] history page request: provider=" + adapter.provider().value()
+                    + " offset=" + request.offset() + " pageSize=" + request.pageSize());
+            String historyJson = adapter.loadSessionsJson(projectPath);
+            HistoryCapabilities capabilities = HistoryCapabilities.from(adapter);
+            String enhancedJson = sessionsJsonEnhancer.enhance(adapter.provider().value(), historyJson, capabilities);
+            String pageJson = buildPagePayload(adapter.provider().value(), enhancedJson, request);
+            context.dispatchEvent(DownstreamEvent.HISTORY_PAGE_INFO.value(), pageJson);
+        } catch (Exception e) {
+            LOG.error("[HistoryHandler] Failed to load history page: " + e.getMessage(), e);
+            dispatchPageError(provider, e.getMessage());
+        }
+    }
+
+    private void dispatchPageError(String provider, String message) {
+        JsonObject payload = new JsonObject();
+        payload.addProperty("provider", provider);
+        payload.addProperty("error", message != null ? message : "unknown error");
+        context.dispatchEvent(DownstreamEvent.HISTORY_PAGE_ERROR.value(), payload.toString());
+    }
+
+    /**
+     * Slices the enhanced sessions JSON into one page payload. Static and pure
+     * so the offset/hasMore contract stays unit-testable without a live
+     * registry. Page-independent metadata (favorites, capabilities) only rides
+     * on the first page; later pages merge into state that already holds it.
+     */
+    static String buildPagePayload(String provider, String enhancedJson, HistoryListPageRequest request) {
+        JsonObject payload = new JsonObject();
+        payload.addProperty("provider", provider);
+        payload.addProperty("offset", request.offset());
+        JsonArray pageSessions = new JsonArray();
+        int total = 0;
+        JsonObject root = JsonParser.parseString(enhancedJson).getAsJsonObject();
+        if (root.has("sessions") && root.get("sessions").isJsonArray()) {
+            JsonArray all = root.getAsJsonArray("sessions");
+            total = all.size();
+            int from = Math.min(request.offset(), total);
+            int to = Math.min(from + request.pageSize(), total);
+            for (int i = from; i < to; i++) {
+                pageSessions.add(all.get(i));
+            }
+        }
+        payload.add("sessions", pageSessions);
+        payload.addProperty("total", total);
+        payload.addProperty("hasMore", request.offset() + pageSessions.size() < total);
+        if (request.offset() > 0) {
+            payload.addProperty("success", true);
+            return payload.toString();
+        }
+        if (root.has("success") && root.get("success").isJsonPrimitive()) {
+            payload.addProperty("success", root.get("success").getAsBoolean());
+        } else {
+            payload.addProperty("success", true);
+        }
+        if (root.has("favorites")) {
+            payload.add("favorites", root.get("favorites"));
+        }
+        if (root.has("capabilities")) {
+            payload.add("capabilities", root.get("capabilities"));
+        }
+        return payload.toString();
     }
 
     private void cleanupSessionMetadata(String provider, String sessionId) {

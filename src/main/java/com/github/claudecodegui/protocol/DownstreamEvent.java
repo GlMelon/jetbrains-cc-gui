@@ -164,6 +164,8 @@ public enum DownstreamEvent implements ProtocolValue {
     // ── History ──
     HISTORY_EXPORT_DATA("history.export_data"),
     HISTORY_ARCHIVE_RESULT("history.archive_result"),
+    HISTORY_PAGE_INFO("history.page.info"),
+    HISTORY_PAGE_ERROR("history.page.error"),
     HISTORY_CODEX_PAGE_INFO("history.codex.page.info"),
     HISTORY_CODEX_PAGE_ERROR("history.codex.page.error"),
 

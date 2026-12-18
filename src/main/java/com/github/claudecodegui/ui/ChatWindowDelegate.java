@@ -708,6 +708,7 @@ nodeService.setSessionId(sessionId);
         historyHandlers.setSessionLoadCallback((sessionId, projectPath, provider) ->
             host.getSessionLifecycleManager().loadHistorySession(sessionId, projectPath, provider));
         typedHandlers.add(new LoadHistoryDataActionHandler(historyHandlers));
+        typedHandlers.add(new LoadHistoryPageActionHandler(historyHandlers));
         typedHandlers.add(new LoadSessionActionHandler(historyHandlers));
         typedHandlers.add(new LoadCodexHistoryPageActionHandler());
         typedHandlers.add(new DeleteSessionActionHandler(historyHandlers));
