@@ -5,6 +5,9 @@
 
 import { PERMISSION_MODE } from '../../generated/protocol';
 import type { PermissionMode, ReasoningEffort } from '../../generated/protocol';
+import type { QueueRecoveryState } from '../../hooks/useMessageQueue';
+
+export type { QueueRecoveryState };
 
 // ============================================================
 // Core Entity Types
@@ -642,6 +645,8 @@ export interface ChatInputBoxProps {
 
   /** Message queue items */
   messageQueue?: QueuedMessage[];
+  /** Host-backed queue backup state; renders the recovery notice when present */
+  queueRecovery?: QueueRecoveryState;
   /** Remove message from queue callback */
   onRemoveFromQueue?: (id: string) => void;
   /** Send the selected queued message now, interrupting any active turn */

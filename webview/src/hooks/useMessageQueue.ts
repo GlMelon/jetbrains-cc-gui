@@ -1,5 +1,8 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import type { Attachment } from '../components/ChatInputBox/types';
+import { useQueueRecovery } from './useQueueRecovery';
+import type { QueueRecoveryScope } from './useQueueRecovery';
+import type { QueueBackup, QueueRecoveryReply } from './queueRecoveryBridge';
 
 export interface QueuedMessage {
   id: string;
@@ -13,6 +16,19 @@ export interface UseMessageQueueOptions {
   isLoading: boolean;
   /** Callback to execute a message */
   onExecute: (content: string, attachments?: Attachment[]) => void;
+  /** Host-backed queue backup scope; omit to run without recovery */
+  recoveryScope?: QueueRecoveryScope;
+}
+
+export interface QueueRecoveryState {
+  status: 'saving' | 'saved' | 'error' | 'unbound';
+  candidates: QueueBackup[];
+  busy: boolean;
+  writeFailed: boolean;
+  unconfirmed?: boolean;
+  retry: () => void;
+  restore: (owner?: string, itemId?: string) => Promise<QueueRecoveryReply>;
+  discard: (owner?: string, itemId?: string) => Promise<void>;
 }
 
 export interface UseMessageQueueReturn {
@@ -28,6 +44,8 @@ export interface UseMessageQueueReturn {
   reorder: (orderedIds: string[]) => void;
   /** Whether queue has items */
   hasQueuedMessages: boolean;
+  /** Host-backed backup state and recovery actions */
+  recovery: QueueRecoveryState;
 }
 
 /**
@@ -37,8 +55,12 @@ export interface UseMessageQueueReturn {
 export function useMessageQueue({
   isLoading,
   onExecute,
+  recoveryScope,
 }: UseMessageQueueOptions): UseMessageQueueReturn {
   const [queue, setQueue] = useState<QueuedMessage[]>([]);
+  const backend = useQueueRecovery(recoveryScope);
+  const { enabled: recoveryEnabled, ready: recoveryReady, status: recoveryStatus,
+    generation: recoveryGeneration, request: recoveryRequest } = backend;
 
   // Generate unique ID
   const generateId = useCallback(() => {
@@ -89,20 +111,69 @@ export function useMessageQueue({
     });
   }, []);
 
+  // ── Host-backed queue backup ──
+  // Every committed queue state is snapshotted (revision fencing lives in the
+  // backend chain); dispatch marks the row so a closed IDE cannot re-queue it.
+  const save = useCallback((items: QueuedMessage[]) => {
+    if (!recoveryEnabled || !recoveryReady) return;
+    void recoveryRequest('write', items).catch(() => {});
+  }, [recoveryEnabled, recoveryReady, recoveryRequest]);
+
+  const prevSavedQueueRef = useRef<QueuedMessage[] | null>(null);
+  useEffect(() => {
+    if (!recoveryEnabled || recoveryScope?.transitioning) return;
+    if (prevSavedQueueRef.current === queue) return;
+    prevSavedQueueRef.current = queue;
+    save(queue);
+  }, [queue, save, recoveryEnabled, recoveryScope?.transitioning]);
+
+  const restore = useCallback(async (owner?: string, itemId?: string) => {
+    const reply = await recoveryRequest('restore', queue, owner ? [owner] : undefined, itemId);
+    const items = reply.items ?? [];
+    if (items.length > 0) {
+      setQueue(prev => [...prev, ...items]);
+    }
+    return reply;
+  }, [recoveryRequest, queue]);
+
+  const discard = useCallback(async (owner?: string, itemId?: string) => {
+    await recoveryRequest('discard', undefined, owner ? [owner] : undefined, itemId);
+  }, [recoveryRequest]);
+
+  const recovery: QueueRecoveryState = {
+    status: recoveryEnabled ? recoveryStatus : 'unbound',
+    candidates: backend.candidates,
+    busy: recoveryStatus === 'saving',
+    writeFailed: backend.writeFailed,
+    unconfirmed: false,
+    retry: backend.retry,
+    restore,
+    discard,
+  };
+
   // Auto-execute next message whenever the chat is idle. Dequeue and execute
   // must stay atomic inside this effect: deferring the execution behind a
   // timer let the very next re-render (the dequeue's own state update) run
   // effect cleanup, cancel the timer, and silently drop the already-dequeued
   // message. Checking "idle && non-empty" instead of a loading transition also
   // covers messages enqueued while `isLoading` was already flipping to false.
+  // With recovery enabled, dispatch waits for the backup binding so the first
+  // send is always backed up; a failed backend degrades to dispatch-only.
   useEffect(() => {
     if (isLoading || queue.length === 0) {
       return;
     }
+    if (recoveryEnabled && !recoveryReady && recoveryStatus !== 'error') {
+      return;
+    }
     const nextMessage = queue[0];
     setQueue(prev => prev.slice(1));
+    if (recoveryEnabled && recoveryReady) {
+      void recoveryRequest('markDispatch', undefined, undefined, nextMessage.id).catch(() => {});
+    }
     onExecute(nextMessage.content, nextMessage.attachments);
-  }, [isLoading, queue, onExecute]);
+  }, [isLoading, queue, onExecute, recoveryEnabled, recoveryReady, recoveryStatus,
+    recoveryGeneration, recoveryRequest]);
 
   return {
     queue,
@@ -111,5 +182,6 @@ export function useMessageQueue({
     clearQueue,
     reorder,
     hasQueuedMessages: queue.length > 0,
+    recovery,
   };
 }

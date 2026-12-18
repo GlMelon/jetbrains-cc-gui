@@ -111,6 +111,7 @@ export const ChatInputBox = memo(forwardRef<ChatInputBoxHandle, ChatInputBoxProp
       onToggleStatusPanel,
       addToast,
       messageQueue,
+      queueRecovery,
       onRemoveFromQueue,
       onSendFromQueue,
       onEditFromQueue,
@@ -637,6 +638,7 @@ export const ChatInputBox = memo(forwardRef<ChatInputBoxHandle, ChatInputBoxProp
           statusPanelExpanded={statusPanelExpanded}
           onToggleStatusPanel={onToggleStatusPanel}
           messageQueue={messageQueue}
+          queueRecovery={queueRecovery}
           onRemoveFromQueue={onRemoveFromQueue}
           onSendFromQueue={onSendFromQueue}
           onEditFromQueue={onEditFromQueue}

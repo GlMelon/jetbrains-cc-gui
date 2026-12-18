@@ -2,6 +2,7 @@ import { type RefObject, useCallback, useLayoutEffect, useMemo, useRef } from 'r
 import { useTranslation } from 'react-i18next';
 import { ChatInputBox } from './ChatInputBox';
 import type { Attachment, ChatInputBoxHandle } from './ChatInputBox/types';
+import type { QueueRecoveryState } from '../hooks/useMessageQueue';
 import { MessageAnchorRail } from './MessageAnchorRail';
 import { MessageList } from './MessageList';
 import { ScrollControl } from './ScrollControl';
@@ -93,6 +94,7 @@ subagentHistoryCtxValue: Record<string, SubagentHistoryResponse>;
 
   // Message queue
   messageQueue: MessageQueueValue;
+  queueRecovery?: QueueRecoveryState;
   onRemoveFromQueue: (id: string) => void;
   onSendFromQueue?: (id: string) => void;
   onEditFromQueue?: (id: string) => void;
@@ -145,6 +147,7 @@ export const ChatScreen = ({
   sessionThinkingAvailable,
   avatarConfig,
   messageQueue,
+  queueRecovery,
   onRemoveFromQueue,
   onSendFromQueue,
   onEditFromQueue,
@@ -428,6 +431,7 @@ export const ChatScreen = ({
           }}
           addToast={addToast}
           messageQueue={messageQueue}
+          queueRecovery={queueRecovery}
           onRemoveFromQueue={onRemoveFromQueue}
           onSendFromQueue={onSendFromQueue}
           onEditFromQueue={onEditFromQueue}

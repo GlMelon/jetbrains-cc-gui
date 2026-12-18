@@ -579,7 +579,14 @@ const App = () => {
     dequeue: dequeueMessage,
     clearQueue: clearQueuedMessages,
     reorder: reorderMessage,
-  } = useMessageQueue({ isLoading: loading, onExecute: executeMessage });
+    recovery: queueRecovery,
+  } = useMessageQueue({
+    isLoading: loading,
+    onExecute: executeMessage,
+    // Session transitions already clear the queue and bump the session id, so
+    // the scope change alone re-binds the backup to the reopened session.
+    recoveryScope: { provider: currentProvider, sessionId: currentSessionId ?? null, transitioning: false },
+  });
   clearQueuedMessagesRef.current = clearQueuedMessages;
 
   // handleSubmit with queue support (local slash commands bypass the loading queue)
@@ -851,6 +858,7 @@ const App = () => {
                 sessionThinkingAvailable={sessionCapabilities.data?.thinkingAvailable ?? undefined}
                 avatarConfig={avatarConfig}
                 messageQueue={messageQueue}
+                queueRecovery={queueRecovery}
                 onRemoveFromQueue={dequeueMessage}
                 onSendFromQueue={handleSendQueuedMessage}
                 onEditFromQueue={handleEditQueuedMessage}

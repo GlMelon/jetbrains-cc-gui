@@ -1,8 +1,9 @@
 import { memo } from 'react';
-import type { Attachment, SelectedAgent, QueuedMessage } from './types.js';
+import type { Attachment, SelectedAgent, QueuedMessage, QueueRecoveryState } from './types.js';
 import { AttachmentList } from './AttachmentList.js';
 import { ContextBar } from './ContextBar.js';
 import { MessageQueue } from './MessageQueue.js';
+import { QueueRecoveryNotice } from '../QueueRecoveryNotice.js';
 
 export const ChatInputBoxHeader = memo(function ChatInputBoxHeader({
   currentProvider,
@@ -24,6 +25,7 @@ export const ChatInputBoxHeader = memo(function ChatInputBoxHeader({
   statusPanelExpanded,
   onToggleStatusPanel,
   messageQueue,
+  queueRecovery,
   onRemoveFromQueue,
   onSendFromQueue,
   onEditFromQueue,
@@ -51,6 +53,7 @@ export const ChatInputBoxHeader = memo(function ChatInputBoxHeader({
   statusPanelExpanded: boolean;
   onToggleStatusPanel?: () => void;
   messageQueue?: QueuedMessage[];
+  queueRecovery?: QueueRecoveryState;
   onRemoveFromQueue?: (id: string) => void;
   onSendFromQueue?: (id: string) => void;
   onEditFromQueue?: (id: string) => void;
@@ -62,6 +65,7 @@ export const ChatInputBoxHeader = memo(function ChatInputBoxHeader({
   return (
     <>
       {/* Message queue */}
+      {queueRecovery && <QueueRecoveryNotice recovery={queueRecovery} />}
       {messageQueue && messageQueue.length > 0 && (
         <MessageQueue
           queue={messageQueue}
