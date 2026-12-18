@@ -259,6 +259,7 @@ public enum UpstreamAction implements ProtocolValue {
     LOAD_SESSION("load_session"),
     DELETE_SESSION("delete_session"),
     DELETE_SESSIONS("delete_sessions"),
+    QUEUE_RECOVERY("queue_recovery"),
     ARCHIVE_SESSIONS("archive_sessions"),
     EXPORT_SESSION("export_session"),
     PRINT_SESSION_PDF("print_session_pdf"),

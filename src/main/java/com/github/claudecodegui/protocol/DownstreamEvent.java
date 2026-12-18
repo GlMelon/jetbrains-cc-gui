@@ -169,6 +169,9 @@ public enum DownstreamEvent implements ProtocolValue {
     HISTORY_CODEX_PAGE_INFO("history.codex.page.info"),
     HISTORY_CODEX_PAGE_ERROR("history.codex.page.error"),
 
+    // ── Queue recovery ──
+    QUEUE_RECOVERY_RESPONSE("queue.recovery.response"),
+
     // ── Input History ──
     INPUT_HISTORY_LOADED("input_history.loaded"),
     INPUT_HISTORY_RECORDED("input_history.recorded"),

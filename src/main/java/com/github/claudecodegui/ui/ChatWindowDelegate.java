@@ -163,6 +163,7 @@ public class ChatWindowDelegate {
     private EnhancePromptActionHandler enhancePromptActionHandler;
     private PermissionActionHandlers permissionActionHandlers;
     private HistoryRefreshService historyRefreshService;
+    private com.github.claudecodegui.handler.queue.QueueRecoveryService queueRecoveryService;
     private TabAnswerStatus currentTabStatus = TabAnswerStatus.IDLE;
     private ProviderType currentTabProviderType = null;
 
@@ -710,6 +711,8 @@ nodeService.setSessionId(sessionId);
         typedHandlers.add(new LoadHistoryDataActionHandler(historyHandlers));
         typedHandlers.add(new LoadHistoryPageActionHandler(historyHandlers));
         typedHandlers.add(new LoadSessionActionHandler(historyHandlers));
+        queueRecoveryService = new com.github.claudecodegui.handler.queue.QueueRecoveryService(handlerContext);
+        typedHandlers.add(new com.github.claudecodegui.handler.queue.QueueRecoveryActionHandler(queueRecoveryService));
         typedHandlers.add(new LoadCodexHistoryPageActionHandler());
         typedHandlers.add(new DeleteSessionActionHandler(historyHandlers));
         typedHandlers.add(new DeleteSessionsActionHandler(historyHandlers));
@@ -1171,6 +1174,10 @@ nodeService.setSessionId(sessionId);
         if (historyRefreshService != null) {
             historyRefreshService.dispose();
             historyRefreshService = null;
+        }
+        if (queueRecoveryService != null) {
+            queueRecoveryService.dispose();
+            queueRecoveryService = null;
         }
     }
 }

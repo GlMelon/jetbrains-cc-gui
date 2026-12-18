@@ -2,6 +2,7 @@ package com.github.claudecodegui.handler.history;
 
 import com.github.claudecodegui.handler.NodeJsServiceCaller;
 import com.github.claudecodegui.handler.core.HandlerContext;
+import com.github.claudecodegui.handler.queue.QueueRecoveryService;
 import com.github.claudecodegui.protocol.DownstreamEvent;
 import com.github.claudecodegui.session.SessionCapabilityMetadataStore;
 import com.github.claudecodegui.util.AttachmentStorageService;
@@ -110,6 +111,9 @@ class HistoryWorkflowService {
             return HistoryDeleteResult.none();
         }
         HistoryDeleteResult result = deleteWithoutRefresh(provider, sessionId);
+        if (result.mainDeleted()) {
+            QueueRecoveryService.clearDeleted(resolveProjectPathQuietly(), provider, List.of(sessionId));
+        }
         clearCache(provider);
         refresh(provider);
         return result;
@@ -136,6 +140,9 @@ class HistoryWorkflowService {
         }
 
         clearCache(provider);
+        if (mainDeletedCount > 0) {
+            QueueRecoveryService.clearDeleted(resolveProjectPathQuietly(), provider, sessionIds);
+        }
         LOG.info("[HistoryHandler] Batch delete completed - Main files: " + mainDeletedCount + "/" + sessionIds.size()
                 + ", Agent files: " + agentFilesDeletedCount);
         refresh(provider);
@@ -231,6 +238,16 @@ class HistoryWorkflowService {
             return projectPathSupplier.get();
         }
         return projectPathResolver.resolve(context);
+    }
+
+    /** Best-effort project path for cleanup hooks; null lets the callee skip. */
+    private String resolveProjectPathQuietly() {
+        try {
+            return resolveProjectPath();
+        } catch (Exception e) {
+            LOG.warn("[HistoryHandler] Failed to resolve project path for cleanup: " + e.getMessage());
+            return null;
+        }
     }
 
     // ── Paged history list (shared slice path for every provider) ──
