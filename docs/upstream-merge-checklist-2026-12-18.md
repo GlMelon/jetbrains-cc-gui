@@ -23,8 +23,8 @@
 |---|---|---|---|---|---|---|---|---|
 | B1 | ⬜ | steer 排队消息注入运行 turn（务实版：本地长驻进程「预投递」语义） | `8d03f3b61` | 中 | 0.5–1 人日 spike（验证 `claude -p --input-format stream-json` 长驻进程 turn 中收到第二条 user 行的行为）+ 建议在 A3 之后 | 已评估：远程实现寄生本地已删除的 SDK daemon 架构，核心原语无对应物；远程后续打了 24+ 个修复 | — |
 | B2 | ⬜ | 历史 prompt 跨分页搜索导航 | `bc6d630b6` | 中高 | — | 已评估：前端 TurnDirectory 三件套可近原样搬；Java 落本地分页 service；涉及本地改动最密集的 `MessageList.tsx`（+783），冲突重排成本高 | — |
-| B3 | ⬜ | edit-group 同文件编辑合并为一行 | `bd10e4791` | 中 | — | 待分析（独立展示组件 285 行） | — |
-| B4 | ⬜ | Codex 历史列表预取 | `75b49ce73` | 低 | — | 待分析（240 行纯前端，重叠仅 5/8） | — |
+| B3 | ✅ | edit-group 同文件编辑合并为一行 | `bd10e4791` | 中 | — | **2026-12-18 对比分析：本地无此功能，已按本地组件重建**。本地 `EditToolGroupBlock`（409 行自研）与远程组件不同源（远程基座依赖本地不存在的 `EditDiffView`/`showMultiEditDiff`/折叠偏好工具），故不照搬 diff 而按本地结构实现 `buildEditRows` 分组模型（按文件路径保序聚合，additions/deletions 合计、状态聚合）。合并行展示「{{count}} 次编辑」+ 合计统计；diff 按钮走本地已有 `SHOW_EDITABLE_DIFF` typed action（多操作数组）替代远程的 `show_multi_edit_diff` 字符串协议，**零 Java/ai-bridge 改动**；单编辑行保留原 `SHOW_DIFF` 路径。header 计数改行数与列表一致；10 locale 补 `tools.editGroupEditCount`；3 个组件测试（合并/统计/批量 diff/refresh 去重）。**验证**：vitest 3/3、`tsc --noEmit`、`vite build` 通过。**核对提示**：一个 turn 内对同一文件多次 Edit → 列表合并为一行显示编辑次数与合计 +/- → 点 diff 按钮打开 IDEA 可交互批量 diff | `49a62fced` |
+| B4 | ⛔→并入三 | Codex 历史列表预取 | `75b49ce73` | 低 | — | **2026-12-18 对比分析：前置依赖不存在，不移植**。远程预取（滚动到列表末尾附近提前加载下一页）建立在远程「原生分页历史」底座上（`codex_native_list_threads_page` 游标协议 + count 队列 + 页超时）；本地 `useHistoryLoader` 仅 40 行——进入历史视图一次性 `LOAD_HISTORY_DATA` 全量加载，无分页、无游标，列表末尾即全部数据，预取无适用场景。**留档：未来若本地历史列表引入分页，可参考远程 `75b49ce73` + 其分页底座提交** | 无需 |
 
 ## 三、不移植项（防止后续误重做，留档）
 
