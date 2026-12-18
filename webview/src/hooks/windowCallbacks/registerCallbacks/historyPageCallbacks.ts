@@ -2,10 +2,10 @@
  * historyPageCallbacks.ts
  *
  * Subscribes to the paged history-list events (HISTORY_PAGE_INFO /
- * HISTORY_PAGE_ERROR). Pages merge into the shared historyData state:
- * offset 0 replaces the list (provider switch, post-turn refresh), later
- * pages append. Responses for a stale provider are dropped so a slow page
- * from a previously selected provider can never pollute the current list.
+ * HISTORY_PAGE_ERROR). The webview keeps only the requested page: each page
+ * response replaces the list wholesale (classic pager, no scroll append),
+ * while page-independent metadata (favorites, capabilities) is kept from the
+ * previous state when a later page omits it.
  */
 
 import { subscribeEvent } from '../../../bridge/typed';
@@ -17,7 +17,10 @@ interface HistoryPagePayloadWire {
   provider?: string;
   offset?: number;
   sessions?: HistorySessionSummary[];
+  /** Legacy field: total messages across the provider history. */
   total?: number;
+  /** Paged cursor: total session rows across every page. */
+  sessionCount?: number;
   hasMore?: boolean;
   success?: boolean;
   favorites?: HistoryData['favorites'];
@@ -26,30 +29,19 @@ interface HistoryPagePayloadWire {
 }
 
 /**
- * Pure page-merge contract shared with the unit tests. The first page
- * (offset 0) replaces the whole list and re-carries the page-independent
- * metadata (favorites, capabilities); later pages append and refresh the
- * paging cursor fields only.
+ * Pure page-merge contract shared with the unit tests. Every page replaces
+ * the session list; the offset is stored so the view can notice a first-page
+ * reload (e.g. the post-turn refresh) and snap its pager back to page 1.
  */
 export function mergeHistoryPage(prev: HistoryData | null, payload: HistoryPagePayloadWire): HistoryData {
-  const sessions = payload.sessions ?? [];
-  const offset = payload.offset ?? 0;
-  if (offset === 0) {
-    return {
-      success: payload.success ?? true,
-      sessions,
-      total: payload.total,
-      favorites: payload.favorites ?? prev?.favorites,
-      capabilities: payload.capabilities ?? prev?.capabilities,
-      hasMore: payload.hasMore ?? false,
-    };
-  }
-  const base = prev ?? { success: true };
   return {
-    ...base,
-    success: base.success ?? true,
-    sessions: [...(base.sessions ?? []), ...sessions],
-    total: payload.total ?? base.total,
+    success: payload.success ?? true,
+    sessions: payload.sessions ?? [],
+    total: payload.total,
+    sessionCount: payload.sessionCount,
+    offset: payload.offset ?? 0,
+    favorites: payload.favorites ?? prev?.favorites,
+    capabilities: payload.capabilities ?? prev?.capabilities,
     hasMore: payload.hasMore ?? false,
   };
 }
@@ -77,7 +69,7 @@ export function registerHistoryPageCallbacks(options: UseWindowCallbacksOptions)
     } catch {
       // Keep the default message for a malformed payload.
     }
-    // Keep whatever rows are already loaded; only flag the error and stop paging.
+    // Keep whatever page is already shown; only flag the error.
     setHistoryData((prev) => ({
       ...(prev ?? { success: false }),
       success: prev?.success ?? false,

@@ -4,7 +4,7 @@ export { useSessionManagement } from './useSessionManagement';
 export { useStreamingMessages } from './useStreamingMessages';
 export { useWindowCallbacks } from './useWindowCallbacks';
 export { useRewindHandlers } from './useRewindHandlers';
-export { useHistoryLoader, requestHistoryPage, HISTORY_PAGE_SIZE } from './useHistoryLoader';
+export { useHistoryLoader, requestHistoryPage } from './useHistoryLoader';
 export { useFileChanges } from './useFileChanges';
 export { useSubagents } from './useSubagents';
 export { useMessageQueue } from './useMessageQueue';

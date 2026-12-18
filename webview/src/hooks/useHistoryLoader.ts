@@ -1,9 +1,7 @@
 import { sendAction } from '../bridge/typed';
 import { UPSTREAM } from '../generated/protocol';
 import { useEffect } from 'react';
-
-/** Session rows per history page; the backend clamps to its own maximum. */
-export const HISTORY_PAGE_SIZE = 100;
+import { HISTORY_PAGE_SIZE } from '../utils/pagination';
 
 /**
  * Requests one history page. The backend slices its (cached) provider

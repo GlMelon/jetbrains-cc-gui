@@ -17,7 +17,7 @@ import { parseSequence } from '../parseSequence';
 import { getStreamEndHandlingMode } from '../messageSync';
 import { clearStreamScopeState, consumeScopedPendingUpdate, getActiveStreamScopeKey, getOrCreateStreamScopeState, getStreamScopeKey, getScopeLastActivityAt, markScopeActivity, setActiveStreamScopeKey } from '../streamScopeState';
 import { registerLegacyAlias } from '../../../bridge';
-import { HISTORY_PAGE_SIZE } from '../../useHistoryLoader';
+import { HISTORY_PAGE_SIZE } from '../../../utils/pagination';
 
 /**
  * Scans assistant messages containing tool_use blocks and returns IDs that have

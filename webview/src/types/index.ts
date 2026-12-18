@@ -260,6 +260,10 @@ export interface HistoryData {
   capabilities?: HistoryCapabilitiesPayloadWire;
   /** Paged loading: more pages remain behind the loaded prefix. */
   hasMore?: boolean;
+  /** Paged loading: backend slice offset this list was built from (0 = first page). */
+  offset?: number;
+  /** Paged loading: total session rows across every page (paging cursor). */
+  sessionCount?: number;
 }
 
 // File changes types

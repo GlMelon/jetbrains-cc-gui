@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { HistoryData, HistorySessionSummary } from '../../types';
 import VirtualList from './VirtualList';
+import { clampPage, HISTORY_PAGE_SIZES, HISTORY_PAGE_SIZE, pageSequence } from '../../utils/pagination';
 import { copyToClipboard } from '../../utils/copyUtils';
 import { HistoryListItem } from './HistoryListItem';
 import { HistoryFilters } from './HistoryFilters';
@@ -52,6 +53,85 @@ const EMPTY_HINT_STYLE: React.CSSProperties = {
   marginTop: '8px',
 };
 
+// ── History pager bar ──
+const PAGER_STYLE: React.CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: '10px',
+  padding: '8px 14px',
+  borderTop: '1px solid var(--border-primary)',
+  fontSize: '12px',
+  color: 'var(--text-secondary)',
+  flexWrap: 'wrap',
+};
+
+const PAGER_SUMMARY_STYLE: React.CSSProperties = {
+  whiteSpace: 'nowrap',
+};
+
+const PAGER_SIZE_STYLE: React.CSSProperties = {
+  whiteSpace: 'nowrap',
+};
+
+const PAGER_SELECT_STYLE: React.CSSProperties = {
+  background: 'var(--bg-secondary)',
+  color: 'var(--text-primary)',
+  border: '1px solid var(--border-primary)',
+  borderRadius: '4px',
+  padding: '3px 6px',
+  fontSize: '12px',
+};
+
+const PAGER_NAV_STYLE: React.CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: '4px',
+  marginLeft: 'auto',
+};
+
+const PAGER_NAV_BUTTON_STYLE: React.CSSProperties = {
+  minWidth: '26px',
+  height: '26px',
+  padding: '0 6px',
+  background: 'transparent',
+  color: 'var(--text-secondary)',
+  border: 'none',
+  borderRadius: '4px',
+  fontSize: '12px',
+  cursor: 'pointer',
+};
+
+const PAGER_PAGE_ACTIVE_STYLE: React.CSSProperties = {
+  ...PAGER_NAV_BUTTON_STYLE,
+  background: 'var(--accent-primary, #3574f0)',
+  color: '#ffffff',
+  fontWeight: 600,
+};
+
+const PAGER_GAP_STYLE: React.CSSProperties = {
+  color: 'var(--text-tertiary, #6f737a)',
+  padding: '0 2px',
+  userSelect: 'none',
+};
+
+const PAGER_JUMP_STYLE: React.CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: '5px',
+  whiteSpace: 'nowrap',
+};
+
+const PAGER_JUMP_INPUT_STYLE: React.CSSProperties = {
+  width: '46px',
+  height: '26px',
+  background: 'var(--bg-secondary)',
+  border: '1px solid var(--border-primary)',
+  borderRadius: '4px',
+  color: 'var(--text-primary)',
+  textAlign: 'center',
+  fontSize: '12px',
+};
+
 interface HistoryViewProps {
   historyData: HistoryData | null;
   currentProvider?: string; // Current provider (claude or codex)
@@ -66,8 +146,8 @@ interface HistoryViewProps {
   onUpdateTitle: (sessionId: string, newTitle: string) => void; // Update title callback
   onRegenerateTitle?: (sessionId: string, provider?: string) => void; // Regenerate AI title callback
   onConvertToCliSession: (sessionId: string) => void; // Convert sidechain session to CLI session callback
-  /** Infinite-scroll prefetch: requests the next page with the loaded count as offset. */
-  onLoadMore?: (loadedCount: number) => void;
+  /** Pager navigation: requests the page at the given 1-based number. */
+  onLoadPage?: (page: number, pageSize: number) => void;
 }
 
 const getComparableTimestamp = (timestamp: string | undefined) => {
@@ -113,7 +193,7 @@ const deduplicateHistorySessions = (sessions: HistorySessionSummary[]) => {
   return Array.from(deduplicated.values());
 };
 
-const HistoryView = ({ historyData, currentProvider, currentSessionId, onLoadSession, onDeleteSession, onDeleteSessions, onArchiveSessions, onExportSession, onPrintSessionPdf, onToggleFavorite, onUpdateTitle, onRegenerateTitle, onConvertToCliSession, onLoadMore }: HistoryViewProps) => {
+const HistoryView = ({ historyData, currentProvider, currentSessionId, onLoadSession, onDeleteSession, onDeleteSessions, onArchiveSessions, onExportSession, onPrintSessionPdf, onToggleFavorite, onUpdateTitle, onRegenerateTitle, onConvertToCliSession, onLoadPage }: HistoryViewProps) => {
   const { t } = useTranslation();
   const [viewportHeight, setViewportHeight] = useState(() => window.innerHeight || 600);
   const [deletingSessionId, setDeletingSessionId] = useState<string | null>(null); // Session ID pending deletion
@@ -133,6 +213,51 @@ const HistoryView = ({ historyData, currentProvider, currentSessionId, onLoadSes
   const [selectedSessionIds, setSelectedSessionIds] = useState<Set<string>>(() => new Set());
   const [isDeletingSelected, setIsDeletingSelected] = useState(false);
   const [isArchivingSelected, setIsArchivingSelected] = useState(false);
+
+  // ── Paged history pager ──
+  // Classic pager: the webview holds one page at a time. `offset === 0`
+  // responses (view entry, provider switch, post-turn refresh) snap the pager
+  // back to page 1; the loading guard clears on any history-data update.
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(HISTORY_PAGE_SIZE);
+  const [isLoadingPage, setIsLoadingPage] = useState(false);
+
+  const totalPages = Math.max(1, Math.ceil((historyData?.sessionCount ?? historyData?.sessions?.length ?? 0) / pageSize));
+
+  useEffect(() => {
+    if (historyData?.offset === 0) {
+      setCurrentPage(1);
+    }
+  }, [historyData?.offset]);
+
+  useEffect(() => {
+    if (isLoadingPage) {
+      setIsLoadingPage(false);
+    }
+  }, [historyData]);
+
+  const handleGoToPage = useCallback((page: number) => {
+    if (!onLoadPage) {
+      return;
+    }
+    const target = clampPage(page, totalPages);
+    if (historyData && target === currentPage) {
+      return;
+    }
+    setIsLoadingPage(true);
+    setCurrentPage(target);
+    onLoadPage(target, pageSize);
+  }, [onLoadPage, totalPages, currentPage, historyData, pageSize]);
+
+  const handlePageSizeChange = useCallback((nextSize: number) => {
+    if (nextSize === pageSize) {
+      return;
+    }
+    setPageSize(nextSize);
+    setIsLoadingPage(true);
+    setCurrentPage(1);
+    onLoadPage?.(1, nextSize);
+  }, [pageSize, onLoadPage]);
 
   // Clean up all timeout timers on unmount
   useEffect(() => {
@@ -154,14 +279,23 @@ const HistoryView = ({ historyData, currentProvider, currentSessionId, onLoadSes
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Debounce: update search keyword 300ms after input stops
+  // Debounce: update search keyword 300ms after input stops. The keyword only
+  // filters the currently shown page, so a search made while paging jumps back
+  // to page 1 (and re-requests it) to filter the freshest rows.
+  const prevInputRef = useRef('');
   useEffect(() => {
     const timer = setTimeout(() => {
+      const inputChanged = prevInputRef.current !== inputValue;
+      prevInputRef.current = inputValue;
       setSearchQuery(inputValue);
+      if (inputChanged && currentPage !== 1) {
+        setCurrentPage(1);
+        onLoadPage?.(1, pageSize);
+      }
     }, 300);
 
     return () => clearTimeout(timer);
-  }, [inputValue]);
+  }, [inputValue, currentPage, pageSize, onLoadPage]);
 
   // When history data content updates, stop deep search state and clean up timeout timer.
   // Depend on stable content fields so an existing history list refresh also clears the spinner.
@@ -198,27 +332,6 @@ const HistoryView = ({ historyData, currentProvider, currentSessionId, onLoadSes
     // Merge: favorited first, unfavorited after
     return [...favorited, ...unfavorited];
   }, [historyData?.sessions, searchQuery]);
-
-  // ── Infinite-scroll prefetch (paged history) ──
-  // A single in-flight page request; the guard clears when the loaded row
-  // count changes (page arrived) or hasMore flips off (end of the list).
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const prevLoadedCountRef = useRef(historyData?.sessions?.length ?? 0);
-  useEffect(() => {
-    const loadedCount = historyData?.sessions?.length ?? 0;
-    if (isLoadingMore && loadedCount !== prevLoadedCountRef.current) {
-      setIsLoadingMore(false);
-    }
-    prevLoadedCountRef.current = loadedCount;
-  }, [historyData?.sessions?.length, isLoadingMore]);
-
-  const handleNearBottom = useCallback(() => {
-    if (!onLoadMore || !historyData?.hasMore || isLoadingMore) {
-      return;
-    }
-    setIsLoadingMore(true);
-    onLoadMore(historyData?.sessions?.length ?? 0);
-  }, [onLoadMore, historyData?.hasMore, historyData?.sessions?.length, isLoadingMore]);
 
   const infoBar = !historyData
     ? ''
@@ -595,12 +708,86 @@ const HistoryView = ({ historyData, currentProvider, currentSessionId, onLoadSes
             renderItem={renderHistoryItem}
             getItemKey={(session) => `${session.sessionId}-${session.lastTimestamp ?? '0'}`}
             className="messages-container"
-            onNearBottom={handleNearBottom}
           />
         ) : (
           renderEmptyState()
         )}
       </div>
+
+      {totalPages > 1 && (
+        <div className="history-pager" style={PAGER_STYLE}>
+          <span style={PAGER_SUMMARY_STYLE}>
+            {t('history.pageSummary', { total: historyData?.sessionCount ?? 0, pages: totalPages })}
+          </span>
+          <span style={PAGER_SIZE_STYLE}>
+            <select
+              aria-label={t('history.pageSizeLabel')}
+              value={pageSize}
+              disabled={isLoadingPage}
+              onChange={(e) => handlePageSizeChange(Number(e.target.value))}
+              style={PAGER_SELECT_STYLE}
+            >
+              {HISTORY_PAGE_SIZES.map((size) => (
+                <option key={size} value={size}>{t('history.pageSizeOption', { count: size })}</option>
+              ))}
+            </select>
+          </span>
+          <span style={PAGER_NAV_STYLE}>
+            <button
+              type="button"
+              style={PAGER_NAV_BUTTON_STYLE}
+              disabled={currentPage <= 1 || isLoadingPage}
+              onClick={() => handleGoToPage(currentPage - 1)}
+            >
+              ‹
+            </button>
+            {pageSequence(totalPages, currentPage).map((entry, index) =>
+              entry === '…' ? (
+                <span key={`gap-${index}`} style={PAGER_GAP_STYLE}>…</span>
+              ) : (
+                <button
+                  type="button"
+                  key={entry}
+                  style={entry === currentPage ? PAGER_PAGE_ACTIVE_STYLE : PAGER_NAV_BUTTON_STYLE}
+                  disabled={isLoadingPage}
+                  onClick={() => handleGoToPage(entry)}
+                >
+                  {entry}
+                </button>
+              ),
+            )}
+            <button
+              type="button"
+              style={PAGER_NAV_BUTTON_STYLE}
+              disabled={currentPage >= totalPages || isLoadingPage}
+              onClick={() => handleGoToPage(currentPage + 1)}
+            >
+              ›
+            </button>
+          </span>
+          <span style={PAGER_JUMP_STYLE}>
+            {t('history.pageJump')}
+            <input
+              type="number"
+              min={1}
+              max={totalPages}
+              disabled={isLoadingPage}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  const parsed = Number(e.currentTarget.value);
+                  if (Number.isFinite(parsed) && parsed >= 1) {
+                    handleGoToPage(Math.floor(parsed));
+                  }
+                  e.currentTarget.value = '';
+                  e.currentTarget.blur();
+                }
+              }}
+              style={PAGER_JUMP_INPUT_STYLE}
+            />
+            {t('history.pageJumpUnit')}
+          </span>
+        </div>
+      )}
 
       {/* Cross-checkout directory confirmation (Git remote identity match) */}
       <ConfirmDialog

@@ -277,26 +277,32 @@ class HistoryWorkflowService {
      * so the offset/hasMore contract stays unit-testable without a live
      * registry. Page-independent metadata (favorites, capabilities) only rides
      * on the first page; later pages merge into state that already holds it.
+     * The session count travels as {@code sessionCount} — the legacy
+     * {@code total} field means total messages and is passed through untouched
+     * so the existing info bar keeps its meaning.
      */
     static String buildPagePayload(String provider, String enhancedJson, HistoryListPageRequest request) {
         JsonObject payload = new JsonObject();
         payload.addProperty("provider", provider);
         payload.addProperty("offset", request.offset());
         JsonArray pageSessions = new JsonArray();
-        int total = 0;
+        int sessionCount = 0;
         JsonObject root = JsonParser.parseString(enhancedJson).getAsJsonObject();
         if (root.has("sessions") && root.get("sessions").isJsonArray()) {
             JsonArray all = root.getAsJsonArray("sessions");
-            total = all.size();
-            int from = Math.min(request.offset(), total);
-            int to = Math.min(from + request.pageSize(), total);
+            sessionCount = all.size();
+            int from = Math.min(request.offset(), sessionCount);
+            int to = Math.min(from + request.pageSize(), sessionCount);
             for (int i = from; i < to; i++) {
                 pageSessions.add(all.get(i));
             }
         }
         payload.add("sessions", pageSessions);
-        payload.addProperty("total", total);
-        payload.addProperty("hasMore", request.offset() + pageSessions.size() < total);
+        payload.addProperty("sessionCount", sessionCount);
+        if (root.has("total") && root.get("total").isJsonPrimitive()) {
+            payload.add("total", root.get("total"));
+        }
+        payload.addProperty("hasMore", request.offset() + pageSessions.size() < sessionCount);
         if (request.offset() > 0) {
             payload.addProperty("success", true);
             return payload.toString();

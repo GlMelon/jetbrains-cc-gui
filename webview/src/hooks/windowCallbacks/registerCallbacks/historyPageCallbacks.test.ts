@@ -5,17 +5,18 @@ import type { HistoryData } from '../../../types';
 const row = (sessionId: string) => ({ sessionId, title: sessionId, lastTimestamp: '2026-01-01T00:00:00Z' });
 
 describe('mergeHistoryPage', () => {
-  it('replaces the whole list on the first page and carries metadata', () => {
+  it('replaces the list wholesale and carries metadata on the first page', () => {
     const prev: HistoryData = {
       success: true,
-      sessions: [row('stale')],
+      sessions: [row('stale-a'), row('stale-b')],
       favorites: { old: { favoritedAt: 1 } },
     };
     const merged = mergeHistoryPage(prev, {
       provider: 'codex',
       offset: 0,
       sessions: [row('a'), row('b')],
-      total: 9,
+      total: 512,
+      sessionCount: 137,
       hasMore: true,
       success: true,
       favorites: { fresh: { favoritedAt: 2 } },
@@ -23,39 +24,46 @@ describe('mergeHistoryPage', () => {
     });
 
     expect(merged.sessions?.map((s) => s.sessionId)).toEqual(['a', 'b']);
-    expect(merged.total).toBe(9);
+    expect(merged.total).toBe(512);
+    expect(merged.sessionCount).toBe(137);
+    expect(merged.offset).toBe(0);
     expect(merged.hasMore).toBe(true);
     expect(merged.favorites).toEqual({ fresh: { favoritedAt: 2 } });
     expect(merged.success).toBe(true);
   });
 
-  it('appends later pages onto the loaded prefix', () => {
+  it('replaces the list on a later page and keeps page-independent metadata', () => {
     const prev: HistoryData = {
       success: true,
-      sessions: [row('a'), row('b')],
-      total: 4,
+      sessions: [row('a')],
+      total: 137,
       favorites: { a: { favoritedAt: 1 } },
-      hasMore: true,
+      capabilities: { canArchive: true } as HistoryData['capabilities'],
     };
     const merged = mergeHistoryPage(prev, {
       provider: 'codex',
-      offset: 2,
-      sessions: [row('c'), row('d')],
-      total: 4,
-      hasMore: false,
+      offset: 20,
+      sessions: [row('u'), row('v')],
+      total: 512,
+      sessionCount: 137,
+      hasMore: true,
     });
 
-    expect(merged.sessions?.map((s) => s.sessionId)).toEqual(['a', 'b', 'c', 'd']);
-    expect(merged.hasMore).toBe(false);
-    // Page-independent metadata rides only on the first page; later pages keep it.
+    expect(merged.sessions?.map((s) => s.sessionId)).toEqual(['u', 'v']);
+    expect(merged.offset).toBe(20);
+    // The legacy total (message count) passes through untouched on later pages.
+    expect(merged.total).toBe(512);
+    expect(merged.sessionCount).toBe(137);
     expect(merged.favorites).toEqual({ a: { favoritedAt: 1 } });
+    expect(merged.capabilities).toEqual({ canArchive: true });
+    expect(merged.success).toBe(true);
   });
 
-  it('flags the error without dropping already loaded rows', () => {
-    const prev: HistoryData = { success: true, sessions: [row('a')], hasMore: true };
-    const merged = mergeHistoryPage(prev, { provider: 'codex', offset: 1, sessions: [], total: 9, hasMore: true });
+  it('flags the error and marks the end of paging without dropping the shown page', () => {
+    const prev: HistoryData = { success: true, sessions: [row('a')], offset: 40, hasMore: true };
+    const merged = mergeHistoryPage(prev, { provider: 'codex', offset: 40, sessions: [], total: 9, hasMore: false });
 
-    expect(merged.sessions?.map((s) => s.sessionId)).toEqual(['a']);
-    expect(merged.hasMore).toBe(true);
+    expect(merged.sessions?.map((s) => s.sessionId)).toEqual([]);
+    expect(merged.hasMore).toBe(false);
   });
 });
