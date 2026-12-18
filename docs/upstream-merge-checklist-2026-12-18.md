@@ -1,0 +1,53 @@
+# Upstream 合并清单（upstream v0.6.8 → v0.7.1 → 本地 feature/v0.6.7）
+
+> 基准：merge-base `1c05436e9`；远程参照分支 `feature/v0.7.1`（本地已建，跟踪 `upstream/feature/v0.7.1`）。
+> 结论来源：2026-12-18 全候选可行性评估（4 个专项分析 + 次级候选排查）。
+> 规则：所有项均无法直接 cherry-pick（本地已迁移 typed handler + SSOT 协议体系，远程仍为字符串派发 + 裸 JS 回调），一律「参考远程实现、按本地架构适配重写」。每项合并前必须先做对比分析（防重复/遗漏），完成后在本清单登记 commit。
+
+## 状态图例
+
+⬜ 待合并 | 🔄 进行中 | ✅ 已完成（附 commit） | ⏸️ 暂缓 | ⛔ 不移植（附理由）
+
+## 一、推荐移植项
+
+| # | 状态 | 功能 | 远程提交 | 规模 | 难度 | 预估 | 对比分析结论 | commit |
+|---|---|---|---|---|---|---|---|---|
+| A1 | ⛔→并入三 | 等待用户输入时 tab 显示状态图标 | `f8ecafb02` | 129 行纯 Java | 低 | — | **2026-12-18 对比分析：本地已有等价实现，不移植**。本地 `TabAnswerStatus.AWAITING_APPROVAL` + `TabStatusPresentation` 绿色胶囊徽标（呼吸点 + 多语言文案），由三类确认对话框（工具授权/AskUserQuestion/计划审批，`PermissionService.registerDialogShower` 系）挂起触发 `enterAwaitingApproval()`、决策后恢复，覆盖 Claude/Codex/OpenCode 全闸口；另含未读红点（远程 unread dot 等价）。设计稿即 `docs/tab-status-mockup.html`。本地胶囊徽标比远程 SVG 图标 + tooltip 形态更强 | 无需 |
+| A2 | ✅ | 队列消息 send-now（立即发送） | `eff9e9016` | 144 行纯前端 | 低-中 | 1–2 人日 | **2026-12-18 对比分析：本地无此功能，已适配移植**。远程语义 = 置顶该消息 + 清 refusal 标记 + 运行中先 interrupt + 空闲 drain 自动派发；本地队列无 refusal 机制，等价实现为复用既有 `reorder([id])` 置顶 + `loading` 时 `interruptSession()`，队列空闲派发 effect 天然承接，**未改 `useMessageQueue.ts`**。透传链 App→ChatScreen→ChatInputBox→ChatInputBoxHeader→MessageQueue（本地 `t` 用组件内 `useTranslation`，与远程 prop 传入不同）；新增 `.message-queue-send-now` 样式（accent hover，修正了远程 `--primary-color` 不存在的问题）+ 10 locale `chat.queue.sendNow/sendNowLabel` 键 + 3 个组件测试。**验证**：vitest 3/3、`tsc --noEmit` 通过、`vite build` 通过（i18n 覆盖检查的 FAIL 为预先存在的 locale 债务，stash 实证与本次无关）。**核对提示**：排队 ≥1 条消息 → 行内出现 ↑ 按钮 → 点击后若运行中则中断并优先发送该条 | `6dcc4ee8b` |
+| A3 | ⬜ | 重开会话恢复未发送排队消息（pending 恢复，裁剪版：首版不含附件 blob） | `4152221b4` + `a5b38738f`/`db521f7b9`/`66cc0b873`/`b7f8fb97b` | ~47 文件 | 中高 | 6–9 人日 | 已评估：后端 `QueueRecoveryStore`（735 行）近原样搬；本地队列纯内存、关会话即丢，为纯增量；须与 A2 同序改造 `useMessageQueue.ts` | — |
+| A4 | ⬜ | usage 本地用量统计套件（瘦身版：核心数据层 + 基础面板，跳过分享海报/配额圆环） | `7f5994486` | Java 数据层 ~1490 行 + 前端 ~2200 行 | 中 | 5–7 人日 | 已评估：216 文件中 143 个双方已删（冲突自动收敛）；本地已有 sqlite-jdbc 依赖与 `GET_USAGE_STATISTICS` 死链路可复用；规范决策点：聚合是否下沉后端（推荐下沉，+1.5–2 人日） | — |
+
+## 二、可选移植项（按需另启）
+
+| # | 状态 | 功能 | 远程提交 | 难度 | 前置 | 对比分析结论 | commit |
+|---|---|---|---|---|---|---|---|---|
+| B1 | ⬜ | steer 排队消息注入运行 turn（务实版：本地长驻进程「预投递」语义） | `8d03f3b61` | 中 | 0.5–1 人日 spike（验证 `claude -p --input-format stream-json` 长驻进程 turn 中收到第二条 user 行的行为）+ 建议在 A3 之后 | 已评估：远程实现寄生本地已删除的 SDK daemon 架构，核心原语无对应物；远程后续打了 24+ 个修复 | — |
+| B2 | ⬜ | 历史 prompt 跨分页搜索导航 | `bc6d630b6` | 中高 | — | 已评估：前端 TurnDirectory 三件套可近原样搬；Java 落本地分页 service；涉及本地改动最密集的 `MessageList.tsx`（+783），冲突重排成本高 | — |
+| B3 | ⬜ | edit-group 同文件编辑合并为一行 | `bd10e4791` | 中 | — | 待分析（独立展示组件 285 行） | — |
+| B4 | ⬜ | Codex 历史列表预取 | `75b49ce73` | 低 | — | 待分析（240 行纯前端，重叠仅 5/8） | — |
+
+## 三、不移植项（防止后续误重做，留档）
+
+| 功能 | 远程提交 | 不移植理由 |
+|---|---|---|
+| CLI 更新提醒 + Homebrew 一键升级 | `8e789f960` | 本地已有等价机制（`CliEnvironmentChecker` + `UPDATE_CLI_TOOL` typed handler + 设置页更新按钮）；Homebrew 为 macOS 专属，Windows 无用 |
+| CLI 更新阶段/耗时展示 | `4015b3693` | 硬依赖上一项；交互范式可后续并入本地 `CLI_INSTALL_RESULT` 增强 |
+| IDEA 2023.3/2024.2 兼容修复 | `a0fd22d19` | 修复的 4 个 API 病灶（getDevToolsClient 捏合缩放/markdown 预览注解/IDE 背景图/marketplace）本地全部不存在。**留档：未来引入任一上游特性时须连带取用此修复的反射写法（本地 verifier 开 INTERNAL_API_USAGES）** |
+| inline 工具活动 + turn 导航 | `a9a98c91c` | 1.2 万行接近前端重写，风险收益比不成立 |
+| notifications 系列（toast 来源 tab + 点击聚焦） | `2ad2c53de`/`752d97b33`/`ca1f4e61a` | 本地已有等价实现（`notifications` 包 + `SystemNotificationService` + `NotificationSource`） |
+| Codex 订阅配额后端 | `22e146e71`/`777daffed` | 本地已有 typed handler（`GetCodexSubscriptionQuotaActionHandler`），仅 UI 展示层差异 |
+| usage 配额圆环（ContextBar 改造） | `76ca96532` | 本地 `PlanUsageIndicator`/`planUsagePace` 簇已深度分叉（205/365 行 vs 远程基座 124/约100 行），强行移植高冲突低价值 |
+| usage 分享海报 + 时间范围切换 | `01380fc29`/`f50215c20` | 属 A4 可选追加，先跳过，A4 落地后按需追加 |
+| 历史按日期分组 | `690c2c6fd` | 2417 行 + 重叠 30/35，高成本低收益 |
+| 会话标题按需重生成 | `388b58f05` | 1095 行 + 重叠 32/35，暂缓，需要时再评估 |
+
+## 四、共性适配规范（每项必查）
+
+1. 上行：实现 `FrontendActionHandler<T>`，在 `ChatWindowDelegate.initializeHandlers()` 注册；禁止字符串派发
+2. 下行：`DownstreamEvent` 枚举 + `HandlerContext.dispatchEvent`；禁止 `callJavaScript("window.xxx")` / 裸 window 回调
+3. 协议 SSOT：改 Java 枚举后跑 `webview/scripts/generate-protocol-types.mjs`；前端只从 `generated/protocol.ts` 导入（`check-event-literals.mjs` CI 守门）
+4. 业务下沉：远程放前端 Worker 的计算/聚合一律下沉后端；前端只留纯展示格式化
+5. provider 字面量：改 `ProviderType.X.value()` / `CliConstants.MSG_*` / `CommonConstants`
+6. i18n：10 个 locale 同步补键，跑 `check-locale-coverage.mjs`
+7. 提交：Conventional Commits 全英文，每项独立 commit（可单独 revert）；提交前编译验证（failOnWarning）
+8. 测试：只跑与改动相关的测试
