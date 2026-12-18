@@ -126,6 +126,8 @@
     "noModelConfigured": "Aucun modèle configuré",
     "removeAttachment": "Supprimer la pièce jointe",
     "queue": {
+      "sendNow": "Envoyer maintenant",
+      "sendNowLabel": "Envoyer maintenant le message en file {{position}}",
       "edit": "Edit queued message",
       "remove": "Remove from queue",
       "editLabel": "Edit queued message {{position}}",

@@ -126,6 +126,8 @@
     "noModelConfigured": "Nenhum modelo configurado",
     "removeAttachment": "Remover anexo",
     "queue": {
+      "sendNow": "Enviar agora",
+      "sendNowLabel": "Enviar agora a mensagem na fila {{position}}",
       "edit": "Editar mensagem na fila",
       "remove": "Remover da fila",
       "editLabel": "Editar mensagem na fila {{position}}",

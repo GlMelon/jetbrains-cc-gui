@@ -126,6 +126,8 @@
     "noModelConfigured": "モデルが未設定です",
     "removeAttachment": "添付ファイルを削除",
     "queue": {
+      "sendNow": "今すぐ送信",
+      "sendNowLabel": "キューのメッセージ {{position}} を今すぐ送信",
       "edit": "キュー内メッセージを編集",
       "remove": "キューから削除",
       "editLabel": "キュー内メッセージ {{position}} を編集",

@@ -628,6 +628,17 @@ const App = () => {
     }
   }, [messageQueue, dequeueMessage, setDraftInput, chatInputRef, addToast, t]);
 
+  // Send a queued message now: move it to the head of the queue and interrupt
+  // any active turn; the idle dispatch effect picks it up as soon as loading
+  // clears, making it the next message to execute.
+  const handleSendQueuedMessage = useCallback((id: string) => {
+    if (!messageQueue.some(queued => queued.id === id)) return;
+    reorderMessage([id]);
+    if (loading) {
+      interruptSession();
+    }
+  }, [messageQueue, reorderMessage, loading, interruptSession]);
+
   // ── Chat-view computations (stage 5 of TASK-P1-01) ──
   const {
     findToolResult,
@@ -834,6 +845,7 @@ const App = () => {
                 avatarConfig={avatarConfig}
                 messageQueue={messageQueue}
                 onRemoveFromQueue={dequeueMessage}
+                onSendFromQueue={handleSendQueuedMessage}
                 onEditFromQueue={handleEditQueuedMessage}
                 onReorderQueue={reorderMessage}
               />

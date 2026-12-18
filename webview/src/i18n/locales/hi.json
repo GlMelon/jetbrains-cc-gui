@@ -126,6 +126,8 @@
     "noModelConfigured": "कोई मॉडल कॉन्फ़िगर नहीं है",
     "removeAttachment": "अटैचमेंट हटाएं",
     "queue": {
+      "sendNow": "अभी भेजें",
+      "sendNowLabel": "कतार में रखा संदेश {{position}} अभी भेजें",
       "edit": "Edit queued message",
       "remove": "Remove from queue",
       "editLabel": "Edit queued message {{position}}",

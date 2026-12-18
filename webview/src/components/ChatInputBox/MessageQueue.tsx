@@ -11,6 +11,12 @@ export interface MessageQueueProps {
   /** Remove item callback */
   onRemove: (id: string) => void;
   /**
+   * Send-now callback: moves the message to the head of the queue and
+   * interrupts any active turn so it dispatches on the next idle cycle.
+   * The action is only rendered when a handler is provided.
+   */
+  onSendNow?: (id: string) => void;
+  /**
    * Edit item callback: the caller removes the message from the queue and
    * restores its content and attachments into the input draft. The edit
    * action is only rendered when a handler is provided.
@@ -22,12 +28,12 @@ export interface MessageQueueProps {
 
 /**
  * MessageQueue - Displays queued messages above input box
- * Shows numbered list with drag handle, message preview, edit and close buttons.
+ * Shows numbered rows with a drag handle, message preview, send, edit and remove buttons.
  * Items render in reverse order so the next message to execute (queue[0]) is at the bottom.
  * Drag is initiated only from the gripper handle (pointer-based), so text in the
  * row stays selectable and other controls are unaffected.
  */
-export function MessageQueue({ queue, onRemove, onEdit, onReorder }: MessageQueueProps) {
+export function MessageQueue({ queue, onRemove, onSendNow, onEdit, onReorder }: MessageQueueProps) {
   const { t } = useTranslation();
   /**
    * Sort callback fired when a drag completes.
@@ -118,6 +124,17 @@ export function MessageQueue({ queue, onRemove, onEdit, onReorder }: MessageQueu
             <span className="message-queue-content" title={item.content}>
               {item.content}
             </span>
+            {onSendNow && (
+              <button
+                type="button"
+                className="message-queue-send-now"
+                aria-label={t('chat.queue.sendNowLabel', { position: queuePosition })}
+                title={t('chat.queue.sendNow')}
+                onClick={() => onSendNow(item.id)}
+              >
+                <span className="codicon codicon-arrow-up" aria-hidden="true" />
+              </button>
+            )}
             {onEdit && (
               <button
                 type="button"

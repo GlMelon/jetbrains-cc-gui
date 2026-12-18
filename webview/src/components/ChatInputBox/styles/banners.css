@@ -122,6 +122,29 @@
   color: var(--text-secondary);
 }
 
+.message-queue-send-now {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  cursor: pointer;
+  /* 使用动效 token */
+  transition: background-color var(--dur-hover) var(--ease-smooth),
+              color var(--dur-hover) var(--ease-smooth);
+}
+
+.message-queue-send-now:hover {
+  background: var(--accent-primary);
+  color: var(--text-white);
+}
+
 .message-queue-remove {
   flex-shrink: 0;
   display: flex;

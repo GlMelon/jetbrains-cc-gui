@@ -126,6 +126,8 @@
     "noModelConfigured": "No model configured",
     "removeAttachment": "Remove attachment",
     "queue": {
+      "sendNow": "Send now",
+      "sendNowLabel": "Send queued message {{position}} now",
       "edit": "Edit queued message",
       "remove": "Remove from queue",
       "editLabel": "Edit queued message {{position}}",

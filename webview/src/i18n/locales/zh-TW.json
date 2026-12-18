@@ -125,6 +125,8 @@
     "noModelConfigured": "未設定模型",
     "removeAttachment": "移除附件",
     "queue": {
+      "sendNow": "立即發送",
+      "sendNowLabel": "立即發送排隊訊息 {{position}}",
       "edit": "編輯排隊訊息",
       "remove": "從佇列移除",
       "editLabel": "編輯排隊訊息 {{position}}",

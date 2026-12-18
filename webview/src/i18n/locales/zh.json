@@ -128,6 +128,8 @@
     "noModelConfigured": "未配置模型",
     "removeAttachment": "移除附件",
     "queue": {
+      "sendNow": "立即发送",
+      "sendNowLabel": "立即发送排队消息 {{position}}",
       "edit": "编辑排队消息",
       "remove": "从队列移除",
       "editLabel": "编辑排队消息 {{position}}",
