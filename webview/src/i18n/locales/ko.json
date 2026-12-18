@@ -1779,6 +1779,7 @@
     "refreshFileInIdeaSuccess": "IDEA에서 이 파일을 수동으로 새로고침했습니다",
     "showDiffInIdea": "IDEA에서 변경 사항 보기",
     "diffButton": "Diff",
+    "editGroupEditCount": "편집 {{count}}건",
     "editBatchTitle": "파일 일괄 편집",
     "searchBatchTitle": "일괄 검색",
     "editPrefix": "편집: {{fileName}}",

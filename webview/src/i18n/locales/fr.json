@@ -1690,6 +1690,7 @@
     "refreshFileInIdeaSuccess": "Contenu de ce fichier actualisé manuellement dans IDEA",
     "showDiffInIdea": "Afficher les modifications dans IDEA",
     "diffButton": "Diff",
+    "editGroupEditCount": "{{count}} modifications",
     "editBatchTitle": "Modification de fichiers en masse",
     "searchBatchTitle": "Recherche en lot",
     "editPrefix": "Modifier : {{fileName}}",

@@ -1712,6 +1712,7 @@
     "refreshFileInIdeaSuccess": "Файл обновлён в IDEA вручную",
     "showDiffInIdea": "Показать изменения в IDEA",
     "diffButton": "Diff",
+    "editGroupEditCount": "{{count}} правок",
     "editBatchTitle": "Редактирую файлы",
     "searchBatchTitle": "Ищу",
     "editPrefix": "Редактирую: {{fileName}}",

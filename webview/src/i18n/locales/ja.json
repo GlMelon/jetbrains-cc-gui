@@ -1695,6 +1695,7 @@
     "refreshFileInIdeaSuccess": "IDEAでこのファイルを手動で更新しました",
     "showDiffInIdea": "IDEAで変更を表示",
     "diffButton": "差分",
+    "editGroupEditCount": "編集 {{count}} 件",
     "editBatchTitle": "ファイル一括編集",
     "searchBatchTitle": "一括検索",
     "editPrefix": "編集: {{fileName}}",

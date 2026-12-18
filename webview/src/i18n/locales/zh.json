@@ -2273,6 +2273,7 @@
     "refreshFileInIdeaSuccess": "已手动刷新本文件在IDEA中的内容",
     "showDiffInIdea": "在 IDEA 中显示变更",
     "diffButton": "Diff",
+    "editGroupEditCount": "{{count}} 次编辑",
     "editBatchTitle": "批量编辑文件",
     "searchBatchTitle": "批量搜索",
     "editPrefix": "编辑: {{fileName}}",

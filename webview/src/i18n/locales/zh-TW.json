@@ -1661,6 +1661,7 @@
     "refreshFileInIdeaSuccess": "已手動重新整理本檔案在 IDEA 中的內容",
     "showDiffInIdea": "在 IDEA 中顯示變更",
     "diffButton": "Diff",
+    "editGroupEditCount": "{{count}} 次編輯",
     "editBatchTitle": "批量編輯檔案",
     "searchBatchTitle": "批量搜尋",
     "editPrefix": "編輯: {{fileName}}",

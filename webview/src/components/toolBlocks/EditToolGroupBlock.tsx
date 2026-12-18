@@ -2,7 +2,7 @@ import { useState, useMemo, useRef, useEffect } from 'react';
 import type { MessageBlockToolStatus } from '../../generated/protocol';
 import { useTranslation } from 'react-i18next';
 import type { ToolInput, ToolResultBlock } from '../../types';
-import { openFile, showDiff, refreshFile } from '../../utils/bridge';
+import { openFile, showDiff, showEditableDiff, refreshFile } from '../../utils/bridge';
 import { getFileIcon } from '../../utils/fileIcons';
 import { resolveToolTarget, getToolLineInfo } from '../../utils/toolPresentation';
 import { normalizeToolInput } from '../../utils/toolInputNormalization';
@@ -19,10 +19,34 @@ interface EditItem {
   fileName: string;
   oldString: string;
   newString: string;
+  /** The edit replaced every occurrence, which matters when the batch diff is rebuilt. */
+  replaceAll?: boolean;
   additions: number;
   deletions: number;
   lineStart?: number;
   lineEnd?: number;
+  isCompleted: boolean;
+  isError: boolean;
+}
+
+/**
+ * One list row: every edit of the batch that targets the same file. Row
+ * identity is the file path, so a merged row stays stable (and stays open)
+ * while further edits of the same file stream in.
+ */
+interface EditRow {
+  filePath: string;
+  openPath: string;
+  displayPath: string;
+  fileName: string;
+  edits: EditItem[];
+  /** Summed over the batch so the row shows the combined diff size. */
+  additions: number;
+  deletions: number;
+  /** First location any edit of the file reported; the click-to-open target. */
+  lineStart?: number;
+  lineEnd?: number;
+  /** Settled only once every edit settled; a failed edit counts as settled. */
   isCompleted: boolean;
   isError: boolean;
 }
@@ -218,6 +242,8 @@ function parseEditItem(item: { name?: string; input?: ToolInput; result?: ToolRe
     fileName: target.cleanFileName,
     oldString,
     newString,
+    replaceAll: typeof input.replace_all === 'boolean' ? input.replace_all
+      : typeof input.replaceAll === 'boolean' ? input.replaceAll : undefined,
     additions,
     deletions,
     lineStart: lineInfo.start,
@@ -225,6 +251,47 @@ function parseEditItem(item: { name?: string; input?: ToolInput; result?: ToolRe
     isCompleted,
     isError,
   };
+}
+
+/**
+ * Merge edits that target the same file into one row, keeping first-seen file
+ * order. Additions/deletions are summed; the row settles (and its error state
+ * shows) as soon as any edit failed or all edits settled.
+ */
+function buildEditRows(editItems: EditItem[]): EditRow[] {
+  const rowByPath = new Map<string, EditRow>();
+  const rows: EditRow[] = [];
+  for (const item of editItems) {
+    const existing = rowByPath.get(item.filePath);
+    if (existing) {
+      existing.edits.push(item);
+      existing.additions += item.additions;
+      existing.deletions += item.deletions;
+      if (existing.lineStart === undefined) {
+        existing.lineStart = item.lineStart;
+        existing.lineEnd = item.lineEnd;
+      }
+      existing.isCompleted = existing.isCompleted && (item.isCompleted || item.isError);
+      existing.isError = existing.isError || item.isError;
+      continue;
+    }
+    const row: EditRow = {
+      filePath: item.filePath,
+      openPath: item.openPath,
+      displayPath: item.displayPath,
+      fileName: item.fileName,
+      edits: [item],
+      additions: item.additions,
+      deletions: item.deletions,
+      lineStart: item.lineStart,
+      lineEnd: item.lineEnd,
+      isCompleted: item.isCompleted || item.isError,
+      isError: item.isError,
+    };
+    rowByPath.set(item.filePath, row);
+    rows.push(row);
+  }
+  return rows;
 }
 
 /**
@@ -236,56 +303,61 @@ function getFileIconSvg(fileName: string): string {
 }
 
 interface EditFileItemProps {
-  item: EditItem;
-  onFileClick: (item: EditItem, e: React.MouseEvent) => void;
-  onShowDiff: (item: EditItem, e: React.MouseEvent) => void;
+  row: EditRow;
+  onFileClick: (row: EditRow, e: React.MouseEvent) => void;
+  onShowDiff: (row: EditRow, e: React.MouseEvent) => void;
   onRefresh: (filePath: string, e: React.MouseEvent) => void;
   t: (key: string, opts?: Record<string, unknown>) => string;
 }
 
-const EditFileItem = ({ item, onFileClick, onShowDiff, onRefresh, t }: EditFileItemProps) => {
-  const fileLinkTooltip = useResolvedFileLinkTooltip(item.filePath, item.displayPath);
+const EditFileItem = ({ row, onFileClick, onShowDiff, onRefresh, t }: EditFileItemProps) => {
+  const fileLinkTooltip = useResolvedFileLinkTooltip(row.filePath, row.displayPath);
+  const isMerged = row.edits.length > 1;
 
   return (
     <div className="file-list-item" style={FILE_LIST_ITEM_STYLE}>
       <span
         style={FILE_ICON_STYLE}
-        dangerouslySetInnerHTML={{ __html: getFileIconSvg(item.fileName) }}
+        dangerouslySetInnerHTML={{ __html: getFileIconSvg(row.fileName) }}
       />
       <span
         className="clickable-file"
-        onClick={(e) => onFileClick(item, e)}
+        onClick={(e) => onFileClick(row, e)}
         style={FILE_NAME_STYLE}
         {...fileLinkTooltip}
       >
-        {item.displayPath}
+        {row.displayPath}
       </span>
 
-      {(item.lineStart || item.additions > 0 || item.deletions > 0) && (
+      {(row.lineStart || isMerged || row.additions > 0 || row.deletions > 0) && (
         <span style={ITEM_STATS_STYLE}>
-          {item.lineStart && (
+          {isMerged ? (
             <span style={LINE_INFO_STYLE}>
-              {item.lineEnd && item.lineEnd !== item.lineStart
-                ? t('tools.lineRange', { start: item.lineStart, end: item.lineEnd })
-                : t('tools.lineSingle', { line: item.lineStart })}
+              {t('tools.editGroupEditCount', { count: row.edits.length })}
+            </span>
+          ) : row.lineStart && (
+            <span style={LINE_INFO_STYLE}>
+              {row.lineEnd && row.lineEnd !== row.lineStart
+                ? t('tools.lineRange', { start: row.lineStart, end: row.lineEnd })
+                : t('tools.lineSingle', { line: row.lineStart })}
             </span>
           )}
-          {item.additions > 0 && <span style={ADDED_TEXT_STYLE}>+{item.additions}</span>}
-          {item.additions > 0 && item.deletions > 0 && <span style={ITEM_STATS_SPACER_STYLE} />}
-          {item.deletions > 0 && <span style={DELETED_TEXT_STYLE}>-{item.deletions}</span>}
+          {row.additions > 0 && <span style={ADDED_TEXT_STYLE}>+{row.additions}</span>}
+          {row.additions > 0 && row.deletions > 0 && <span style={ITEM_STATS_SPACER_STYLE} />}
+          {row.deletions > 0 && <span style={DELETED_TEXT_STYLE}>-{row.deletions}</span>}
         </span>
       )}
 
       <div style={ACTIONS_STYLE}>
         <button
-          onClick={(e) => onShowDiff(item, e)}
+          onClick={(e) => onShowDiff(row, e)}
           title={t('tools.showDiffInIdea')}
           className="edit-group-action-btn"
         >
           <DiffIcon size={16} style={ACTION_ICON_STYLE} />
         </button>
         <button
-          onClick={(e) => onRefresh(item.openPath, e)}
+          onClick={(e) => onRefresh(row.openPath, e)}
           title={t('tools.refreshFileInIdea')}
           className="edit-group-action-btn"
         >
@@ -293,7 +365,7 @@ const EditFileItem = ({ item, onFileClick, onShowDiff, onRefresh, t }: EditFileI
         </button>
       </div>
 
-      <StatusIndicator isError={item.isError} isCompleted={item.isCompleted} style={STATUS_INDICATOR_STYLE} />
+      <StatusIndicator isError={row.isError} isCompleted={row.isCompleted} style={STATUS_INDICATOR_STYLE} />
     </div>
   );
 };
@@ -312,6 +384,9 @@ const EditToolGroupBlock = ({ items }: EditToolGroupBlockProps) => {
       .filter((item): item is EditItem => item !== null);
   }, [items]);
 
+  // Merge same-file edits into one row per file (first-seen order preserved).
+  const editRows = useMemo(() => buildEditRows(editItems), [editItems]);
+
   // Auto-refresh completed files in IDEA
   useEffect(() => {
     editItems.forEach(item => {
@@ -322,13 +397,13 @@ const EditToolGroupBlock = ({ items }: EditToolGroupBlockProps) => {
     });
   }, [editItems]);
 
-  // Auto-scroll to bottom when new items are added
+  // Auto-scroll to bottom when new rows are added
   useEffect(() => {
-    if (listRef.current && editItems.length > prevItemCountRef.current) {
+    if (listRef.current && editRows.length > prevItemCountRef.current) {
       listRef.current.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' });
     }
-    prevItemCountRef.current = editItems.length;
-  }, [editItems.length]);
+    prevItemCountRef.current = editRows.length;
+  }, [editRows.length]);
 
   if (editItems.length === 0) {
     return null;
@@ -342,14 +417,24 @@ const EditToolGroupBlock = ({ items }: EditToolGroupBlockProps) => {
     borderBottom: expanded ? '1px solid var(--border-primary)' : undefined,
   };
 
-  const handleFileClick = (item: EditItem, e: React.MouseEvent) => {
+  const handleFileClick = (row: EditRow, e: React.MouseEvent) => {
     e.stopPropagation();
-    openFile(item.openPath, item.lineStart, item.lineEnd);
+    openFile(row.openPath, row.lineStart, row.lineEnd);
   };
 
-  const handleShowDiff = (item: EditItem, e: React.MouseEvent) => {
+  const handleShowDiff = (row: EditRow, e: React.MouseEvent) => {
     e.stopPropagation();
-    showDiff(item.openPath, item.oldString, item.newString, t('tools.editPrefix', { fileName: item.fileName }));
+    if (row.edits.length > 1) {
+      // A merged row diffs the whole batch through the editable multi-op view.
+      showEditableDiff(
+        row.openPath,
+        row.edits.map(({ oldString, newString, replaceAll }) => ({ oldString, newString, replaceAll })),
+        'M',
+      );
+      return;
+    }
+    const item = row.edits[0];
+    showDiff(row.openPath, item.oldString, item.newString, t('tools.editPrefix', { fileName: row.fileName }));
   };
 
   const handleRefresh = (filePath: string, e: React.MouseEvent) => {
@@ -371,7 +456,7 @@ const EditToolGroupBlock = ({ items }: EditToolGroupBlockProps) => {
             {t('tools.editBatchTitle')}
           </span>
           <span className="tool-title-summary" style={TITLE_SUMMARY_STYLE}>
-            ({editItems.length})
+            ({editRows.length})
           </span>
 
           {(totalAdditions > 0 || totalDeletions > 0) && (
@@ -390,10 +475,10 @@ const EditToolGroupBlock = ({ items }: EditToolGroupBlockProps) => {
           className="task-details file-list-container"
           style={DETAILS_STYLE}
         >
-          {editItems.map((item, index) => (
+          {editRows.map((row, index) => (
             <EditFileItem
-              key={item.toolId ?? `${item.openPath}:${item.lineStart ?? 0}:${index}`}
-              item={item}
+              key={`${row.openPath}:${index}`}
+              row={row}
               onFileClick={handleFileClick}
               onShowDiff={handleShowDiff}
               onRefresh={handleRefresh}

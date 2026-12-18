@@ -2231,6 +2231,7 @@
     "refreshFileInIdeaSuccess": "Manually refreshed this file in IDEA",
     "showDiffInIdea": "Show changes in IDEA",
     "diffButton": "Diff",
+    "editGroupEditCount": "{{count}} edits",
     "editBatchTitle": "Batch Edit Files",
     "searchBatchTitle": "Batch Search",
     "editPrefix": "Edit: {{fileName}}",
