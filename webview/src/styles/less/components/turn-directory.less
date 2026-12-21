@@ -1,0 +1,180 @@
+/* ================================
+ * Turn directory (B2 跨分页提问导航)
+ * 提问目录触发胶囊 + 搜索面板 + 历史轮预览
+ * ================================ */
+
+/* 触发胶囊:悬浮在 messages-shell 右上(与 .cc-search-panel 同锚位,搜索面板
+ * 打开时前端互斥渲染让位)。*/
+.turn-directory {
+    position: absolute;
+    top: 12px;
+    right: 18px;
+    z-index: 40;
+}
+
+.turn-directory-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-secondary);
+    border-radius: 12px;
+    color: var(--text-secondary);
+    font-size: 12px;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: color 0.15s ease, border-color 0.15s ease;
+
+    &:hover {
+        color: var(--text-primary);
+        border-color: var(--accent-color);
+    }
+
+    .codicon {
+        font-size: 13px;
+    }
+}
+
+.turn-directory-count {
+    padding: 0 6px;
+    border-radius: 8px;
+    background: var(--bg-tertiary, rgba(128, 128, 128, 0.15));
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* 下拉面板:搜索框 + 结果列表。*/
+.turn-directory-panel {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    width: 320px;
+    max-width: min(360px, calc(100vw - 36px));
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-secondary);
+    border-radius: 8px;
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+}
+
+.turn-directory-search {
+    margin: 8px;
+    padding: 6px 10px;
+    background: var(--bg-primary);
+    border: 1px solid var(--border-secondary);
+    border-radius: 6px;
+    color: var(--text-primary);
+    font-size: 12px;
+    outline: none;
+
+    &:focus {
+        border-color: var(--accent-color);
+    }
+
+    &::placeholder {
+        color: var(--text-tertiary, var(--text-secondary));
+    }
+}
+
+.turn-directory-results {
+    max-height: 320px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.turn-directory-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    width: 100%;
+    min-height: 28px;
+    padding: 6px 12px;
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+        background: var(--bg-tertiary, rgba(128, 128, 128, 0.12));
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: default;
+    }
+}
+
+.turn-directory-row-number {
+    flex: none;
+    min-width: 30px;
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
+
+.turn-directory-row-text {
+    flex: 1;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.turn-directory-status,
+.turn-directory-retry {
+    margin: 8px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    color: var(--text-secondary);
+    font-size: 12px;
+    text-align: center;
+}
+
+.turn-directory-retry {
+    border: 1px dashed var(--border-secondary);
+    background: transparent;
+    cursor: pointer;
+
+    &:hover {
+        color: var(--text-primary);
+        border-color: var(--accent-color);
+    }
+}
+
+/* 历史轮预览:seek 回的一轮,渲染在折叠指示条与可见消息之间。*/
+.history-turn {
+    margin: 8px 0 16px;
+    padding-bottom: 4px;
+    border-bottom: 1px dashed var(--border-secondary);
+}
+
+.history-turn-footer {
+    display: flex;
+    justify-content: center;
+    padding: 8px 0 4px;
+}
+
+.history-turn-return {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border: 1px solid var(--border-secondary);
+    border-radius: 12px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 12px;
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease;
+
+    &:hover {
+        color: var(--text-primary);
+        border-color: var(--accent-color);
+    }
+}

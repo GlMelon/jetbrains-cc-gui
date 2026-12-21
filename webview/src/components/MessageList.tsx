@@ -251,6 +251,8 @@ interface MessageListProps {
   /** 「流式输出」开关(ChatScreen 从 streamingEnabledSetting 注入):关闭时正文整段显示。 */
   typewriterEnabled?: boolean;
   avatarConfig?: AvatarConfig | null;
+  /** 提问目录 seek 回的历史轮预览(B2),渲染在折叠指示条之后、可见消息之前。 */
+  historyTurn?: React.ReactNode;
 }
 
 export const MessageList = memo(
@@ -279,6 +281,7 @@ export const MessageList = memo(
       detailedOutputEnabled = false,
       typewriterEnabled = true,
       avatarConfig,
+      historyTurn,
 
     },
     ref,
@@ -679,6 +682,8 @@ export const MessageList = memo(
                   })}
           </div>
         )}
+
+        {historyTurn}
 
         {visibleMessageUnits.map((unit) => {
           if (unit.kind === 'assistant_response_group') {

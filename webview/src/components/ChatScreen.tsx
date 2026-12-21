@@ -5,6 +5,8 @@ import type { Attachment, ChatInputBoxHandle } from './ChatInputBox/types';
 import type { QueueRecoveryState } from '../hooks/useMessageQueue';
 import { MessageAnchorRail } from './MessageAnchorRail';
 import { MessageList } from './MessageList';
+import { TurnDirectory } from './TurnDirectory';
+import { HistoryTurn } from './HistoryTurn';
 import { ScrollControl } from './ScrollControl';
 import { StatusPanel, StatusPanelErrorBoundary } from './StatusPanel';
 import { ClaudeBackgroundTasksPanel } from './StatusPanel/ClaudeBackgroundTasksPanel';
@@ -20,6 +22,7 @@ import { useMessages } from '../contexts/MessagesContext';
 import { useModelProvider } from '../contexts/ModelProviderContext';
 import { useSession } from '../contexts/SessionContext';
 import { useUIState } from '../contexts/UIStateContext';
+import { useHistoryDirectory } from '../hooks/useHistoryDirectory';
 import { extractMarkdownContent } from '../utils/copyUtils';
 import type { ClaudeMessage, SubagentHistoryResponse, TodoItem, ToolResultBlock } from '../types';
 import type {
@@ -275,6 +278,49 @@ export const ChatScreen = ({
     setSearchOpen(false);
   }, [setSearchOpen]);
 
+  // 提问目录(B2 跨分页提问导航):能力位由后端分页游标推导,前端不判定。
+  const directory = useHistoryDirectory({ currentProvider, currentSessionId });
+
+  // 返回最新消息:清预览 + 恢复自动跟随并滚到底部。
+  const returnToLatest = useCallback(() => {
+    directory.close();
+    isUserAtBottomRef.current = true;
+    const container = messagesContainerRef.current;
+    container?.scrollTo({ top: container.scrollHeight });
+  }, [directory, isUserAtBottomRef, messagesContainerRef]);
+
+  const historyTurn = useMemo(() => {
+    if (!currentSessionId || !directory.selection) return undefined;
+    const ordinal = directory.earlier.indexOf(directory.selection.prompt) + 1;
+    return (
+      <HistoryTurn
+        key={directory.selection.prompt.id}
+        selection={directory.selection}
+        ordinal={ordinal > 0 ? ordinal : 1}
+        onReturn={returnToLatest}
+        t={t}
+        getMessageText={getMessageText}
+        getContentBlocks={getContentBlocks}
+        extractMarkdownContent={extractMarkdownContent}
+        currentProvider={currentProvider}
+        detailedOutputEnabled={detailedOutputEnabled}
+        typewriterEnabled={streamingEnabledSetting}
+        avatarConfig={avatarConfig}
+      />
+    );
+  }, [
+    avatarConfig,
+    currentProvider,
+    currentSessionId,
+    directory,
+    detailedOutputEnabled,
+    streamingEnabledSetting,
+    getContentBlocks,
+    getMessageText,
+    returnToLatest,
+    t,
+  ]);
+
   return (
     <div className="chat-view">
       <div className="messages-shell">
@@ -295,6 +341,8 @@ export const ChatScreen = ({
           messageListRef={messageListRef}
           isAutoScrollingRef={isAutoScrollingRef}
         />
+        {/* 与 ConversationSearch 同锚位(top-right),搜索面板打开时让位。 */}
+        {!searchOpen && <TurnDirectory directory={directory} />}
         <div className="messages-container" ref={messagesContainerRef}>
           {messages.length === 0 && (
             <WelcomeScreen
@@ -335,6 +383,7 @@ export const ChatScreen = ({
                   detailedOutputEnabled={detailedOutputEnabled}
                   typewriterEnabled={streamingEnabledSetting}
                   avatarConfig={avatarConfig}
+                  historyTurn={historyTurn}
                 />
               </ToolResultRawContext.Provider>
             </SubagentHistoryContext.Provider>
