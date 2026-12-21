@@ -87,6 +87,15 @@ public class SessionSendService {
         return runtimeRouter.capabilities(tabId, provider);
     }
 
+    /**
+     * steer(B1 mid-turn 注入):向运行中的 CLI 会话注入一条排队消息。
+     * 返回 null = 无会话/通道不支持(降级队列派发);非 null future 异步结算交付状态。
+     */
+    public CompletableFuture<com.github.claudecodegui.cli.SteerOutcome> steerRuntime(
+            String provider, String channelId, String tabId, String message) {
+        return runtimeRouter.steer(ProviderType.fromString(provider), tabId != null ? tabId : channelId, message);
+    }
+
     /** Release all resources owned by this session send service. */
     public void dispose() {
         cliTitleService.dispose();

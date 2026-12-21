@@ -127,6 +127,8 @@ public final class CliPersistentProcess {
         /** 轮短标识:日志按轮归因。 */
         final String turnId;
         volatile ScheduledFuture<?> interruptFallback;
+        /** 本轮 mid-turn 注入(steer)尚未结算的 uuid;结算(fold/cancel)后移除。 */
+        final java.util.List<String> pendingSteerUuids = new java.util.concurrent.CopyOnWriteArrayList<>();
 
         ActiveTurn(TurnLineHandler handler, String turnId) {
             this.handler = handler;
@@ -169,6 +171,14 @@ public final class CliPersistentProcess {
      * 协议格式(职责边界)。null = 无进程保留式中断,interrupt 直接杀进程兜底。
      */
     private volatile Supplier<String> interruptLineSupplier;
+
+    /** control_request 往返:response.request_id → future(读行线程截获 control_response 完成)。 */
+    private final java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.CompletableFuture<String>>
+            pendingControlResponses = new java.util.concurrent.ConcurrentHashMap<>();
+    /** steer 结算信号监听器(uuid, signal);fold 帧命中 uuid 时由读行线程触发。null = 无编排方。 */
+    private volatile java.util.function.BiConsumer<String, String> steerSignalListener;
+    /** 轮异常收尾(failActiveTurn/kill)时无处归属的 steer uuid;drainActiveSteerUuids 合并返回。 */
+    private final java.util.Queue<String> orphanSteerUuids = new java.util.concurrent.ConcurrentLinkedQueue<>();
 
     public CliPersistentProcess(String provider, String tabId) {
         this(provider, tabId, null, null, null);
@@ -314,6 +324,7 @@ public final class CliPersistentProcess {
         cancelInterruptFallback(turn);
         Process p = process;
         failActiveTurn("persistent process closed: tab=" + tabId);
+        failPendingControlResponses("process closed");
         closeWriterQuietly();
         Thread reader = readerThread;
         if (reader != null && reader != Thread.currentThread()) {
@@ -450,6 +461,107 @@ public final class CliPersistentProcess {
         }, CliConstants.CLI_INTERRUPT_FALLBACK_MS, TimeUnit.MILLISECONDS);
     }
 
+    // ── steer mid-turn 注入 + control_request 往返 ─────────────────────────────
+
+    /** 绑定 steer 结算信号监听器(uuid, signal);读行线程 fold 命中时触发。 */
+    public void bindSteerSignalListener(java.util.function.BiConsumer<String, String> listener) {
+        this.steerSignalListener = listener;
+    }
+
+    /** 是否有活跃轮(steer 注入门禁:仅运行轮可吸收注入)。 */
+    public boolean hasActiveTurn() {
+        return currentTurn.get() != null;
+    }
+
+    /**
+     * 取出当前活跃轮的全部待结算 steer uuid(结算编排方在轮收尾时调用);
+     * 轮异常收尾转移进孤儿队列的 uuid 一并返回。
+     */
+    public java.util.List<String> drainActiveSteerUuids() {
+        java.util.List<String> uuids = new java.util.ArrayList<>();
+        ActiveTurn turn = currentTurn.get();
+        if (turn != null) {
+            uuids.addAll(turn.pendingSteerUuids);
+            turn.pendingSteerUuids.clear();
+        }
+        String orphan;
+        while ((orphan = orphanSteerUuids.poll()) != null) {
+            uuids.add(orphan);
+        }
+        return uuids;
+    }
+
+    /**
+     * mid-turn 注入(steer 语义,spike 2026-12-21):仅当轮仍在运行时把一条
+     * stream-json user 行写进 stdin,由 CLI 在下个边界吸收进当前轮
+     * (absorbed_mid_turn;来不及吸收则 CLI 排为下一轮)。不新建轮、不触碰
+     * currentTurn CAS(与上层 per-tab inFlight 链无交涉,写行经 writeStdinLine 同步锁)。
+     *
+     * @return true = 已写入(轮活跃);false = 轮已结束/进程不可用,注入被拒
+     */
+    public boolean injectMidTurn(String line, String steerUuid) {
+        ActiveTurn turn = currentTurn.get();
+        if (turn == null || closed || dirty || !isAlive()) {
+            return false;
+        }
+        try {
+            writeStdinLine(line == null ? "" : line);
+        } catch (Exception e) {
+            LOG.warn("[CliPersistentProcess] steer inject write failed: provider=" + provider
+                    + ", tab=" + tabId + ", turnId=" + turn.turnId + ", pid=" + safePid(), e);
+            return false;
+        }
+        if (steerUuid != null && !steerUuid.isBlank()) {
+            turn.pendingSteerUuids.add(steerUuid);
+        }
+        lastActiveAtMs = System.currentTimeMillis();
+        LOG.info("[CliPersistentProcess] steer injected: provider=" + provider + ", tab=" + tabId
+                + ", turnId=" + turn.turnId + ", uuid=" + steerUuid + ", pid=" + safePid());
+        return true;
+    }
+
+    /**
+     * 发送一条 control_request 并等待 control_response(payload JSON 字符串)。
+     * 有界等待;超时/进程死/写入失败以 null 完成(调用方按失败语义结算)。
+     * control_response 行由读行线程统一截获(与活跃轮无关),不进入轮 handler。
+     */
+    public java.util.concurrent.CompletableFuture<String> sendControlRequest(
+            String subtype, com.google.gson.JsonObject request, long timeoutMs) {
+        com.google.gson.JsonObject line = new com.google.gson.JsonObject();
+        String requestId = UUID.randomUUID().toString();
+        line.addProperty("type", "control_request");
+        line.addProperty("request_id", requestId);
+        line.add("request", request);
+        java.util.concurrent.CompletableFuture<String> future = new java.util.concurrent.CompletableFuture<>();
+        pendingControlResponses.put(requestId, future);
+        try {
+            writeStdinLine(line.toString());
+            LOG.info("[CliPersistentProcess] control_request sent: provider=" + provider
+                    + ", tab=" + tabId + ", subtype=" + subtype + ", requestId=" + requestId);
+        } catch (Exception e) {
+            pendingControlResponses.remove(requestId);
+            future.complete(null);
+            return future;
+        }
+        return future.orTimeout(timeoutMs, TimeUnit.MILLISECONDS)
+                .whenComplete((r, e) -> pendingControlResponses.remove(requestId));
+    }
+
+    /** 清空全部待回 control_request(进程收尾时),以 null 完成。 */
+    private void failPendingControlResponses(String reason) {
+        for (var entry : pendingControlResponses.entrySet()) {
+            if (pendingControlResponses.remove(entry.getKey(), entry.getValue())) {
+                entry.getValue().complete(null);
+            }
+        }
+        if (!pendingControlResponses.isEmpty()) {
+            pendingControlResponses.clear();
+        }
+        if (reason != null) {
+            LOG.debug("[CliPersistentProcess] pending control responses failed: " + reason);
+        }
+    }
+
     // ── 元数据 ─────────────────────────────────────────────────────────────────
 
     /** 更新 session_id(provider 层从 init 事件获知后回填,进程面板展示用)。 */
@@ -504,6 +616,12 @@ public final class CliPersistentProcess {
                     break;
                 }
                 String text = line.text();
+                // control_response 截获:控制请求回执,与活跃轮无关,不进入轮 handler
+                if (handleControlResponseLine(text)) {
+                    continue;
+                }
+                // steer 折叠帧:uuid 命中即触发结算监听器;行本身仍按常规分发(轮内→handler)
+                dispatchSteerFoldIfMatched(text);
                 ActiveTurn turn = currentTurn.get();
                 if (turn == null) {
                     logLineOutsideTurn(text);
@@ -573,6 +691,67 @@ public final class CliPersistentProcess {
         return new BoundedLine(line.toString(), truncated);
     }
 
+    /**
+     * control_response 行截获(SDK 读法对齐):顶层 {@code type=control_response},
+     * 关联键在 {@code response.request_id},payload 即 {@code response} 对象原文。
+     * 解析失败(非 JSON/无 request_id)按普通行放行返回 false。
+     */
+    private boolean handleControlResponseLine(String line) {
+        if (!line.contains("control_response")) {
+            return false;
+        }
+        String requestId = null;
+        String responseJson = null;
+        try {
+            com.google.gson.JsonObject obj = com.github.claudecodegui.util.GsonHolder.GSON
+                    .fromJson(line, com.google.gson.JsonObject.class);
+            if (obj != null && obj.has("type")
+                    && "control_response".equals(obj.get("type").getAsString())
+                    && obj.has("response") && obj.get("response").isJsonObject()) {
+                com.google.gson.JsonObject response = obj.getAsJsonObject("response");
+                if (response.has("request_id") && response.get("request_id").isJsonPrimitive()) {
+                    requestId = response.get("request_id").getAsString();
+                    responseJson = response.toString();
+                }
+            }
+        } catch (Exception e) {
+            return false;
+        }
+        if (requestId == null) {
+            return false;
+        }
+        java.util.concurrent.CompletableFuture<String> future =
+                pendingControlResponses.remove(requestId);
+        if (future != null) {
+            LOG.info("[CliPersistentProcess] control_response received: requestId=" + requestId);
+            future.complete(responseJson);
+        }
+        return true;
+    }
+
+    /**
+     * steer 折叠帧检测:行内含任一待结算 steer uuid 即触发结算监听器并移出待结算集。
+     * 按 uuid 宽容匹配(spike 决策:不依赖 fold 帧精确结构,uuid 唯一性由生成方保证)。
+     */
+    private void dispatchSteerFoldIfMatched(String line) {
+        ActiveTurn turn = currentTurn.get();
+        java.util.List<String> targets = turn != null
+                ? turn.pendingSteerUuids : java.util.List.of();
+        for (String uuid : targets) {
+            if (line.contains(uuid)) {
+                turn.pendingSteerUuids.remove(uuid);
+                java.util.function.BiConsumer<String, String> listener = steerSignalListener;
+                if (listener != null) {
+                    try {
+                        listener.accept(uuid, "folded");
+                    } catch (Exception e) {
+                        LOG.warn("[CliPersistentProcess] steer signal listener failed: uuid=" + uuid, e);
+                    }
+                }
+            }
+        }
+    }
+
     private record BoundedLine(String text, boolean truncated) {
     }
 
@@ -636,6 +815,7 @@ public final class CliPersistentProcess {
                 + tabId + ", turnId=" + (turn != null ? turn.turnId : "-")
                 + ", pid=" + safePid() + ", reason=" + reason);
         failActiveTurn("persistent CLI process killed: " + reason);
+        failPendingControlResponses("process killed");
         terminateAndAwait(p);
         joinReader(reader);
         clearProcessReferences(p, reader);
@@ -646,6 +826,9 @@ public final class CliPersistentProcess {
         if (turn != null) {
             lastActiveAtMs = System.currentTimeMillis();
             cancelInterruptFallback(turn);
+            orphanSteerUuids.addAll(turn.pendingSteerUuids);
+            turn.pendingSteerUuids.clear();
+            failPendingControlResponses("turn failed: " + reason);
             turn.future.completeExceptionally(new IllegalStateException(
                     reason + " [turnId=" + turn.turnId + "]"));
         }

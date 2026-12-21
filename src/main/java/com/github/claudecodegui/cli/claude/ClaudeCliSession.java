@@ -7,6 +7,7 @@ import com.github.claudecodegui.cli.CliSendRequest;
 import com.github.claudecodegui.cli.CliSession;
 import com.github.claudecodegui.cli.CliSessionCallback;
 import com.github.claudecodegui.cli.CliSessionExecutor;
+import com.github.claudecodegui.cli.SteerOutcome;
 import com.github.claudecodegui.cli.common.*;
 import com.github.claudecodegui.cli.compatibility.CliCompatibilityDecision;
 import com.github.claudecodegui.cli.compatibility.CliCompatibilityService;
@@ -415,6 +416,125 @@ public class ClaudeCliSession implements CliSession {
         return com.github.claudecodegui.session.SessionNegotiatedCapabilities.cli(true, true, false);
     }
 
+    // ── steer(B1 mid-turn 注入) ──────────────────────────────────────────────
+
+    /** steer 待结算请求:steerUuid → settlement future(fold 信号/轮收尾 cancel 结算)。 */
+    private final java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.CompletableFuture<SteerOutcome>>
+            activeSteerRequests = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * steer 注入门禁与递交:仅长驻进程活跃轮可吸收(one-shot stdin 已关闭,无通道,
+     * 返回 null 降级队列派发——有意差异,总则六记录)。接受后最终交付由
+     * {@link #settleSteersAfterTurn}(轮收尾 cancel)或 fold 信号异步结算。
+     */
+    @Override
+    public java.util.concurrent.CompletableFuture<SteerOutcome> steerQueued(String message) {
+        CliPersistentProcess process = activePersistentProcess;
+        if (process == null || !process.isUsable() || !process.hasActiveTurn()) {
+            LOG.info("[Steer][ClaudeCliSession][" + tabId + "] rejected: no active persistent turn");
+            return null;
+        }
+        String steerUuid = "steer-" + java.util.UUID.randomUUID();
+        String line = persistentSendPath.buildSteerUserLine(message != null ? message : "", steerUuid);
+        if (!process.injectMidTurn(line, steerUuid)) {
+            // startTurn 与轮结束的竞态窗口:轮刚好收尾,按降级信号回退
+            LOG.info("[Steer][ClaudeCliSession][" + tabId + "] rejected: turn ended during inject");
+            return null;
+        }
+        java.util.concurrent.CompletableFuture<SteerOutcome> future =
+                new java.util.concurrent.CompletableFuture<>();
+        activeSteerRequests.put(steerUuid, future);
+        return future;
+    }
+
+    /** fold 信号:CLI 已吸收注入,立即按交付结算(spike:queued_command 附件 source_uuid 锚定)。 */
+    private void completeSteerDelivered(String uuid, String signal) {
+        java.util.concurrent.CompletableFuture<SteerOutcome> future =
+                activeSteerRequests.remove(uuid);
+        if (future != null) {
+            future.complete(SteerOutcome.delivered(signal));
+        }
+    }
+
+    /**
+     * 轮收尾结算:对仍待结算的 steer 逐个发 cancel_async_message——
+     * cancelled=true → undelivered(回队列);cancelled=false → CLI 已取出执行,delivered;
+     * 响应缺失/超时 → 保守 delivered(防回队列双发,总则六;日志归因);
+     * 进程已死 → undelivered(消息不可能被消费)。
+     */
+    private void settleSteersAfterTurn(CliPersistentProcess process) {
+        java.util.List<String> uuids = process.drainActiveSteerUuids();
+        if (uuids.isEmpty()) {
+            return;
+        }
+        boolean processAlive = process.isAlive();
+        for (String uuid : uuids) {
+            java.util.concurrent.CompletableFuture<SteerOutcome> future =
+                    activeSteerRequests.get(uuid);
+            if (future == null || future.isDone()) {
+                continue;
+            }
+            if (!processAlive) {
+                activeSteerRequests.remove(uuid);
+                future.complete(SteerOutcome.undelivered("process_dead"));
+                continue;
+            }
+            JsonObject cancelRequest = new JsonObject();
+            cancelRequest.addProperty("subtype", CliConstants.CLI_CONTROL_SUBTYPE_CANCEL_ASYNC_MESSAGE);
+            cancelRequest.addProperty("message_uuid", uuid);
+            String response;
+            try {
+                response = process.sendControlRequest(
+                                CliConstants.CLI_CONTROL_SUBTYPE_CANCEL_ASYNC_MESSAGE, cancelRequest,
+                                CliConstants.CLI_STEER_CANCEL_TIMEOUT_MS)
+                        .get(CliConstants.CLI_STEER_CANCEL_TIMEOUT_MS + 500,
+                                java.util.concurrent.TimeUnit.MILLISECONDS);
+            } catch (Exception e) {
+                response = null;
+            }
+            activeSteerRequests.remove(uuid);
+            Boolean cancelled = parseCancelled(response);
+            if (Boolean.TRUE.equals(cancelled)) {
+                future.complete(SteerOutcome.undelivered("cancelled"));
+            } else if (Boolean.FALSE.equals(cancelled)) {
+                // cancelled=false = CLI 已把注入取出执行(refused),按交付结算(上游 folded 语义)
+                future.complete(SteerOutcome.delivered("taken_by_cli"));
+            } else {
+                LOG.warn("[Steer][ClaudeCliSession][" + tabId
+                        + "] cancel unconfirmed (missing/unsupported response), settling delivered "
+                        + "to avoid double-send: uuid=" + uuid);
+                future.complete(SteerOutcome.delivered("cancel_unconfirmed"));
+            }
+        }
+    }
+
+    /**
+     * 解析 cancel_async_message 响应的 {@code cancelled} 字段。
+     * payload 形状(SDK 对齐):{@code {subtype, request_id, response:{cancelled}}}
+     * 或扁平 {@code {cancelled}};error 子类型/形状不符返回 null(未知态)。
+     */
+    static Boolean parseCancelled(String response) {
+        if (response == null || response.isBlank()) {
+            return null;
+        }
+        try {
+            JsonObject obj = GsonHolder.GSON.fromJson(response, JsonObject.class);
+            if (obj == null) {
+                return null;
+            }
+            JsonObject payload = obj;
+            if (obj.has("response") && obj.get("response").isJsonObject()) {
+                payload = obj.getAsJsonObject("response");
+            }
+            if (payload.has("cancelled") && payload.get("cancelled").isJsonPrimitive()) {
+                return payload.get("cancelled").getAsBoolean();
+            }
+            return null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     public CompletableFuture<Void> send(CliSendRequest request, CliSessionCallback callback) {
         prepareForSend();
         return CliSessionExecutor.runAsync(() -> {
@@ -538,6 +658,8 @@ public class ClaudeCliSession implements CliSession {
 
         ClaudePersistentSendPath.TurnContext turnContext = persistentSendPath.createTurnContext(callback, process);
         activePersistentProcess = process;
+        // steer 结算:fold 帧命中 uuid 时立即 delivered(读行线程回调)
+        process.bindSteerSignalListener(this::completeSteerDelivered);
         CliPersistentProcess.TurnHandle turn = null;
         try {
             String messageLine = persistentSendPath.buildUserMessageLine(prompt, blocks);
@@ -559,6 +681,8 @@ public class ClaudeCliSession implements CliSession {
                     + ", success=" + (turnResult != null && turnResult.success)
                     + ", interrupted=" + (turnResult != null && turnResult.interrupted)
                     + ", thread=" + Thread.currentThread().getName());
+            // steer 收尾:对未 fold 的注入逐个 cancel 结算(有界;per-tab 链在此后才放行下一条 send)
+            settleSteersAfterTurn(process);
             this.normalizeCliSessionEntrypoint(request);
             return true;
         } catch (InterruptedException e) {
@@ -598,6 +722,8 @@ public class ClaudeCliSession implements CliSession {
         LOG.warn("[ClaudeCliSession][" + tabId + "] persistent turn failed: pid=" + process.pid()
                 + ", turnId=" + (turn != null ? turn.turnId() : "-")
                 + ", reason=" + reason);
+        // steer 收尾(轮异常/中断路径):进程死 → undelivered;仍活 → cancel 结算
+        settleSteersAfterTurn(process);
         if ((turn != null && turn.wasInterrupted()) || userInterrupted.get()) {
             // interrupt 3s 兜底杀进程等:按中断语义收尾
             callback.onInterrupted(turnContext.assistantText(), CliConstants.I18N_REQUEST_INTERRUPTED);

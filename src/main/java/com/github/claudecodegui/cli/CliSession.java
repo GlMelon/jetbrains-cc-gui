@@ -38,4 +38,19 @@ public interface CliSession {
     default SessionNegotiatedCapabilities capabilities() {
         return SessionNegotiatedCapabilities.unknown();
     }
+
+    /**
+     * 尝试把一条排队消息注入当前正在运行的 turn（steer 语义，B1）。
+     *
+     * <p>接受后最终交付状态经返回的 future 异步结算（delivered = CLI 已吸收进
+     * 运行轮或取为后续执行；undelivered = CLI 未消费，可回队列）。future 以
+     * 有界时间完成（{@code CliConstants.CLI_STEER_CANCEL_TIMEOUT_MS} 级），
+     * 超时按 undelivered 收尾。
+     *
+     * @return {@code null} = 当前不接受（无活跃轮/通道不支持 steer）——调用方据此
+     *         降级为普通队列派发，属非异常的运行态信号
+     */
+    default CompletableFuture<SteerOutcome> steerQueued(String message) {
+        return null;
+    }
 }

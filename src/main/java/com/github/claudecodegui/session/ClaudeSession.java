@@ -568,6 +568,18 @@ public class ClaudeSession {
     }
 
     /**
+     * steer(B1 mid-turn 注入):把一条排队消息注入当前运行中的 CLI 轮。
+     * 返回 null = 无会话/通道不支持(降级队列派发);非 null future 异步结算交付状态。
+     */
+    public CompletableFuture<com.github.claudecodegui.cli.SteerOutcome> steerQueued(String message) {
+        if (state.getChannelId() == null) {
+            return null;
+        }
+        return sendService.steerRuntime(
+                state.getProvider(), state.getChannelId(), state.getChannelId(), message);
+    }
+
+    /**
      * Load message history from the server.
      */
     public CompletableFuture<Void> loadFromServer() {

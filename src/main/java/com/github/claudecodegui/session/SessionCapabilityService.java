@@ -68,19 +68,22 @@ public final class SessionCapabilityService {
         }
         payload.add(SessionCapabilitiesPayloadField.MCP.wireKey(), mcp);
         payload.add(SessionCapabilitiesPayloadField.SKILLS.wireKey(), session.getSkillSnapshot().toJson());
+        payload.addProperty(SessionCapabilitiesPayloadField.STEER_AVAILABLE.wireKey(), isSteerAvailable(provider));
         return NULLS_GSON.toJson(payload);
     }
 
-    private static void addEmptySession(JsonObject payload, long observedAt) {
-        payload.addProperty(SessionCapabilitiesPayloadField.SESSION_ID.wireKey(), EMPTY);
-        payload.addProperty(SessionCapabilitiesPayloadField.RUNTIME_EPOCH.wireKey(), EMPTY);
-        payload.addProperty(SessionCapabilitiesPayloadField.PROVIDER.wireKey(), EMPTY);
-        payload.addProperty(SessionCapabilitiesPayloadField.OBSERVED_AT.wireKey(), observedAt);
-        addNegotiatedCapabilities(payload, SessionNegotiatedCapabilities.unknown());
-        payload.addProperty(SessionCapabilitiesPayloadField.MCP_AVAILABLE.wireKey(), false);
-        payload.add(SessionCapabilitiesPayloadField.MCP_ERROR.wireKey(), JsonNull.INSTANCE);
-        payload.add(SessionCapabilitiesPayloadField.MCP.wireKey(), new JsonArray());
-        payload.add(SessionCapabilitiesPayloadField.SKILLS.wireKey(), new JsonArray());
+    /**
+     * steer 能力静态闸口(UI 按钮显隐,总则一:业务判定下沉后端):
+     * claude = 长驻特性开启(仅长驻路径有 mid-turn 注入通道);codex/opencode =
+     * app-server turn/steer 与 serve inbox-prompt 原生原语,恒可用。
+     * 运行态精确门禁(活跃轮/CLI 版本)在 steer 执行时判定,不支持即回执 rejected。
+     */
+    private static boolean isSteerAvailable(String provider) {
+        if (com.github.claudecodegui.common.CommonConstants.PROVIDER_CLAUDE.equals(provider)) {
+            return com.github.claudecodegui.cli.common.CliPersistentFeatureFlags.isClaudeEnabled();
+        }
+        return com.github.claudecodegui.common.CommonConstants.PROVIDER_CODEX.equals(provider)
+                || com.github.claudecodegui.common.CommonConstants.PROVIDER_OPENCODE.equals(provider);
     }
 
     private static void addNegotiatedCapabilities(JsonObject payload, SessionNegotiatedCapabilities capabilities) {
@@ -98,6 +101,19 @@ public final class SessionCapabilityService {
         payload.add(SessionCapabilitiesPayloadField.DEGRADED.wireKey(), json.get(SessionCapabilitiesPayloadField.DEGRADED.wireKey()));
         payload.add(SessionCapabilitiesPayloadField.DEGRADATION_REASON.wireKey(),
                 json.get(SessionCapabilitiesPayloadField.DEGRADATION_REASON.wireKey()));
+    }
+
+    private static void addEmptySession(JsonObject payload, long observedAt) {
+        payload.addProperty(SessionCapabilitiesPayloadField.SESSION_ID.wireKey(), EMPTY);
+        payload.addProperty(SessionCapabilitiesPayloadField.RUNTIME_EPOCH.wireKey(), EMPTY);
+        payload.addProperty(SessionCapabilitiesPayloadField.PROVIDER.wireKey(), EMPTY);
+        payload.addProperty(SessionCapabilitiesPayloadField.OBSERVED_AT.wireKey(), observedAt);
+        addNegotiatedCapabilities(payload, SessionNegotiatedCapabilities.unknown());
+        payload.addProperty(SessionCapabilitiesPayloadField.MCP_AVAILABLE.wireKey(), false);
+        payload.add(SessionCapabilitiesPayloadField.MCP_ERROR.wireKey(), JsonNull.INSTANCE);
+        payload.add(SessionCapabilitiesPayloadField.MCP.wireKey(), new JsonArray());
+        payload.add(SessionCapabilitiesPayloadField.SKILLS.wireKey(), new JsonArray());
+        payload.addProperty(SessionCapabilitiesPayloadField.STEER_AVAILABLE.wireKey(), false);
     }
 
     private static String safe(String value) {

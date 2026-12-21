@@ -238,6 +238,23 @@ public class CliSessionManager {
         return session == null ? SessionNegotiatedCapabilities.unknown() : session.capabilities();
     }
 
+    /**
+     * steer(B1 mid-turn 注入):向已有 CLI 会话注入一条排队消息。与 interrupt 同款
+     * 「只取已有实例」语义——steer 绝不触发 spawn;无会话/通道不支持时返回 null
+     * (调用方降级为普通队列派发)。
+     */
+    public CompletableFuture<SteerOutcome> steerQueued(String tabId, String provider, String message) {
+        if (tabId == null || provider == null || isDisposedTab(tabId)) {
+            return null;
+        }
+        ConcurrentHashMap<String, CliSession> providerMap = sessions.get(tabId);
+        if (providerMap == null) {
+            return null;
+        }
+        CliSession session = providerMap.get(ProviderType.fromString(provider).value());
+        return session == null ? null : session.steerQueued(message);
+    }
+
     public void disposeTab(String tabId) {
         // 标记已销毁:拦截本方法返回后迟到的 send(见 send 入口检查)。
         cleanupDisposedTabsIfNeeded();

@@ -185,6 +185,58 @@ public class OpenCodeServeSession implements CliSession {
         interrupt();
     }
 
+    // ── steer(B1 mid-turn 注入) ──────────────────────────────────────────────
+
+    /**
+     * steer 注入:对运行中 serve 会话再发一条 prompt(官方 v2 语义:busy 会话收到的
+     * prompt 入 inbox,steering 唤醒执行,下一步边界生效;spike 2026-12-21)。
+     * body 仅文本部分(model 省略 → serve 会话默认模型,与 buildPromptBody 的省略
+     * 行为一致)。4xx = serve 拒绝(undelivered 降级队列派发);递交结果未知(IO/超时)
+     * → 保守 delivered 防双发。
+     */
+    @Override
+    public java.util.concurrent.CompletableFuture<com.github.claudecodegui.cli.SteerOutcome> steerQueued(String message) {
+        OpenCodeServeClient client = activeClient;
+        OpenCodeServeTurn turn = activeTurn;
+        String turnSessionId = activeTurnSessionId;
+        if (turn == null || client == null || turnSessionId == null) {
+            LOG.info("[OpenCodeServeSession][" + tabId + "] steer rejected: no active serve turn");
+            return null;
+        }
+        JsonObject body = new JsonObject();
+        JsonArray parts = new JsonArray();
+        JsonObject textPart = new JsonObject();
+        textPart.addProperty("type", "text");
+        textPart.addProperty("text", message != null ? message : "");
+        parts.add(textPart);
+        body.add("parts", parts);
+        java.util.concurrent.CompletableFuture<com.github.claudecodegui.cli.SteerOutcome> future =
+                new java.util.concurrent.CompletableFuture<>();
+        CliSessionExecutor.runAsync(() -> {
+            try {
+                client.promptAsync(turnSessionId, body);
+                LOG.info("[OpenCodeServeSession][" + tabId + "] steer prompt accepted: session=" + turnSessionId);
+                future.complete(com.github.claudecodegui.cli.SteerOutcome.delivered("prompt_accepted"));
+            } catch (OpenCodeServeClient.ServeApiException e) {
+                if (e.isClientError()) {
+                    LOG.info("[OpenCodeServeSession][" + tabId + "] steer prompt rejected (HTTP "
+                            + e.statusCode() + "), falling back to queue dispatch");
+                    future.complete(com.github.claudecodegui.cli.SteerOutcome.undelivered(
+                            "prompt_rejected_" + e.statusCode()));
+                } else {
+                    LOG.warn("[OpenCodeServeSession][" + tabId + "] steer prompt outcome unknown (HTTP "
+                            + e.statusCode() + "), settling delivered to avoid double-send");
+                    future.complete(com.github.claudecodegui.cli.SteerOutcome.delivered("prompt_unconfirmed"));
+                }
+            } catch (Exception e) {
+                LOG.warn("[OpenCodeServeSession][" + tabId + "] steer prompt outcome unknown: "
+                        + e.getMessage() + ", settling delivered to avoid double-send");
+                future.complete(com.github.claudecodegui.cli.SteerOutcome.delivered("prompt_unconfirmed"));
+            }
+        });
+        return future;
+    }
+
     // ── serve 轮 ─────────────────────────────────────────────────────────────
 
     private void runServeTurn(OpenCodeServeClient client, CliSendRequest request, CliSessionCallback callback) {

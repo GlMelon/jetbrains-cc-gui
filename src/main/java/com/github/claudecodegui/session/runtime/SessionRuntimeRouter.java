@@ -73,6 +73,16 @@ public class SessionRuntimeRouter implements Disposable {
         return cliManager.capabilities(tabId, provider);
     }
 
+    /**
+     * steer(B1 mid-turn 注入)统一入口:直达 {@link CliSessionManager}(同 capabilities,
+     * 不经 per-runtime 接口——各 CLI 通道的 steer 均委托同一聚合器,无 per-runtime 差异)。
+     * 返回 null = 无会话/通道不支持(调用方降级队列派发)。
+     */
+    public java.util.concurrent.CompletableFuture<com.github.claudecodegui.cli.SteerOutcome> steer(
+            ProviderType provider, String tabId, String message) {
+        return cliManager.steerQueued(tabId, provider != null ? provider.value() : null, message);
+    }
+
     /** Release all CLI sessions owned by this router. */
     @Override
     public void dispose() {

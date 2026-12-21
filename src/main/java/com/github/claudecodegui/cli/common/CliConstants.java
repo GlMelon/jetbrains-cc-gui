@@ -52,6 +52,23 @@ public final class CliConstants {
     /** 轮外协议事件 WARN 限流:每进程最多打此条数,之后降 debug(防刷屏)。 */
     public static final int CLI_PERSISTENT_ORPHAN_WARN_LIMIT = 5;
 
+    // ── steer(mid-turn 注入)常量 ─────────────────────────────────────────────
+
+    /**
+     * claude CLI 控制协议 control_request 子类型:取消一条尚未消费的排队消息
+     * (spike 2026-12-21:SDK cancelAsyncMessage 的线上格式;响应 control_response
+     * payload 为 {"cancelled":boolean},false = CLI 已取出执行)。
+     */
+    public static final String CLI_CONTROL_SUBTYPE_CANCEL_ASYNC_MESSAGE = "cancel_async_message";
+    /** steer 结算:cancel_async_message 往返上限(result 收尾路径,须有界)。 */
+    public static final long CLI_STEER_CANCEL_TIMEOUT_MS = 1_000L;
+    /** steer 结算:未收到任何结算信号时的兜底时长轮后宽限窗。 */
+    public static final long CLI_STEER_SETTLE_WINDOW_MS = 2_000L;
+    /** steer 折叠帧判定:CLI 消费排队消息后在流中落 queued_command 附件。 */
+    public static final String STEER_FOLD_ATTACHMENT_TYPE = "queued_command";
+    /** steer 折叠帧判定:附件内锚定注入 uuid 的字段名(严禁按 prompt 文本匹配)。 */
+    public static final String STEER_FOLD_SOURCE_UUID_KEY = "source_uuid";
+
     // ── 长驻路径决策日志 reason 值(path/fallbackReason 字段) ──
 
     /** 门禁关闭(总开关/user 开关/provider 子开关)。 */

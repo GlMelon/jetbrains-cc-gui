@@ -175,6 +175,30 @@ final class ClaudePersistentSendPath {
         return session.gson().toJson(wrapper);
     }
 
+    /**
+     * steer mid-turn 注入行(B1):纯文本 user 行 + 注入 uuid + {@code priority:"next"}
+     * (CLI 在下个边界吸收进运行轮,absorbed_mid_turn;uuid 供 fold 帧回执与
+     * cancel_async_message 结算锚定,spike 2026-12-21)。
+     */
+    String buildSteerUserLine(String prompt, String steerUuid) {
+        JsonObject message = new JsonObject();
+        message.addProperty("role", "user");
+        JsonArray content = new JsonArray();
+        JsonObject textBlock = new JsonObject();
+        textBlock.addProperty("type", "text");
+        textBlock.addProperty("text", prompt != null ? prompt : "");
+        content.add(textBlock);
+        message.add("content", content);
+        JsonObject wrapper = new JsonObject();
+        wrapper.addProperty("type", "user");
+        wrapper.add("message", message);
+        if (steerUuid != null && !steerUuid.isBlank()) {
+            wrapper.addProperty("uuid", steerUuid);
+            wrapper.addProperty("priority", "next");
+        }
+        return session.gson().toJson(wrapper);
+    }
+
     /** 图片附件 → 原生 image content block(base64 source,Anthropic Messages API 形态)。 */
     private static JsonObject buildImageBlock(CliAttachmentHandler.ContentBlock block) {
         File file = block.file();

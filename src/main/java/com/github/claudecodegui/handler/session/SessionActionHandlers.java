@@ -268,6 +268,54 @@ public class SessionActionHandlers {
         });
     }
 
+    // --- steer(B1 mid-turn 注入) ---
+
+    /**
+     * steer_queued_message:把排队消息注入运行中的轮。payload {requestId, message};
+     * 结算回执经 STEER_RESULT 下行(requestId 匹配):steered = 前端出队并落 transcript 行,
+     * undelivered/rejected = 前端保留队列并提示。
+     */
+    void handleSteerQueuedMessage(JsonObject payload) {
+        String requestId = payload != null && payload.has("requestId") && payload.get("requestId").isJsonPrimitive()
+                ? payload.get("requestId").getAsString() : null;
+        String message = payload != null && payload.has("message") && payload.get("message").isJsonPrimitive()
+                ? payload.get("message").getAsString() : null;
+        if (requestId == null || requestId.isBlank()) {
+            LOG.warn("[Steer][SessionActionHandlers] missing requestId, dropped");
+            return;
+        }
+        java.util.concurrent.CompletableFuture<com.github.claudecodegui.cli.SteerOutcome> future = null;
+        try {
+            ClaudeSession session = context.getSession();
+            future = session != null ? session.steerQueued(message) : null;
+        } catch (Exception e) {
+            LOG.warn("[Steer][SessionActionHandlers] dispatch failed: " + e.getMessage(), e);
+        }
+        if (future == null) {
+            dispatchSteerResult(requestId, "rejected", "no_active_turn");
+            return;
+        }
+        future.whenComplete((outcome, error) -> {
+            if (error != null) {
+                dispatchSteerResult(requestId, "rejected", error.getMessage());
+                return;
+            }
+            dispatchSteerResult(requestId,
+                    outcome != null && outcome.delivered() ? "steered" : "undelivered",
+                    outcome != null ? outcome.reason() : "error");
+        });
+    }
+
+    /** steer 结算回执下行(STEER_RESULT,requestId 匹配)。 */
+    private void dispatchSteerResult(String requestId, String status, String reason) {
+        JsonObject payloadOut = new JsonObject();
+        payloadOut.addProperty("requestId", requestId);
+        payloadOut.addProperty("status", status);
+        payloadOut.addProperty("reason", reason == null ? "" : reason);
+        context.dispatchEvent(com.github.claudecodegui.protocol.DownstreamEvent.STEER_RESULT.value(),
+                payloadOut.toString());
+    }
+
     void handleRestartSession() {
         context.getSession().restart().thenRun(() -> {
             ApplicationManager.getApplication().invokeLater(() -> {});

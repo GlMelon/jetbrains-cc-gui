@@ -19,7 +19,8 @@ public enum SessionCapabilitiesPayloadField {
     MCP_AVAILABLE("mcpAvailable", "boolean", false),
     MCP_ERROR("mcpError", "string | null", false),
     MCP("mcp", "SessionMcpCapabilityPayloadWire[]", false),
-    SKILLS("skills", "SessionSkillCapabilityPayloadWire[]", false);
+    SKILLS("skills", "SessionSkillCapabilityPayloadWire[]", false),
+    STEER_AVAILABLE("steerAvailable", "boolean", false);
 
     /** Wrapper key used when attaching a snapshot to a historical session entry. */
     public static final String HISTORY_SESSION_WIRE_KEY = "sessionCapabilities";

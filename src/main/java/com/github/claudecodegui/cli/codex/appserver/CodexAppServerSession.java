@@ -237,6 +237,54 @@ public class CodexAppServerSession implements CliSession {
         interrupt();
     }
 
+    // ── steer(B1 mid-turn 注入) ──────────────────────────────────────────────
+
+    /**
+     * steer 注入:复用异步问题同一原语 {@code turn/steer}(spike 2026-12-21:本地
+     * {@code steerAnswer} 已在用),改投用户消息;{@code expectedTurnId} 栅栏防跨轮误投。
+     * 受理成功即 delivered(响应直接走当前轮通知流,无需 fold 跟踪);确定性拒绝
+     * (旧 CLI 无 turn/steer)→ undelivered 降级队列派发;超时受理未知 → 保守
+     * delivered(undelivered 回队列重发为普通消息,若 steer 已受理会双发)。
+     */
+    @Override
+    public java.util.concurrent.CompletableFuture<com.github.claudecodegui.cli.SteerOutcome> steerQueued(String message) {
+        CodexAppServerTurn turn = activeTurn;
+        CodexAppServerClient client = activeClient;
+        String turnThreadId = activeTurnThreadId;
+        String turnId = activeTurnId;
+        if (turn == null || client == null || turnThreadId == null || turnId == null) {
+            LOG.info("[CodexAppServerSession][" + tabId + "] steer rejected: no active turn");
+            return null;
+        }
+        JsonObject input = new JsonObject();
+        input.addProperty("type", "text");
+        input.addProperty("text", message != null ? message : "");
+        JsonArray inputs = new JsonArray();
+        inputs.add(input);
+        JsonObject params = new JsonObject();
+        params.addProperty("threadId", turnThreadId);
+        params.addProperty("expectedTurnId", turnId);
+        params.add("input", inputs);
+        java.util.concurrent.CompletableFuture<com.github.claudecodegui.cli.SteerOutcome> future =
+                new java.util.concurrent.CompletableFuture<>();
+        CliSessionExecutor.runAsync(() -> {
+            try {
+                client.request(CliConstants.CODEX_APPSERVER_METHOD_TURN_STEER, params)
+                        .get(CliConstants.CODEX_APPSERVER_STEER_TIMEOUT_MS, TimeUnit.MILLISECONDS);
+                LOG.info("[CodexAppServerSession][" + tabId + "] steer accepted into turn " + turnId);
+                future.complete(com.github.claudecodegui.cli.SteerOutcome.delivered("steer_accepted"));
+            } catch (TimeoutException e) {
+                LOG.warn("[CodexAppServerSession][" + tabId + "] steer timeout (unknown acceptance), "
+                        + "settling delivered to avoid double-send");
+                future.complete(com.github.claudecodegui.cli.SteerOutcome.delivered("steer_unconfirmed"));
+            } catch (Exception e) {
+                LOG.info("[CodexAppServerSession][" + tabId + "] steer refused: " + rootMessage(e));
+                future.complete(com.github.claudecodegui.cli.SteerOutcome.undelivered("steer_refused"));
+            }
+        });
+        return future;
+    }
+
     // ── app-server 轮 ─────────────────────────────────────────────────────────
 
     private void runAppServerTurn(CodexAppServerClient client, CliSendRequest request,

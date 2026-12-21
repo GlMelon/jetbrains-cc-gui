@@ -545,6 +545,7 @@ nodeService.setSessionId(sessionId);
         typedHandlers.add(new SendMessageWithAttachmentsActionHandler(sessionActionHandlers));
         typedHandlers.add(new InterruptSessionActionHandler(sessionActionHandlers));
         typedHandlers.add(new RestartSessionActionHandler(sessionActionHandlers));
+        typedHandlers.add(new SteerQueuedMessageActionHandler(sessionActionHandlers));
         typedHandlers.add(new GetSessionCapabilitiesActionHandler());
 
         // Window action handlers (B2 迁移: heartbeat + tab status + session lifecycle)
