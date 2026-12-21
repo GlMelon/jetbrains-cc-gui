@@ -132,6 +132,8 @@ export function useFileTags({
       // Find @ positions and try to match against pathMappingRef.
       for (let i = 0; i < text.length; i++) {
         if (text[i] !== '@') continue;
+        // An @ glued to an email-style character prefix is an address, not a file reference.
+        if (i > 0 && /[a-zA-Z0-9._%+-]/.test(text[i - 1])) continue;
 
         let longestMatch: { path: string; length: number } | null = null;
 
