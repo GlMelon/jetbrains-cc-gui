@@ -28,6 +28,21 @@
     "minutes": "分",
     "optional": "可选"
   },
+  "sideQuestion": {
+    "title": "旁问",
+    "close": "关闭",
+    "empty": "向当前会话提一个不写入主对话的问题。",
+    "pending": "思考中…",
+    "placeholder": "继续追问…",
+    "send": "发送",
+    "copy": "复制回答",
+    "stale": "会话已切换，请在当前会话重新提问。",
+    "modelFailed": "旁问执行失败，请重试。",
+    "timeout": "旁问超时，请重试。",
+    "unsupported": "仅 Claude 支持旁问。",
+    "noAnswer": "没有收到回答，请重试或在主对话中提问。",
+    "failed": "旁问失败，请重试。"
+  },
   "chat": {
     "responsePhase": {
       "queued": {

@@ -26,6 +26,21 @@
     "minutes": "分",
     "optional": "Optional"
   },
+  "sideQuestion": {
+    "title": "サイド質問",
+    "close": "閉じる",
+    "empty": "本体の会話に追加されない質問をどうぞ。",
+    "pending": "思考中…",
+    "placeholder": "続けて質問…",
+    "send": "送信",
+    "copy": "回答をコピー",
+    "stale": "セッションが切り替わりました。現在のセッションで再度質問してください。",
+    "modelFailed": "サイド質問に失敗しました。もう一度お試しください。",
+    "timeout": "サイド質問がタイムアウトしました。もう一度お試しください。",
+    "unsupported": "サイド質問は Claude のみ利用できます。",
+    "noAnswer": "回答が受信できませんでした。再試行するか、本体の会話で質問してください。",
+    "failed": "サイド質問に失敗しました。もう一度お試しください。"
+  },
   "chat": {
     "responsePhase": {
       "queued": {

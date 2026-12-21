@@ -26,6 +26,21 @@
     "minutes": "m",
     "optional": "Optional"
   },
+  "sideQuestion": {
+    "title": "Side question",
+    "close": "Close",
+    "empty": "Ask something aside from the main conversation.",
+    "pending": "Thinking…",
+    "placeholder": "Ask a follow-up…",
+    "send": "Send",
+    "copy": "Copy answer",
+    "stale": "The session changed. Ask again in the current session.",
+    "modelFailed": "Could not answer the side question. Please try again.",
+    "timeout": "The side question timed out. Please try again.",
+    "unsupported": "Side questions are only available for Claude.",
+    "noAnswer": "No answer received. Try again, or ask in the main conversation.",
+    "failed": "Could not answer the side question. Please try again."
+  },
   "chat": {
     "responsePhase": {
       "queued": {

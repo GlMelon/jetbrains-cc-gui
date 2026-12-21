@@ -26,6 +26,21 @@
     "minutes": "분",
     "optional": "선택사항"
   },
+  "sideQuestion": {
+    "title": "사이드 질문",
+    "close": "닫기",
+    "empty": "기본 대화에 추가되지 않는 질문을 해보세요.",
+    "pending": "생각 중…",
+    "placeholder": "계속 질문하기…",
+    "send": "보내기",
+    "copy": "답변 복사",
+    "stale": "세션이 변경되었습니다. 현재 세션에서 다시 질문해 주세요.",
+    "modelFailed": "사이드 질문에 실패했습니다. 다시 시도해 주세요.",
+    "timeout": "사이드 질문이 시간 초과되었습니다. 다시 시도해 주세요.",
+    "unsupported": "사이드 질문은 Claude에서만 사용할 수 있습니다.",
+    "noAnswer": "답변을 받지 못했습니다. 다시 시도하거나 기본 대화에서 질문해 주세요.",
+    "failed": "사이드 질문에 실패했습니다. 다시 시도해 주세요."
+  },
   "chat": {
     "responsePhase": {
       "queued": {

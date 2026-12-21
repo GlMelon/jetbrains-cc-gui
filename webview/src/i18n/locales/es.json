@@ -26,6 +26,21 @@
     "minutes": "m",
     "optional": "Optional"
   },
+  "sideQuestion": {
+    "title": "Pregunta lateral",
+    "close": "Cerrar",
+    "empty": "Haz una pregunta sin añadirla a la conversación principal.",
+    "pending": "Pensando…",
+    "placeholder": "Haz una pregunta de seguimiento…",
+    "send": "Enviar",
+    "copy": "Copiar respuesta",
+    "stale": "La sesión cambió. Pregunta de nuevo en la sesión actual.",
+    "modelFailed": "No se pudo responder la pregunta lateral. Inténtalo de nuevo.",
+    "timeout": "La pregunta lateral agotó el tiempo. Inténtalo de nuevo.",
+    "unsupported": "Las preguntas laterales solo están disponibles para Claude.",
+    "noAnswer": "No se recibió respuesta. Inténtalo de nuevo o pregunta en la conversación principal.",
+    "failed": "No se pudo responder la pregunta lateral. Inténtalo de nuevo."
+  },
   "chat": {
     "responsePhase": {
       "queued": {

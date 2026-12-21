@@ -26,6 +26,21 @@
     "minutes": "m",
     "optional": "Optional"
   },
+  "sideQuestion": {
+    "title": "Question annexe",
+    "close": "Fermer",
+    "empty": "Posez une question sans l'ajouter à la conversation principale.",
+    "pending": "Réflexion…",
+    "placeholder": "Poser une question de suivi…",
+    "send": "Envoyer",
+    "copy": "Copier la réponse",
+    "stale": "La session a changé. Posez à nouveau la question dans la session actuelle.",
+    "modelFailed": "Impossible de répondre à la question annexe. Veuillez réessayer.",
+    "timeout": "La question annexe a expiré. Veuillez réessayer.",
+    "unsupported": "Les questions annexes ne sont disponibles que pour Claude.",
+    "noAnswer": "Aucune réponse reçue. Réessayez ou posez la question dans la conversation principale.",
+    "failed": "Impossible de répondre à la question annexe. Veuillez réessayer."
+  },
   "chat": {
     "responsePhase": {
       "queued": {
