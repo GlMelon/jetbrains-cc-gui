@@ -19,13 +19,13 @@
 
 2026-12-18 全候选评估的基线是 `b7f8fb97b`（12-17）；其后上游又进了 ~16 个提交（截至 `a87fe2b24`，12-20），以下为首轮分诊（按回移植价值排序，未做逐项对比分析）：
 
-| 组 | 提交 | 内容 | 规模 | 首轮判断 |
+| 组 | 提交 | 内容 | 规模 | 首轮判断 → 2026-12-21 逐项结论（详录见下方「〇.1」） |
 |---|---|---|---|---|
-| A-1 | `63db00469` | steer 时保留 editor 文件 chips（useMessageSender） | 46 行/2 文件 | **建议回移植**：本地队列消息带 attachments，B1 steer 发送链是否有同样的文件路径丢失需对照 |
-| A-2 | `685f1caea` | 文件目标在 draft 编辑/queue recovery 中保留（含 steerCallbacks/claudeMessageText） | 570/-366，21 文件 | **建议对比分析**：直接改在我们移植的 A3 四件套同源文件上，需逐块对照本地版 |
-| A-3 | `4afcf5188` | 发送前解析 editor file chips + queue drafts 保留 | 192/-73，4 文件 | **建议对比分析**：与 A-1/A-2 同主题（文件引用持久化），可合并评估 |
-| A-4 | `8e5f09db4` | 压缩回复 + queue backups 保留（0.7.1 收口） | 116/4 行，7 文件 | **建议对比分析**：queue backup 部分与 A3 相关；压缩回复部分并入 B 组 |
-| A-5 | `cdcfbef3a` | 邮箱地址旁文件引用误判修复（ai-bridge claude 解析） | 297/-140，2 文件 | **建议对比分析**：本地 session-service.js 逐字同源，可能同病灶 |
+| A-1 | `63db00469` | steer 时保留 editor 文件 chips（useMessageSender） | 46 行/2 文件 | **⛔ 不移植（病灶不存在）**：本地 steer 与普通发送同为原文透传，上游要修的「文本构造不对称」本地没有 |
+| A-2 | `685f1caea` | 文件目标在 draft 编辑/queue recovery 中保留 | 570/-366，21 文件 | **✅ 已按本地架构落地（并入 A-3 一并实现）** |
+| A-3 | `4afcf5188` | 发送前解析 editor file chips + queue drafts 保留 | 192/-73，4 文件 | **✅ 已按本地架构落地**（`72cc7823e`） |
+| A-4 | `8e5f09db4` | 压缩回复 + queue backups 保留（0.7.1 收口） | 116/4 行，7 文件 | **✅ queue 部分**已同源移植（`8bcf703ea`）；**压缩回复部分**并入 B 组定性 |
+| A-5 | `cdcfbef3a` | 邮箱地址旁文件引用误判修复 | 实为 14 行/2 文件（清单首轮规模记录有误） | **✅ 已按本地等价位置落地**（`57e79b29f`：病灶在 findMatches 而非 ai-bridge） |
 | B 组 | `d92d1ad47`+`09e43643f`+`eaf67f651`+`38f736355` | Claude compaction 段修复系列（live 段分割/晚到 step 更新/压缩段调和） | 合计 ~1300 行 | **建议对比分析**：本地 ClaudeCliSession/session-service/conversation-chain 均有 compact 逻辑，是否同病灶待查 |
 | C-1 | `b7e8eefdd` | Gemini step thinking 先于调用 + stream/stored cursor 分离 | 964/-149，21 文件 | 按需：本地 gemini 为全量加载路径，运行态差异需评估 |
 | C-2 | `6124a9fda` | Gemini agy CLI 无头 spawn 禁后台自动更新 | 46 行/2 文件 | 按需：小修，与本地 gemini spawn 链对照 |
@@ -35,6 +35,15 @@
 | E 组 | `a87fe2b24` | changelog 历史按需加载（perf） | 356/-65，14 文件 | 低价值：本地 changelog 交互需先确认有无卡顿诉求 |
 | E 组 | `bb0cde519` | ai-bridge MCP 无响应子进程 reap + 关停硬化 | 305/-37，17 文件 | 待对比：本地 `cli-spawn.js` 已有 reap 关键词命中，可能部分已有 |
 | E 组 | `234611114`/`ee7374b73`/`d0dfbec00`/`38f736355` | 测试基建/CI 稳定化 | — | test-only：随所属功能组顺带，不单独立项 |
+
+### 〇.1 增量 A 组逐项结论（2026-12-21，3 个 commit）
+
+**共同主题**：队列消息的内容保真（quote 文本 + 文件 chip 目标跨 enqueue → 备份 → 恢复 → 派发 → steer → 编辑全链路不丢）。上游四个提交（A-1~A-4）在其自有架构（FileTagSpan 位置跟踪 / draftContent/draftFileSpans / review 机制）上迭代三版；本地按自身架构一步到位。
+
+1. **A-1 `63db00469` ⛔ 不移植**。上游病灶 = steer 路径只做 quote 展开、普通 Claude 发送会解析 @fileReferences→绝对路径，两条路径文本构造不对称。本地两条路径都是原文透传（文件上下文走结构化 `fileTags` 旁路，`@displayPath` 由 CLI 按 cwd 解析），**天然对称、无病灶**。其揭示的「队列项必须携带文件引用快照」缺口并入 A-2/A-3 落地。
+2. **A-2+A-3 ✅ `72cc7823e` fix(queue): carry quote and file-reference snapshots across the queue lifecycle**。本地实证病灶（比上游更重）：① `renderQuoteTags` 每次 prune 输入框外令牌，入队后用户继续打字或重启恢复即剪掉队列项引用的 quote，派发时 `expandQuoteTokens` **静默丢弃**（内容丢失）；② 队列项无 fileTags 快照，派发从已清空的输入框现取 → Codex 注入丢失；③ steer 直接发送含 PUA 令牌的原文（未展开）；④ 编辑回填丢 quotes/chips。修复 = 提交时（deferred clear 前）快照 `quotes`+`fileReferences` 随队列入队/备份/恢复（Store 已有 validateStringMap 支持，Java 零改动）+ 消费点（派发/steer/编辑）restoreQuotes + 新 `applyFileTags` imperative handle 重注册映射并重渲染 chips。**有意差异**（vs 上游终态）：不做发送前 `@displayPath`→绝对路径文本替换（本地直发语义=CLI 解析 @mention，改动影响面大收益小，留档）；不做 FileTagSpan 位置跟踪与 draftFileSpans（本地 renderQuoteTags/renderFileTags 管线已具备令牌→chip 重建能力）；不做 rekeyRestoredQuotes（原 id 重注册无冲突源）。**验证**：quoteRegistry 3 新例 + useMessageQueue 3 新例过、`tsc`、`vite build` 过。
+3. **A-4 queue 部分 ✅ `8bcf703ea` fix(queue): harden recovery store release and manifest validation**。本地 Store 与远程修复前逐字同源（A3 照搬时点），四处对照直移：release 空 items → owners.remove + sweepBlobsQuietly（留 savedAt-only 残记录的旧行为废弃）；空 owners 会话目录整体回收；manifest 读取时 validateRecord 全 owner 结构校验（revision/savedAt/items/attachment.blob，防半可读 manifest 被修剪/blob 收集破坏）；全局过期清扫 1 小时限频（原来每次 tab 切换都全扫）。测试 2 新例 + 1 断言收紧，**16/16 过**。压缩回复部分（messageSync 延迟快照匹配）→ 见 B 组定性。
+4. **A-5 ✅ `57e79b29f` fix(webview): ignore email-style @ prefixes when matching file references**。清单首轮规模记录有误（写成 ai-bridge 297 行，实为前端 14 行）。上游病灶在 messageText @解析器；本地等价病灶在 `useFileTags.findMatches`（遍历每个 `@` 与注册表匹配，`dev@app.ts` 命中 `app.ts` 文件名别名误转 chip）。同语义一行修复（@ 前是 email 字符集则跳过）。改动孤立，tsc/build 兜底，无独立单测（hook 级 DOM 依赖，成本>收益，留档）。
 
 ## 一、推荐移植项
 
