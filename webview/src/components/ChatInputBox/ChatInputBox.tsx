@@ -13,6 +13,7 @@ import type {
   Attachment,
   ChatInputBoxHandle,
   ChatInputBoxProps,
+  FileTagInfo,
   ModelInfo,
   PermissionMode,
 } from './types.js';
@@ -408,6 +409,7 @@ export const ChatInputBox = memo(forwardRef<ChatInputBoxHandle, ChatInputBoxProp
 
     const handleSubmit = useSubmitHandler({
       getTextContent,
+      extractFileTags,
       invalidateCache,
       attachments,
       isLoading,
@@ -461,6 +463,21 @@ export const ChatInputBox = memo(forwardRef<ChatInputBoxHandle, ChatInputBoxProp
       setInternalAttachments(prev => [...prev, ...restored]);
     }, []);
 
+    // Queued-message edit restore: re-register the message's file references so
+    // renderFileTags turns the restored `@displayPath` text back into chips.
+    const applyFileTags = useCallback((restored: FileTagInfo[]) => {
+      if (!restored || restored.length === 0) return;
+      for (const tag of restored) {
+        pathMappingRef.current.set(tag.displayPath, tag.absolutePath);
+        const hashIndex = tag.displayPath.indexOf('#');
+        if (hashIndex !== -1) {
+          pathMappingRef.current.set(tag.displayPath.substring(0, hashIndex), tag.absolutePath);
+        }
+      }
+      invalidateCache();
+      renderFileTags();
+    }, [pathMappingRef, invalidateCache, renderFileTags]);
+
     const {
       focusInput,
       applyInlineCompletion,
@@ -478,6 +495,7 @@ export const ChatInputBox = memo(forwardRef<ChatInputBoxHandle, ChatInputBoxProp
       clearInput,
       hasContent,
       extractFileTags,
+      applyFileTags,
       openModelSelect,
       addAttachments,
       inlineCompletion,

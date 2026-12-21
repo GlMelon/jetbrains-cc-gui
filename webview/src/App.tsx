@@ -25,6 +25,8 @@ import {
   useAvatarConfig,
 } from './hooks';
 import { applyDiffTheme, getStoredDiffTheme } from './utils/diffTheme';
+import { expandQuoteTokens, restoreQuotes } from './components/ChatInputBox/utils/quoteRegistry';
+import type { QueuedMessageContext } from './hooks/useMessageQueue';
 import type { Attachment, ChatInputBoxHandle, PermissionMode } from './components/ChatInputBox/types';
 import { ChatHeader } from './components/ChatHeader';
 import { ChatScreen } from './components/ChatScreen';
@@ -592,7 +594,7 @@ const App = () => {
   clearQueuedMessagesRef.current = clearQueuedMessages;
 
   // handleSubmit with queue support (local slash commands bypass the loading queue)
-  const handleSubmit = useCallback(    (content: string, attachments?: Attachment[]) => {
+  const handleSubmit = useCallback(    (content: string, attachments?: Attachment[], context?: QueuedMessageContext) => {
       const text = content.replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
       const hasAttachments = Array.isArray(attachments) && attachments.length > 0;
       if (!text && !hasAttachments) return;
@@ -603,7 +605,7 @@ const App = () => {
         void tryExecuteLocalCommand(text).then((handled) => {
           if (handled) return;
           if (loading) {
-            enqueueMessage(content, attachments);
+            enqueueMessage(content, attachments, context);
             return;
           }
           hookHandleSubmit(content, attachments);
@@ -612,7 +614,7 @@ const App = () => {
       }
       // If loading, add to queue
       if (loading) {
-        enqueueMessage(content, attachments);
+        enqueueMessage(content, attachments, context);
         return;
       }
       hookHandleSubmit(content, attachments);
@@ -622,13 +624,23 @@ const App = () => {
 
   // Edit a queued message: take it out of the queue and restore it into the
   // input draft (merged after any existing draft, never overwriting it).
-  // Attachments re-enter the input via the imperative addAttachments handle.
+  // Attachments re-enter the input via the imperative addAttachments handle;
+  // quotes re-register so their tokens render as chips again, and file
+  // references re-register so their `@displayPath` text renders as chips too.
   const handleEditQueuedMessage = useCallback((id: string) => {
     const item = messageQueue.find(queued => queued.id === id);
     if (!item) return;
     dequeueMessage(id);
     if (item.attachments && item.attachments.length > 0) {
       chatInputRef.current?.addAttachments(item.attachments);
+    }
+    if (item.quotes) {
+      restoreQuotes(item.quotes);
+    }
+    if (item.fileReferences) {
+      chatInputRef.current?.applyFileTags(
+        Object.entries(item.fileReferences).map(([displayPath, absolutePath]) => ({ displayPath, absolutePath }))
+      );
     }
     const hadDraft = Boolean(chatInputRef.current?.getValue()?.trim());
     setDraftInput(prev => (prev && prev.trim() ? prev + '\n' + item.content : item.content));
@@ -656,12 +668,17 @@ const App = () => {
   const handleSteerQueuedMessage = useCallback((id: string) => {
     const item = messageQueue.find(queued => queued.id === id);
     if (!item) return;
-    void steerQueuedMessage(item.content).then((result) => {
+    // Same text construction as the dispatch path: re-register the queued
+    // quotes so their tokens resolve, then expand them into blockquotes.
+    // Sending the raw token text would leak PUA tokens to the CLI.
+    restoreQuotes(item.quotes);
+    const steeredText = expandQuoteTokens(item.content);
+    void steerQueuedMessage(steeredText).then((result) => {
       if (result.status === 'steered') {
         dequeueMessage(id);
         const steeredRow: ClaudeMessage = {
           type: 'user',
-          content: item.content,
+          content: steeredText,
           timestamp: new Date().toISOString(),
         };
         setMessages(prev => [...prev, steeredRow]);

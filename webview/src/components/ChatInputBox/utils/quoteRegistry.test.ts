@@ -10,6 +10,8 @@ import {
   createQuoteChipElement,
   expandQuoteTokens,
   pruneQuoteRegistry,
+  snapshotQuotes,
+  restoreQuotes,
 } from './quoteRegistry';
 
 describe('quoteRegistry token round-trip', () => {
@@ -58,6 +60,35 @@ describe('pruneQuoteRegistry', () => {
 
     expect(getQuote(a)).toBeUndefined();
     expect(getQuote(b)).toBeUndefined();
+  });
+});
+
+describe('snapshotQuotes / restoreQuotes', () => {
+  it('captures the texts behind registered tokens and ignores unknown ids', () => {
+    const kept = registerQuote('kept body');
+    const pruned = registerQuote('already pruned');
+    const token = makeQuoteToken(kept);
+    const staleToken = makeQuoteToken(pruned);
+    removeQuote(pruned);
+
+    const snapshot = snapshotQuotes(`see ${token} and ${staleToken}`);
+    expect(snapshot).toEqual({ [kept]: 'kept body' });
+  });
+
+  it('returns undefined for text without tokens', () => {
+    expect(snapshotQuotes('plain text')).toBeUndefined();
+  });
+
+  it('re-registers a snapshot under its original ids so tokens resolve again', () => {
+    const id = registerQuote('queued body');
+    const token = makeQuoteToken(id);
+    const snapshot = snapshotQuotes(token);
+    pruneQuoteRegistry(new Set()); // input cleared: registry forgets the quote
+
+    expect(expandQuoteTokens(token)).toBe('');
+    restoreQuotes(snapshot);
+    expect(getQuote(id)?.text).toBe('queued body');
+    expect(expandQuoteTokens(token)).toBe('> queued body\n');
   });
 });
 

@@ -25,6 +25,7 @@ interface UseChatInputSelectionControllerOptions {
   clearInput: () => void;
   hasContent: boolean;
   extractFileTags: () => FileTagInfo[];
+  applyFileTags: (tags: FileTagInfo[]) => void;
   openModelSelect: () => void;
   addAttachments: (attachments: Attachment[]) => void;
   inlineCompletion: InlineCompletionController;
@@ -45,6 +46,7 @@ export function useChatInputSelectionController({
   clearInput,
   hasContent,
   extractFileTags,
+  applyFileTags,
   openModelSelect,
   addAttachments,
   inlineCompletion,
@@ -108,6 +110,7 @@ export function useChatInputSelectionController({
     clearInput,
     hasContent,
     extractFileTags,
+    applyFileTags,
     openModelSelect,
     addAttachments,
   });

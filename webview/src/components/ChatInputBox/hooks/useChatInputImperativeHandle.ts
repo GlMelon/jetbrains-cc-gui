@@ -21,6 +21,7 @@ export function useChatInputImperativeHandle({
   clearInput,
   hasContent,
   extractFileTags,
+  applyFileTags,
   openModelSelect,
   addAttachments,
 }: {
@@ -35,6 +36,7 @@ export function useChatInputImperativeHandle({
   clearInput: () => void;
   hasContent: boolean;
   extractFileTags: () => FileTagInfo[];
+  applyFileTags: (tags: FileTagInfo[]) => void;
   openModelSelect: () => void;
   addAttachments: (attachments: Attachment[]) => void;
 }): void {
@@ -68,6 +70,7 @@ export function useChatInputImperativeHandle({
       clear: clearInput,
       hasContent: () => hasContent,
       getFileTags: extractFileTags,
+      applyFileTags,
       openModelSelect,
       addAttachments,
     }),
@@ -82,6 +85,7 @@ export function useChatInputImperativeHandle({
       clearInput,
       hasContent,
       extractFileTags,
+      applyFileTags,
       openModelSelect,
       addAttachments,
     ]

@@ -5,9 +5,9 @@
 
 import { PERMISSION_MODE } from '../../generated/protocol';
 import type { PermissionMode, ReasoningEffort } from '../../generated/protocol';
-import type { QueueRecoveryState } from '../../hooks/useMessageQueue';
+import type { QueueRecoveryState, QueuedMessageContext } from '../../hooks/useMessageQueue';
 
-export type { QueueRecoveryState };
+export type { QueueRecoveryState, QueuedMessageContext };
 
 // ============================================================
 // Core Entity Types
@@ -519,6 +519,8 @@ export interface ChatInputBoxHandle {
   hasContent: () => boolean;
   /** Get file tags from input (for Codex context injection) */
   getFileTags: () => FileTagInfo[];
+  /** Re-register file references and re-render their chips in the current text (queued-message edit restore) */
+  applyFileTags: (tags: FileTagInfo[]) => void;
   /** Open the model selector dropdown (used by the /model slash command) */
   openModelSelect: () => void;
   /** Append prebuilt attachments (queued-message edit restore) */
@@ -580,7 +582,7 @@ export interface ChatInputBoxProps {
 
   // Event callbacks
   /** Submit message */
-  onSubmit?: (content: string, attachments?: Attachment[]) => void;
+  onSubmit?: (content: string, attachments?: Attachment[], context?: QueuedMessageContext) => void;
   /** Stop generation */
   onStop?: () => void;
   /** Input change */

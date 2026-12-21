@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import type { Attachment } from '../components/ChatInputBox/types';
+import type { QuoteSnapshot } from '../components/ChatInputBox/utils/quoteRegistry';
 import { useQueueRecovery } from './useQueueRecovery';
 import type { QueueRecoveryScope } from './useQueueRecovery';
 import type { QueueBackup, QueueRecoveryReply } from './queueRecoveryBridge';
@@ -8,14 +9,29 @@ export interface QueuedMessage {
   id: string;
   content: string;
   attachments?: Attachment[];
+  /**
+   * Text behind the quote chips in `content`. The input prunes quotes it no
+   * longer shows, so a queued message keeps its own copy for send, edit and
+   * steer — otherwise a pruned or restarted-away registry silently drops the
+   * quoted text when the token is expanded.
+   */
+  quotes?: QuoteSnapshot;
+  /** displayPath → absolutePath for the file chips referenced by `content`. */
+  fileReferences?: Record<string, string>;
   queuedAt: number;
+}
+
+/** Content context a queued message carries into dispatch (vs. a direct send). */
+export interface QueuedMessageContext {
+  quotes?: QuoteSnapshot;
+  fileReferences?: Record<string, string>;
 }
 
 export interface UseMessageQueueOptions {
   /** Whether AI is currently processing */
   isLoading: boolean;
   /** Callback to execute a message */
-  onExecute: (content: string, attachments?: Attachment[]) => void;
+  onExecute: (content: string, attachments?: Attachment[], context?: QueuedMessageContext) => void;
   /** Host-backed queue backup scope; omit to run without recovery */
   recoveryScope?: QueueRecoveryScope;
 }
@@ -35,7 +51,7 @@ export interface UseMessageQueueReturn {
   /** Current queue */
   queue: QueuedMessage[];
   /** Add message to queue */
-  enqueue: (content: string, attachments?: Attachment[]) => void;
+  enqueue: (content: string, attachments?: Attachment[], context?: QueuedMessageContext) => void;
   /** Remove message from queue by id */
   dequeue: (id: string) => void;
   /** Clear entire queue */
@@ -68,12 +84,14 @@ export function useMessageQueue({
   }, []);
 
   // Add message to queue
-  const enqueue = useCallback((content: string, attachments?: Attachment[]) => {
+  const enqueue = useCallback((content: string, attachments?: Attachment[], context?: QueuedMessageContext) => {
     const newItem: QueuedMessage = {
       id: generateId(),
       content,
       attachments,
       queuedAt: Date.now(),
+      ...(context?.quotes ? { quotes: context.quotes } : {}),
+      ...(context?.fileReferences ? { fileReferences: context.fileReferences } : {}),
     };
     setQueue(prev => [...prev, newItem]);
   }, [generateId]);
@@ -171,7 +189,10 @@ export function useMessageQueue({
     if (recoveryEnabled && recoveryReady) {
       void recoveryRequest('markDispatch', undefined, undefined, nextMessage.id).catch(() => {});
     }
-    onExecute(nextMessage.content, nextMessage.attachments);
+    onExecute(nextMessage.content, nextMessage.attachments,
+      nextMessage.quotes || nextMessage.fileReferences
+        ? { quotes: nextMessage.quotes, fileReferences: nextMessage.fileReferences }
+        : undefined);
   }, [isLoading, queue, onExecute, recoveryEnabled, recoveryReady, recoveryStatus,
     recoveryGeneration, recoveryRequest]);
 

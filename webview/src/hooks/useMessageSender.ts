@@ -4,7 +4,8 @@ import { useCallback, type RefObject } from 'react';
 import type { TFunction } from 'i18next';
 import type { ClaudeContentBlock, ClaudeMessage } from '../types';
 import type { Attachment, ChatInputBoxHandle, PermissionMode, SelectedAgent } from '../components/ChatInputBox/types';
-import { expandQuoteTokens } from '../components/ChatInputBox/utils/quoteRegistry';
+import { expandQuoteTokens, restoreQuotes } from '../components/ChatInputBox/utils/quoteRegistry';
+import type { QueuedMessageContext } from './useMessageQueue';
 
 /**
  * Handles message building, validation, and sending to the backend.
@@ -166,11 +167,15 @@ export function useMessageSender({
   }, [dshPreset]);
 
   /**
-   * Execute message sending (from queue or directly)
+   * Execute message sending (from queue or directly). A queued message brings
+   * its own quote/file-reference snapshot: the live input no longer holds them
+   * (cleared at submit, pruned by later typing, gone after a restart).
    */
-  const executeMessage = useCallback((content: string, attachments?: Attachment[]) => {
-    // Expand inline quote chips (PUA-delimited tokens) into Markdown blockquotes
-    // before sending \u2014 chips are serialized back to tokens by getTextContent.
+  const executeMessage = useCallback((content: string, attachments?: Attachment[], context?: QueuedMessageContext) => {
+    // Re-register the queued quotes so their tokens resolve again, then expand
+    // inline quote chips (PUA-delimited tokens) into Markdown blockquotes —
+    // chips are serialized back to tokens by getTextContent.
+    restoreQuotes(context?.quotes);
     const text = expandQuoteTokens(content).replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
     const hasAttachments = Array.isArray(attachments) && attachments.length > 0;
 
@@ -228,8 +233,11 @@ export function useMessageSender({
       prompt: selectedAgent.prompt,
     } : null;
 
-    // Extract file tag info
-    const fileTags = chatInputRef.current?.getFileTags() ?? [];
+    // Extract file tag info: a queued dispatch uses its own snapshot; a direct
+    // send reads the chips still shown in the input.
+    const fileTags = context?.fileReferences
+      ? Object.entries(context.fileReferences).map(([displayPath, absolutePath]) => ({ displayPath, absolutePath }))
+      : chatInputRef.current?.getFileTags() ?? [];
     const fileTagsInfo = fileTags.length > 0 ? fileTags.map(tag => ({
       displayPath: tag.displayPath,
       absolutePath: tag.absolutePath,
