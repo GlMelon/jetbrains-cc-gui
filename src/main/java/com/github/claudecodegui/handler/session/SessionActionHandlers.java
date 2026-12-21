@@ -35,8 +35,17 @@ public class SessionActionHandlers {
     private static final Logger LOG = Logger.getInstance(SessionActionHandlers.class);
 
     private final HandlerContext context;
+    private final com.github.claudecodegui.session.SideQuestionService sideQuestionService;
+
     public SessionActionHandlers(HandlerContext context) {
         this.context = context;
+        this.sideQuestionService = new com.github.claudecodegui.session.SideQuestionService(
+                context::getCurrentProvider,
+                context::getCurrentModel,
+                this::determineWorkingDirectory,
+                com.github.claudecodegui.mcp.McpGatewayService.getInstance(context.getProject()),
+                json -> context.dispatchEvent(
+                        com.github.claudecodegui.protocol.DownstreamEvent.SIDE_QUESTION_RESULT.value(), json));
     }
 
     // --- Response-handling methods (called by typed handlers) ---
@@ -313,6 +322,37 @@ public class SessionActionHandlers {
         payloadOut.addProperty("status", status);
         payloadOut.addProperty("reason", reason == null ? "" : reason);
         context.dispatchEvent(com.github.claudecodegui.protocol.DownstreamEvent.STEER_RESULT.value(),
+                payloadOut.toString());
+    }
+
+    // --- /btw 侧问(独立 one-shot CLI 进程,不进主 transcript) ---
+
+    void handleAskSideQuestion(JsonObject payload) {
+        String requestId = payload != null && payload.has("requestId") && payload.get("requestId").isJsonPrimitive()
+                ? payload.get("requestId").getAsString() : null;
+        String question = payload != null && payload.has("question") && payload.get("question").isJsonPrimitive()
+                ? payload.get("question").getAsString() : null;
+        if (context.getSession() == null) {
+            // 无活动会话也必答(校验失败在 service 内同样必答;这里先行短路防空跑)。
+            sideQuestionService.cancel(requestId);
+            sideQuestionError(requestId, "side_question_no_session");
+            return;
+        }
+        sideQuestionService.ask(requestId, question);
+    }
+
+    void handleCancelSideQuestion(JsonObject payload) {
+        String requestId = payload != null && payload.has("requestId") && payload.get("requestId").isJsonPrimitive()
+                ? payload.get("requestId").getAsString() : null;
+        sideQuestionService.cancel(requestId);
+    }
+
+    private void sideQuestionError(String requestId, String errorCode) {
+        JsonObject payloadOut = new JsonObject();
+        payloadOut.addProperty("requestId", requestId == null ? "" : requestId);
+        payloadOut.addProperty("status", "error");
+        payloadOut.addProperty("error", errorCode);
+        context.dispatchEvent(com.github.claudecodegui.protocol.DownstreamEvent.SIDE_QUESTION_RESULT.value(),
                 payloadOut.toString());
     }
 

@@ -20,6 +20,8 @@ public enum UpstreamAction implements ProtocolValue {
     RESTART_SESSION("restart_session"),
     CREATE_NEW_SESSION("create_new_session"),
     STEER_QUEUED_MESSAGE("steer_queued_message"),
+    ASK_SIDE_QUESTION("ask_side_question"),
+    CANCEL_SIDE_QUESTION("cancel_side_question"),
 
     // ── Lifecycle ──
     HEARTBEAT("heartbeat"),

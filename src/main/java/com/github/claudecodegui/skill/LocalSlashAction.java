@@ -29,6 +29,9 @@ public enum LocalSlashAction implements ProtocolValue {
 
     /** Show the available commands overview (/help). */
     HELP("help"),
+
+    /** Ask a side question in the floating panel (/btw, Claude only). */
+    SIDE_QUESTION("side_question"),
     ;
 
     private final String value;

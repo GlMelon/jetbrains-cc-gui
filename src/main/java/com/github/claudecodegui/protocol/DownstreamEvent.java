@@ -54,6 +54,8 @@ public enum DownstreamEvent implements ProtocolValue {
     SESSION_CAPABILITIES("session.capabilities"),
     // steer_queued_message 上行的结算回执(requestId 匹配;status: steered/delivered/undelivered/rejected)
     STEER_RESULT("steer.result"),
+    // ask_side_question 上行的应答/失败回执(requestId 匹配;status: ok/error;失败路径必答)
+    SIDE_QUESTION_RESULT("side_question.result"),
 
     // ── RPC ──
     // 请求/响应两侧归一化:请求用上行 action resolve_file_path(UpstreamAction.RESOLVE_FILE_PATH),

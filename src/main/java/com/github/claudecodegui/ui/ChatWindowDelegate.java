@@ -546,6 +546,10 @@ nodeService.setSessionId(sessionId);
         typedHandlers.add(new InterruptSessionActionHandler(sessionActionHandlers));
         typedHandlers.add(new RestartSessionActionHandler(sessionActionHandlers));
         typedHandlers.add(new SteerQueuedMessageActionHandler(sessionActionHandlers));
+        typedHandlers.add(new com.github.claudecodegui.handler.session.SideQuestionActionHandler(
+                sessionActionHandlers, com.github.claudecodegui.protocol.UpstreamAction.ASK_SIDE_QUESTION));
+        typedHandlers.add(new com.github.claudecodegui.handler.session.SideQuestionActionHandler(
+                sessionActionHandlers, com.github.claudecodegui.protocol.UpstreamAction.CANCEL_SIDE_QUESTION));
         typedHandlers.add(new GetSessionCapabilitiesActionHandler());
 
         // Window action handlers (B2 迁移: heartbeat + tab status + session lifecycle)

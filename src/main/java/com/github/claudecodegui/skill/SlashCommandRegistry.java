@@ -115,6 +115,7 @@ public final class SlashCommandRegistry {
             new SlashCommand("/resume", "Resume a previous conversation", "builtin", SlashCommandKind.BUILTIN, "builtin"),
             new SlashCommand("/continue", "Resume the most recent conversation (alias of /resume)", "builtin", SlashCommandKind.BUILTIN, "builtin"),
             new SlashCommand("/model", "Select a model", "builtin", SlashCommandKind.BUILTIN, "builtin"),
+            new SlashCommand("/btw", "Ask a side question in a floating panel", "builtin", SlashCommandKind.BUILTIN, "builtin"),
             new SlashCommand("/help", "Show available commands", "builtin", SlashCommandKind.BUILTIN, "builtin")
     );
 
@@ -146,6 +147,7 @@ public final class SlashCommandRegistry {
             "/plan", LocalActionRule.claudeOnly(LocalSlashAction.PLAN_MODE),
             "/context", LocalActionRule.claudeOnly(LocalSlashAction.CONTEXT_USAGE),
             "/model", LocalActionRule.all(LocalSlashAction.MODEL_PICKER),
+            "/btw", LocalActionRule.claudeOnly(LocalSlashAction.SIDE_QUESTION),
             "/help", LocalActionRule.all(LocalSlashAction.HELP)
     );
 
