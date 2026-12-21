@@ -101,6 +101,7 @@ import {
   resolveImageMimeType,
 } from '../../utils/cli-image-input.js';
 import { reformatFileLineReferences } from '../../utils/file-line-references.js';
+import { applyAgyNoAutoUpdate } from './agy-env.js';
 
 const require = createRequire(import.meta.url);
 
@@ -1716,7 +1717,7 @@ export async function sendMessage({
     const bin = resolveGeminiCliPath();
     const args = buildGeminiArgs({ sessionId, model, permissionMode });
 
-    const env = { ...process.env };
+    const env = applyAgyNoAutoUpdate(process.env);
     const home = process.env.HOME || process.env.USERPROFILE || homedir();
     enrichPathWithBinDirs(env, commonCliBinDirs(home));
 
