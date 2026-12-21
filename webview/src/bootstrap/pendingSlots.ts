@@ -160,16 +160,6 @@ export function registerPendingSlots() {
     },
   );
 
-  // --- updateUsageStatistics ---
-  preRegisterWindowSlot(
-    'updateUsageStatistics',
-    '__pendingUsageStatistics',
-    (json: string) => {
-      debugLog('[Main] Storing pending usage statistics, length=' + (json ? json.length : 0));
-      window.__pendingUsageStatistics = json;
-    },
-  );
-
   // --- onModeReceived ---
   preRegisterWindowSlot(
     'onModeReceived',

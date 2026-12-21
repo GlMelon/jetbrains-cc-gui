@@ -224,12 +224,10 @@ interface Window {
   /**
    * Pending usage statistics before onUsageUpdate is registered
    */
-  __pendingUsageStatistics?: string;
 
   /**
    * Update usage statistics callback
    */
-  updateUsageStatistics?: (json: string) => void;
 
   /**
    * Mode changed callback
