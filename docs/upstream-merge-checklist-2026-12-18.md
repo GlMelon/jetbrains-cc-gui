@@ -15,6 +15,27 @@
 
 ⬜ 待合并 | 🔄 进行中 | ✅ 已完成（附 commit） | ⏸️ 暂缓 | ⛔ 不移植（附理由）
 
+## 〇、上游增量待评估（2026-12-21 新摸底，评估基线 `b7f8fb97b` 之后）
+
+2026-12-18 全候选评估的基线是 `b7f8fb97b`（12-17）；其后上游又进了 ~16 个提交（截至 `a87fe2b24`，12-20），以下为首轮分诊（按回移植价值排序，未做逐项对比分析）：
+
+| 组 | 提交 | 内容 | 规模 | 首轮判断 |
+|---|---|---|---|---|
+| A-1 | `63db00469` | steer 时保留 editor 文件 chips（useMessageSender） | 46 行/2 文件 | **建议回移植**：本地队列消息带 attachments，B1 steer 发送链是否有同样的文件路径丢失需对照 |
+| A-2 | `685f1caea` | 文件目标在 draft 编辑/queue recovery 中保留（含 steerCallbacks/claudeMessageText） | 570/-366，21 文件 | **建议对比分析**：直接改在我们移植的 A3 四件套同源文件上，需逐块对照本地版 |
+| A-3 | `4afcf5188` | 发送前解析 editor file chips + queue drafts 保留 | 192/-73，4 文件 | **建议对比分析**：与 A-1/A-2 同主题（文件引用持久化），可合并评估 |
+| A-4 | `8e5f09db4` | 压缩回复 + queue backups 保留（0.7.1 收口） | 116/4 行，7 文件 | **建议对比分析**：queue backup 部分与 A3 相关；压缩回复部分并入 B 组 |
+| A-5 | `cdcfbef3a` | 邮箱地址旁文件引用误判修复（ai-bridge claude 解析） | 297/-140，2 文件 | **建议对比分析**：本地 session-service.js 逐字同源，可能同病灶 |
+| B 组 | `d92d1ad47`+`09e43643f`+`eaf67f651`+`38f736355` | Claude compaction 段修复系列（live 段分割/晚到 step 更新/压缩段调和） | 合计 ~1300 行 | **建议对比分析**：本地 ClaudeCliSession/session-service/conversation-chain 均有 compact 逻辑，是否同病灶待查 |
+| C-1 | `b7e8eefdd` | Gemini step thinking 先于调用 + stream/stored cursor 分离 | 964/-149，21 文件 | 按需：本地 gemini 为全量加载路径，运行态差异需评估 |
+| C-2 | `6124a9fda` | Gemini agy CLI 无头 spawn 禁后台自动更新 | 46 行/2 文件 | 按需：小修，与本地 gemini spawn 链对照 |
+| D-1 | `430a20acf`（PR #2194：`a01ed94ed`+`9704e2356` 等） | **/btw 侧问**：主回合运行中提侧问，绑定会话与模型 | ~816+ 行，24 文件 | **未评估的真 feature**：规模大（对标 B2），按需立项 |
+| E 组 | `6f64c7846` | RTL 按段落定方向 | 190/11 行 | **倾向不移植**：本地 10 locale 无 RTL 语言 |
+| E 组 | `5f769fb6f`+`4b2e3cf65` | Codex 悬浮宠物重绘优化 | ~170 行 | **不移植**：本地无 pet 功能 |
+| E 组 | `a87fe2b24` | changelog 历史按需加载（perf） | 356/-65，14 文件 | 低价值：本地 changelog 交互需先确认有无卡顿诉求 |
+| E 组 | `bb0cde519` | ai-bridge MCP 无响应子进程 reap + 关停硬化 | 305/-37，17 文件 | 待对比：本地 `cli-spawn.js` 已有 reap 关键词命中，可能部分已有 |
+| E 组 | `234611114`/`ee7374b73`/`d0dfbec00`/`38f736355` | 测试基建/CI 稳定化 | — | test-only：随所属功能组顺带，不单独立项 |
+
 ## 一、推荐移植项
 
 | # | 状态 | 功能 | 远程提交 | 规模 | 难度 | 预估 | 对比分析结论 | commit |
