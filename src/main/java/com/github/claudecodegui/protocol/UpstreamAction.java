@@ -273,6 +273,8 @@ public enum UpstreamAction implements ProtocolValue {
     DEEP_SEARCH_HISTORY("deep_search_history"),
     LOAD_SUBAGENT_SESSION("load_subagent_session"),
     CONVERT_TO_CLI_SESSION("convert_to_cli_session"),
+    LOAD_TURN_DIRECTORY("load_turn_directory"),
+    LOAD_HISTORY_TURN("load_history_turn"),
 
     // ── File/Diff ──
     OPEN_FILE("open_file"),

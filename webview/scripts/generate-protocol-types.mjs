@@ -92,6 +92,14 @@ const codexHistoryPageRequestPayloadJavaPath = resolve(
   __dirname,
   '../../src/main/java/com/github/claudecodegui/protocol/payload/CodexHistoryPageRequestPayloadField.java',
 );
+const historyDirectoryRequestPayloadJavaPath = resolve(
+  __dirname,
+  '../../src/main/java/com/github/claudecodegui/protocol/payload/HistoryDirectoryRequestPayloadField.java',
+);
+const historyDirectoryResultPayloadJavaPath = resolve(
+  __dirname,
+  '../../src/main/java/com/github/claudecodegui/protocol/payload/HistoryDirectoryResultPayloadField.java',
+);
 const codexHistoryPageInfoPayloadJavaPath = resolve(
   __dirname,
   '../../src/main/java/com/github/claudecodegui/protocol/payload/CodexHistoryPageInfoPayloadField.java',
@@ -225,6 +233,8 @@ const REQUIRED_JAVA_SOURCES = [
   historyCapabilitiesPayloadJavaPath,
   historyArchiveResultPayloadJavaPath,
   codexHistoryPageRequestPayloadJavaPath,
+  historyDirectoryRequestPayloadJavaPath,
+  historyDirectoryResultPayloadJavaPath,
   codexHistoryPageInfoPayloadJavaPath,
   codexHistoryPageErrorPayloadJavaPath,
   skillDocumentFieldPayloadJavaPath,
@@ -607,6 +617,8 @@ function generateManifestFromJavaSources() {
       historyCapabilities: parsePayloadSchema(historyCapabilitiesPayloadJavaPath),
       historyArchiveResult: parsePayloadSchema(historyArchiveResultPayloadJavaPath),
       codexHistoryPageRequest: parsePayloadSchema(codexHistoryPageRequestPayloadJavaPath),
+      historyDirectoryRequest: parsePayloadSchema(historyDirectoryRequestPayloadJavaPath),
+      historyDirectoryResult: parsePayloadSchema(historyDirectoryResultPayloadJavaPath),
       codexHistoryPageInfo: parsePayloadSchema(codexHistoryPageInfoPayloadJavaPath),
       codexHistoryPageError: parsePayloadSchema(codexHistoryPageErrorPayloadJavaPath),
       skillDocumentField: parsePayloadSchema(skillDocumentFieldPayloadJavaPath),

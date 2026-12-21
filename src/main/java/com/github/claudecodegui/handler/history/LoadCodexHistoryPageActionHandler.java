@@ -30,8 +30,8 @@ import java.util.concurrent.CompletableFuture;
  * action/wire 名保留 codex 兼容既有前端契约,事件与 payload 字段 provider 无关。
  */
 public class LoadCodexHistoryPageActionHandler implements FrontendActionHandler<CodexHistoryPageRequest> {
-    /** 支持磁盘分页的 provider 白名单(与 isCurrentSession 的 provider 校验同源)。 */
-    private static final Set<String> PAGINATION_PROVIDERS = Set.of(
+    /** 支持磁盘分页的 provider 白名单(与 isCurrentSession 的 provider 校验同源;提问目录 handler 共用)。 */
+    static final Set<String> PAGINATION_PROVIDERS = Set.of(
             ProviderType.CODEX.value(), ProviderType.CLAUDE.value(),
             ProviderType.GROK.value(), ProviderType.KIMI.value(), ProviderType.PI.value());
 
@@ -181,7 +181,7 @@ public class LoadCodexHistoryPageActionHandler implements FrontendActionHandler<
         return value.trim();
     }
 
-    private static String errorMessage(Throwable throwable) {
+    static String errorMessage(Throwable throwable) {
         Throwable cause = throwable.getCause() == null ? throwable : throwable.getCause();
         String message = cause.getMessage();
         return message == null || message.isBlank() ? cause.getClass().getSimpleName() : message;

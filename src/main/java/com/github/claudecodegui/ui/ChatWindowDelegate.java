@@ -721,6 +721,9 @@ nodeService.setSessionId(sessionId);
         queueRecoveryService = new com.github.claudecodegui.handler.queue.QueueRecoveryService(handlerContext);
         typedHandlers.add(new com.github.claudecodegui.handler.queue.QueueRecoveryActionHandler(queueRecoveryService));
         typedHandlers.add(new LoadCodexHistoryPageActionHandler());
+        // Turn directory (B2 跨分页提问导航):索引 + 单轮 seek,只读旁路
+        typedHandlers.add(new LoadTurnDirectoryActionHandler());
+        typedHandlers.add(new LoadHistoryTurnActionHandler());
         typedHandlers.add(new DeleteSessionActionHandler(historyHandlers));
         typedHandlers.add(new DeleteSessionsActionHandler(historyHandlers));
         typedHandlers.add(new ArchiveSessionsActionHandler(historyHandlers));
