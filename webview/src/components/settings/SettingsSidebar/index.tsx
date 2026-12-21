@@ -2,7 +2,7 @@ import {useMemo, useState} from 'react';
 import styles from './style.module.less';
 import { useTranslation } from 'react-i18next';
 
-export type SettingsTab = 'basic' | 'providers' | 'models' | 'dependencies' | 'permissions' | 'promptEnhancer' | 'commit' | 'mcp' | 'agents' | 'skills' | 'hooks' | 'prompts' | 'other' | 'versionHistory';
+export type SettingsTab = 'basic' | 'usage' | 'providers' | 'models' | 'dependencies' | 'permissions' | 'promptEnhancer' | 'commit' | 'mcp' | 'agents' | 'skills' | 'hooks' | 'prompts' | 'other' | 'versionHistory';
 
 interface SidebarItem {
   key: SettingsTab;
@@ -22,6 +22,7 @@ const sidebarGroups: SidebarGroup[] = [
       { key: 'basic', icon: 'settings', labelKey: 'settings.basic.title' },
       { key: 'providers', icon: 'plug', labelKey: 'settings.providers' },
       { key: 'models', icon: 'list', labelKey: 'settings.models.title' },
+      { key: 'usage', icon: 'barChart', labelKey: 'settings.usage.title' },
     ],
   },
   {

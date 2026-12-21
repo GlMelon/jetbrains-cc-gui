@@ -17,6 +17,7 @@ import HooksSection from './HooksSection';
 import PlaceholderSection from './PlaceholderSection';
 import PermissionsSection from './PermissionsSection';
 import VersionHistorySection from './VersionHistorySection';
+import UsageStatistics from '../UsageStatistics/UsageStatistics';
 import AgentSection from './AgentSection';
 import PromptSection from './PromptSection';
 import CommitSection from './CommitSection';
@@ -770,6 +771,11 @@ const SettingsView = ({
                 );
               }}
             />
+          </SettingsTabPanel>
+
+          {/* Usage statistics */}
+          <SettingsTabPanel active={currentTab === 'usage'}>
+            <UsageStatistics />
           </SettingsTabPanel>
 
           {/* Version History */}
