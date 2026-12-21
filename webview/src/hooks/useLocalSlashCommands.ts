@@ -7,6 +7,8 @@ import { strip1MContextSuffix } from '../components/ChatInputBox/types';
 import type { ChatInputBoxHandle, PermissionMode } from '../components/ChatInputBox/types';
 import type { ViewMode } from './useModelProviderState';
 import { getModelsForProvider } from '../utils/modelRegistry';
+import { openSideQuestion, startSideQuestionTurn } from '../utils/sideQuestionStore';
+import { askSideQuestion } from './sideQuestionBridge';
 import {
   resolveLocalSlashCommand,
   listVisibleSlashCommands,
@@ -24,6 +26,7 @@ const LOCAL_ACTION_OPEN_HISTORY = 'open_history';
 const LOCAL_ACTION_PLAN_MODE = 'plan_mode';
 const LOCAL_ACTION_CONTEXT_USAGE = 'context_usage';
 const LOCAL_ACTION_MODEL_PICKER = 'model_picker';
+const LOCAL_ACTION_SIDE_QUESTION = 'side_question';
 const LOCAL_ACTION_HELP = 'help';
 
 function createContextUsageRequestId(): string {
@@ -153,6 +156,17 @@ export function useLocalSlashCommands({
       case LOCAL_ACTION_MODEL_PICKER:
         chatInputRef.current?.openModelSelect();
         return true;
+
+      case LOCAL_ACTION_SIDE_QUESTION: {
+        // /btw <question> — the question text (if any) becomes the first panel
+        // turn; bare /btw just opens the panel. Answers stay in the panel.
+        const question = text.replace(/^\/btw\b/i, '').trim();
+        openSideQuestion();
+        if (question) {
+          startSideQuestionTurn(question, askSideQuestion(question));
+        }
+        return true;
+      }
 
       case LOCAL_ACTION_HELP:
         await executeHelp(text);

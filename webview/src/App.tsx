@@ -26,6 +26,7 @@ import {
 } from './hooks';
 import { applyDiffTheme, getStoredDiffTheme } from './utils/diffTheme';
 import { expandQuoteTokens, restoreQuotes } from './components/ChatInputBox/utils/quoteRegistry';
+import { closeSideQuestion } from './utils/sideQuestionStore';
 import type { QueuedMessageContext } from './hooks/useMessageQueue';
 import type { Attachment, ChatInputBoxHandle, PermissionMode } from './components/ChatInputBox/types';
 import { ChatHeader } from './components/ChatHeader';
@@ -413,6 +414,13 @@ const App = () => {
   useEffect(() => {
     if (currentView !== 'chat') setSessionCapabilitiesOpen(false);
   }, [currentView]);
+
+  // A /btw side-question panel is bound to the session it was opened in;
+  // switching sessions or providers clears its turns (they belong to the
+  // previous context and their one-shot answers are not reproducible).
+  useEffect(() => {
+    closeSideQuestion();
+  }, [currentSessionId, currentProvider]);
 
   // ── Window callbacks (bridge communication) ──
   const setTaskEvents = useSetTaskEvents();

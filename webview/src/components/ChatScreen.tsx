@@ -12,6 +12,7 @@ import { StatusPanel, StatusPanelErrorBoundary } from './StatusPanel';
 import { ClaudeBackgroundTasksPanel } from './StatusPanel/ClaudeBackgroundTasksPanel';
 import { WelcomeScreen } from './WelcomeScreen';
 import { ConversationSearch } from './ConversationSearch';
+import SideQuestionPanel from './SideQuestionPanel';
 import type { MessageListRevealHandle } from './ConversationSearch/types';
 import {
   SessionIdContext,
@@ -343,6 +344,7 @@ export const ChatScreen = ({
         />
         {/* 与 ConversationSearch 同锚位(top-right),搜索面板打开时让位。 */}
         {!searchOpen && <TurnDirectory directory={directory} />}
+        <SideQuestionPanel />
         <div className="messages-container" ref={messagesContainerRef}>
           {messages.length === 0 && (
             <WelcomeScreen
