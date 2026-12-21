@@ -10,9 +10,7 @@ import com.github.claudecodegui.mcp.McpGatewayService;
 import com.github.claudecodegui.settings.CodemossSettingsService;
 import com.github.claudecodegui.action.SendShortcutSync;
 import com.github.claudecodegui.session.ClaudeSession;
-import com.github.claudecodegui.provider.claude.ClaudeHistoryReader;
 import com.github.claudecodegui.protocol.DownstreamEvent;
-import com.github.claudecodegui.provider.codex.CodexHistoryReader;
 import com.github.claudecodegui.util.FontConfigService;
 import com.github.claudecodegui.util.ThemeConfigService;
 import com.github.claudecodegui.util.GsonHolder;
@@ -29,7 +27,6 @@ import com.intellij.openapi.vfs.LocalFileSystem;
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.util.concurrency.AppExecutorUtil;
 
-import java.util.concurrent.CompletableFuture;
 
 /**
  * Handles project-level configuration: working directory, streaming, sandbox mode,
@@ -975,51 +972,4 @@ public class ProjectConfigHandler {
         }
     }
 
-    /** Get usage statistics. Supports both Claude and Codex providers. */
-    public void handleGetUsageStatistics(String content) {
-        CompletableFuture.runAsync(() -> {
-            try {
-                String projectPath = "all";
-                String provider = CommonConstants.PROVIDER_CLAUDE;
-                long cutoffTime = 0;
-                if (content != null && !content.isEmpty() && !content.equals("{}")) {
-                    try {
-                        JsonObject json = gson.fromJson(content, JsonObject.class);
-                        if (json.has("scope")) {
-                            projectPath = "current".equals(json.get("scope").getAsString())
-                                ? context.getProject().getBasePath() : "all";
-                        }
-                        if (json.has("provider")) {
-                            provider = json.get("provider").getAsString();
-                        }
-                        if (json.has("dateRange")) {
-                            String dateRange = json.get("dateRange").getAsString();
-                            long now = System.currentTimeMillis();
-                            if ("7d".equals(dateRange)) { cutoffTime = now - 7L * 24 * 60 * 60 * 1000; }
-                            else if ("30d".equals(dateRange)) { cutoffTime = now - 30L * 24 * 60 * 60 * 1000; }
-                        }
-                    } catch (Exception e) {
-                        projectPath = "current".equals(content) ? context.getProject().getBasePath() : content;
-                    }
-                }
-                String json;
-                if (CommonConstants.PROVIDER_CODEX.equals(provider)) {
-                    CodexHistoryReader reader = new CodexHistoryReader();
-                    CodexHistoryReader.ProjectStatistics stats = reader.getProjectStatistics(projectPath, cutoffTime);
-                    LOG.info("[ProjectConfigHandler] Codex statistics - sessions: " + stats.totalSessions +
-                             ", cost: " + stats.estimatedCost + ", total tokens: " + stats.totalUsage.totalTokens);
-                    json = gson.toJson(stats);
-                } else {
-                    ClaudeHistoryReader reader = new ClaudeHistoryReader();
-                    json = gson.toJson(reader.getProjectStatistics(projectPath, cutoffTime));
-                }
-                final String statsJson = json;
-                ApplicationManager.getApplication().invokeLater(() ->
-                    context.dispatchEvent(DownstreamEvent.USAGE_STATISTICS.value(), statsJson));
-            } catch (Exception e) {
-                LOG.error("[ProjectConfigHandler] Failed to get usage statistics: " + e.getMessage(), e);
-                showError("Failed to get statistics: " + e.getMessage());
-            }
-        }, AppExecutorUtil.getAppExecutorService());
-    }
 }

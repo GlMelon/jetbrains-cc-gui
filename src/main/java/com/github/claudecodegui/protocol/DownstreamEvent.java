@@ -15,7 +15,9 @@ public enum DownstreamEvent implements ProtocolValue {
 
     // ── Usage/Settings ──
     USAGE_UPDATE("usage.update"),
-    USAGE_STATISTICS("usage.statistics"),
+    USAGE_SCAN_UPDATE("usage.scan_update"),
+    USAGE_REPORT("usage.report"),
+    USAGE_EXPORT_RESULT("usage.export_result"),
     SETTING_STREAMING_ENABLED("setting.streaming_enabled"),
     SETTING_SHOW_THINKING_ENABLED("setting.show_thinking_enabled"),
     SETTING_SEND_SHORTCUT("setting.send_shortcut"),

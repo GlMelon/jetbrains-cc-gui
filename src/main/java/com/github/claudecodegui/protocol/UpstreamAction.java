@@ -112,6 +112,9 @@ public enum UpstreamAction implements ProtocolValue {
 
     // ── Settings: Other ──
     GET_USAGE_STATISTICS("get_usage_statistics"),
+    CANCEL_USAGE_SCAN("cancel_usage_scan"),
+    GET_USAGE_REPORT("get_usage_report"),
+    EXPORT_USAGE_CSV("export_usage_csv"),
     GET_CODEX_SUBSCRIPTION_QUOTA("get_codex_subscription_quota"),
     GET_IDE_THEME("get_ide_theme"),
     SET_USER_LANGUAGE("set_user_language"),

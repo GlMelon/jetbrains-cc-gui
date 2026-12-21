@@ -164,6 +164,7 @@ public class ChatWindowDelegate {
     private PermissionActionHandlers permissionActionHandlers;
     private HistoryRefreshService historyRefreshService;
     private com.github.claudecodegui.handler.queue.QueueRecoveryService queueRecoveryService;
+    private com.github.claudecodegui.usage.UsageStatisticsService usageStatisticsService;
     private TabAnswerStatus currentTabStatus = TabAnswerStatus.IDLE;
     private ProviderType currentTabProviderType = null;
 
@@ -468,7 +469,12 @@ nodeService.setSessionId(sessionId);
         typedHandlers.add(new SetCodexFastModeActionHandler(modelProviderHandler));
         // Project config (B3 slice: project-config)
         ProjectConfigHandler projectConfigHandler = new ProjectConfigHandler(handlerContext);
-        typedHandlers.add(new GetUsageStatisticsActionHandler(projectConfigHandler));
+        // Usage statistics: scans + backend-aggregated reports (the sunk webview report.worker path)
+        usageStatisticsService = new com.github.claudecodegui.usage.UsageStatisticsService(handlerContext);
+        typedHandlers.add(new com.github.claudecodegui.handler.usage.GetUsageStatisticsActionHandler(usageStatisticsService));
+        typedHandlers.add(new com.github.claudecodegui.handler.usage.CancelUsageScanActionHandler(usageStatisticsService));
+        typedHandlers.add(new com.github.claudecodegui.handler.usage.GetUsageReportActionHandler(usageStatisticsService));
+        typedHandlers.add(new com.github.claudecodegui.handler.usage.ExportUsageCsvActionHandler(usageStatisticsService));
         typedHandlers.add(new GetWorkingDirectoryActionHandler(projectConfigHandler));
         typedHandlers.add(new SetWorkingDirectoryActionHandler(projectConfigHandler));
         typedHandlers.add(new GetEditorFontConfigActionHandler(projectConfigHandler));
@@ -1178,6 +1184,10 @@ nodeService.setSessionId(sessionId);
         if (queueRecoveryService != null) {
             queueRecoveryService.dispose();
             queueRecoveryService = null;
+        }
+        if (usageStatisticsService != null) {
+            usageStatisticsService.dispose();
+            usageStatisticsService = null;
         }
     }
 }
