@@ -651,6 +651,10 @@ export interface ChatInputBoxProps {
   onRemoveFromQueue?: (id: string) => void;
   /** Send the selected queued message now, interrupting any active turn */
   onSendFromQueue?: (id: string) => void;
+  /** Steer the queued message into the running turn (B1 mid-turn injection) */
+  onSteerFromQueue?: (id: string) => void;
+  /** Whether the backend channel currently accepts steer injections */
+  canSteerQueue?: boolean;
   /**
    * Edit queued message callback: the caller removes the message from the
    * queue and restores its content and attachments into the input draft.

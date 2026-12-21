@@ -85,7 +85,8 @@ function parseCapabilities(payload: unknown): SessionCapabilities | null {
     typeof value.degraded !== 'boolean' ||
     !isNullableString(value.degradationReason) ||
     typeof value.mcpAvailable !== 'boolean' ||
-    !isNullableString(value.mcpError)
+    !isNullableString(value.mcpError) ||
+    typeof value.steerAvailable !== 'boolean'
   ) {
     return null;
   }

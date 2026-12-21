@@ -97,6 +97,8 @@ subagentHistoryCtxValue: Record<string, SubagentHistoryResponse>;
   queueRecovery?: QueueRecoveryState;
   onRemoveFromQueue: (id: string) => void;
   onSendFromQueue?: (id: string) => void;
+  onSteerFromQueue?: (id: string) => void;
+  canSteerQueue?: boolean;
   onEditFromQueue?: (id: string) => void;
   onReorderQueue?: (orderedIds: string[]) => void;
 }
@@ -150,6 +152,8 @@ export const ChatScreen = ({
   queueRecovery,
   onRemoveFromQueue,
   onSendFromQueue,
+  onSteerFromQueue,
+  canSteerQueue,
   onEditFromQueue,
   onReorderQueue,
 }: ChatScreenProps) => {
@@ -434,6 +438,8 @@ export const ChatScreen = ({
           queueRecovery={queueRecovery}
           onRemoveFromQueue={onRemoveFromQueue}
           onSendFromQueue={onSendFromQueue}
+          onSteerFromQueue={onSteerFromQueue}
+          canSteerQueue={canSteerQueue}
           onEditFromQueue={onEditFromQueue}
           onReorderQueue={onReorderQueue}
           autoOpenFileEnabled={autoOpenFileEnabled}

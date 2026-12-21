@@ -41,4 +41,21 @@ describe('MessageQueue', () => {
     expect(container.querySelector('.message-queue-send-now')).toBeNull();
     expect(container.querySelectorAll('.message-queue-edit')).toHaveLength(0);
   });
+
+  it('renders the steer action only when a handler and the capability bit are present', () => {
+    const onSteer = vi.fn();
+    const { container, rerender } = render(
+      <MessageQueue queue={items} onRemove={() => {}} onSteer={onSteer} />
+    );
+    // No capability bit → no steer button.
+    expect(container.querySelector('.message-queue-steer')).toBeNull();
+
+    rerender(
+      <MessageQueue queue={items} onRemove={() => {}} onSteer={onSteer} canSteer />
+    );
+    const buttons = screen.getAllByTitle('chat.queue.steer');
+    expect(buttons).toHaveLength(items.length);
+    fireEvent.click(buttons[0]);
+    expect(onSteer).toHaveBeenCalledWith('q2');
+  });
 });

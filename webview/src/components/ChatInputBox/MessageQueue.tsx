@@ -17,6 +17,14 @@ export interface MessageQueueProps {
    */
   onSendNow?: (id: string) => void;
   /**
+   * Steer callback: injects the queued message into the running turn (B1).
+   * Rendered only when both the backend capability bit and a handler are
+   * present; the row is dequeued on the 'steered' settlement.
+   */
+  onSteer?: (id: string) => void;
+  /** Whether the backend channel currently accepts steer injections. */
+  canSteer?: boolean;
+  /**
    * Edit item callback: the caller removes the message from the queue and
    * restores its content and attachments into the input draft. The edit
    * action is only rendered when a handler is provided.
@@ -33,7 +41,7 @@ export interface MessageQueueProps {
  * Drag is initiated only from the gripper handle (pointer-based), so text in the
  * row stays selectable and other controls are unaffected.
  */
-export function MessageQueue({ queue, onRemove, onSendNow, onEdit, onReorder }: MessageQueueProps) {
+export function MessageQueue({ queue, onRemove, onSendNow, onSteer, canSteer, onEdit, onReorder }: MessageQueueProps) {
   const { t } = useTranslation();
   /**
    * Sort callback fired when a drag completes.
@@ -133,6 +141,17 @@ export function MessageQueue({ queue, onRemove, onSendNow, onEdit, onReorder }: 
                 onClick={() => onSendNow(item.id)}
               >
                 <span className="codicon codicon-arrow-up" aria-hidden="true" />
+              </button>
+            )}
+            {onSteer && canSteer && (
+              <button
+                type="button"
+                className="message-queue-steer"
+                aria-label={t('chat.queue.steerLabel', { position: queuePosition })}
+                title={t('chat.queue.steer')}
+                onClick={() => onSteer(item.id)}
+              >
+                <span className="codicon codicon-arrow-both" aria-hidden="true" />
               </button>
             )}
             {onEdit && (

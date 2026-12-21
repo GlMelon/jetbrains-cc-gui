@@ -28,6 +28,8 @@ export const ChatInputBoxHeader = memo(function ChatInputBoxHeader({
   queueRecovery,
   onRemoveFromQueue,
   onSendFromQueue,
+  onSteerFromQueue,
+  canSteerQueue,
   onEditFromQueue,
   onReorderQueue,
   autoOpenFileEnabled,
@@ -56,6 +58,8 @@ export const ChatInputBoxHeader = memo(function ChatInputBoxHeader({
   queueRecovery?: QueueRecoveryState;
   onRemoveFromQueue?: (id: string) => void;
   onSendFromQueue?: (id: string) => void;
+  onSteerFromQueue?: (id: string) => void;
+  canSteerQueue?: boolean;
   onEditFromQueue?: (id: string) => void;
   onReorderQueue?: (orderedIds: string[]) => void;
   autoOpenFileEnabled?: boolean;
@@ -71,6 +75,8 @@ export const ChatInputBoxHeader = memo(function ChatInputBoxHeader({
           queue={messageQueue}
           onRemove={onRemoveFromQueue ?? (() => {})}
           onSendNow={onSendFromQueue}
+          onSteer={onSteerFromQueue}
+          canSteer={canSteerQueue}
           onEdit={onEditFromQueue}
           onReorder={onReorderQueue}
         />

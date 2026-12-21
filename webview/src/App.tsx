@@ -36,6 +36,8 @@ import { useSubagentContextValues, useSetTaskEvents } from './contexts/SubagentC
 import { useMessages } from './contexts/MessagesContext';
 import { useSession } from './contexts/SessionContext';
 import { useSessionCapabilities } from './hooks/useSessionCapabilities';
+import { steerQueuedMessage } from './hooks/steerBridge';
+import type { ClaudeMessage } from './types';
 import { useUIState } from './contexts/UIStateContext';
 import { useDialogs } from './contexts/DialogContext';
 import { AppDialogs } from './components/AppDialogs';
@@ -647,6 +649,33 @@ const App = () => {
     }
   }, [messageQueue, reorderMessage, loading, interruptSession]);
 
+  // Steer a queued message into the running turn (B1 mid-turn injection). The
+  // 'steered' settlement dequeues the row and drops a user line into the
+  // transcript (the CLI has already absorbed it into its session history);
+  // anything else keeps the row queued with a toast.
+  const handleSteerQueuedMessage = useCallback((id: string) => {
+    const item = messageQueue.find(queued => queued.id === id);
+    if (!item) return;
+    void steerQueuedMessage(item.content).then((result) => {
+      if (result.status === 'steered') {
+        dequeueMessage(id);
+        const steeredRow: ClaudeMessage = {
+          type: 'user',
+          content: item.content,
+          timestamp: new Date().toISOString(),
+        };
+        setMessages(prev => [...prev, steeredRow]);
+        if (addToast) {
+          addToast(t('chat.queue.steered'), 'success');
+        }
+      } else if (addToast) {
+        addToast(t(result.status === 'rejected'
+          ? 'chat.queue.steerUnavailable'
+          : 'chat.queue.steerFailed'), 'warning');
+      }
+    });
+  }, [messageQueue, dequeueMessage, setMessages, addToast, t]);
+
   // Pager navigation for the paged history list: a 1-based page maps to the
   // backend slice offset (page - 1) * pageSize.
   const handleLoadHistoryPage = useCallback((page: number, pageSize: number) => {
@@ -861,6 +890,8 @@ const App = () => {
                 queueRecovery={queueRecovery}
                 onRemoveFromQueue={dequeueMessage}
                 onSendFromQueue={handleSendQueuedMessage}
+                onSteerFromQueue={handleSteerQueuedMessage}
+                canSteerQueue={Boolean(sessionCapabilities.data?.steerAvailable) && loading}
                 onEditFromQueue={handleEditQueuedMessage}
                 onReorderQueue={reorderMessage}
               />
