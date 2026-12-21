@@ -211,6 +211,14 @@
     },
     "avatarUser": "You",
     "showEarlierMessages": "Show {{count}} earlier messages",
+    "directory": {
+      "title": "Question directory",
+      "search": "Search questions",
+      "loading": "Loading questions…",
+      "failed": "Load failed — click to retry",
+      "empty": "No matching questions",
+      "return": "Turn {{number}} · Back to latest messages"
+    },
     "totalDuration": "This reply took",
     "waitingTimedOutDuration": "Wait timed out",
     "streamStalledRetrying": "No model output was received for a while. The CLI may still be retrying; the final error will appear if it fails.",

@@ -207,6 +207,14 @@
     },
     "avatarUser": "Você",
     "showEarlierMessages": "Mostrar {{count}} mensagens anteriores",
+    "directory": {
+      "title": "Diretório de perguntas",
+      "search": "Pesquisar perguntas",
+      "loading": "Carregando perguntas…",
+      "failed": "Falha ao carregar — clique para tentar novamente",
+      "empty": "Nenhuma pergunta correspondente",
+      "return": "Turno {{number}} · Voltar às mensagens recentes"
+    },
     "totalDuration": "Esta resposta levou",
     "waitingTimedOutDuration": "Tempo de espera esgotado",
     "streamStalledRetrying": "Nenhuma saída do modelo foi recebida por um tempo. A CLI ainda pode estar tentando novamente; se falhar, o erro final aparecerá.",

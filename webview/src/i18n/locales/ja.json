@@ -207,6 +207,14 @@
     },
     "avatarUser": "あなた",
     "showEarlierMessages": "以前の{{count}}件のメッセージを表示",
+    "directory": {
+      "title": "質問ディレクトリ",
+      "search": "質問を検索",
+      "loading": "質問を読み込み中…",
+      "failed": "読み込みに失敗しました — クリックで再試行",
+      "empty": "一致する質問はありません",
+      "return": "第{{number}}ターン · 最新のメッセージに戻る"
+    },
     "totalDuration": "今回の応答時間",
     "waitingTimedOutDuration": "待機がタイムアウトしました",
     "streamStalledRetrying": "しばらくモデル出力を受信していません。CLI はまだ再試行中の可能性があり、失敗した場合は最終エラーが表示されます。",

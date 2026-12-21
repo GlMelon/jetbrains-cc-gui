@@ -213,6 +213,14 @@
     },
     "avatarUser": "你",
     "showEarlierMessages": "显示之前的 {{count}} 条消息",
+    "directory": {
+      "title": "提问目录",
+      "search": "查找提问",
+      "loading": "正在读取提问…",
+      "failed": "读取失败，点击重试",
+      "empty": "没有匹配的提问",
+      "return": "第 {{number}} 轮 · 返回最新消息"
+    },
     "totalDuration": "本次耗时",
     "waitingTimedOutDuration": "等待超时",
     "streamStalledRetrying": "长时间未收到模型输出，CLI 可能仍在重试；如果稍后失败会显示真实错误。",

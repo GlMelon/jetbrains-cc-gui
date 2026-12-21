@@ -208,6 +208,14 @@
     },
     "avatarUser": "你",
     "showEarlierMessages": "顯示之前的 {{count}} 則訊息",
+    "directory": {
+      "title": "提問目錄",
+      "search": "搜尋提問",
+      "loading": "正在讀取提問…",
+      "failed": "讀取失敗，點擊重試",
+      "empty": "沒有符合的提問",
+      "return": "第 {{number}} 輪 · 返回最新訊息"
+    },
     "totalDuration": "本次耗時",
     "waitingTimedOutDuration": "等待逾時",
     "streamStalledRetrying": "長時間未收到模型輸出，CLI 可能仍在重試；如果稍後失敗會顯示真實錯誤。",

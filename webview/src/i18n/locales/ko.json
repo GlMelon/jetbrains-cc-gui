@@ -207,6 +207,14 @@
     },
     "avatarUser": "나",
     "showEarlierMessages": "이전 메시지 {{count}}개 보기",
+    "directory": {
+      "title": "질문 디렉터리",
+      "search": "질문 검색",
+      "loading": "질문을 불러오는 중…",
+      "failed": "불러오기 실패 — 클릭하여 재시도",
+      "empty": "일치하는 질문이 없습니다",
+      "return": "{{number}}번째 턴 · 최신 메시지로 돌아가기"
+    },
     "totalDuration": "이번 응답 소요 시간",
     "waitingTimedOutDuration": "대기 시간 초과",
     "streamStalledRetrying": "한동안 모델 출력이 수신되지 않았습니다. CLI가 아직 재시도 중일 수 있으며, 실패하면 최종 오류가 표시됩니다.",

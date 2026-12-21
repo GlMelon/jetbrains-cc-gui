@@ -207,6 +207,14 @@
     },
     "avatarUser": "Vous",
     "showEarlierMessages": "Afficher {{count}} messages précédents",
+    "directory": {
+      "title": "Annuaire des questions",
+      "search": "Rechercher des questions",
+      "loading": "Chargement des questions…",
+      "failed": "Échec du chargement — cliquez pour réessayer",
+      "empty": "Aucune question correspondante",
+      "return": "Tour {{number}} · Revenir aux derniers messages"
+    },
     "totalDuration": "Cette réponse a pris",
     "waitingTimedOutDuration": "Délai d'attente dépassé",
     "streamStalledRetrying": "Aucune sortie du modèle n'a été reçue depuis un moment. La CLI peut encore réessayer ; l'erreur finale s'affichera en cas d'échec.",
