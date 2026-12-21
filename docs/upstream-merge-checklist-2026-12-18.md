@@ -26,10 +26,10 @@
 | A-3 | `4afcf5188` | 发送前解析 editor file chips + queue drafts 保留 | 192/-73，4 文件 | **✅ 已按本地架构落地**（`72cc7823e`） |
 | A-4 | `8e5f09db4` | 压缩回复 + queue backups 保留（0.7.1 收口） | 116/4 行，7 文件 | **✅ queue 部分**已同源移植（`8bcf703ea`）；**压缩回复部分**并入 B 组定性 |
 | A-5 | `cdcfbef3a` | 邮箱地址旁文件引用误判修复 | 实为 14 行/2 文件（清单首轮规模记录有误） | **✅ 已按本地等价位置落地**（`57e79b29f`：病灶在 findMatches 而非 ai-bridge） |
-| B 组 | `d92d1ad47`+`09e43643f`+`eaf67f651`+`38f736355` | Claude compaction 段修复系列（live 段分割/晚到 step 更新/压缩段调和） | 合计 ~1300 行 | **建议对比分析**：本地 ClaudeCliSession/session-service/conversation-chain 均有 compact 逻辑，是否同病灶待查 |
+| B 组 | `d92d1ad47`+`09e43643f`+`eaf67f651`+`38f736355` | Claude compaction 段修复系列（live 段分割/晚到 step 更新/压缩段调和） | 合计 ~1300 行 | **⛔ 不移植（2026-12-21 对比定性）**：病灶为 SDK bridge 推流模型专属，本地 CLI 直连架构三层挂载点均不存在；同主题场景本地已有等价机制覆盖（详录见「〇.2」） |
 | C-1 | `b7e8eefdd` | Gemini step thinking 先于调用 + stream/stored cursor 分离 | 964/-149，21 文件 | 按需：本地 gemini 为全量加载路径，运行态差异需评估 |
 | C-2 | `6124a9fda` | Gemini agy CLI 无头 spawn 禁后台自动更新 | 46 行/2 文件 | 按需：小修，与本地 gemini spawn 链对照 |
-| D-1 | `430a20acf`（PR #2194：`a01ed94ed`+`9704e2356` 等） | **/btw 侧问**：主回合运行中提侧问，绑定会话与模型 | ~816+ 行，24 文件 | **未评估的真 feature**：规模大（对标 B2），按需立项 |
+| D-1 | `430a20acf`（PR #2194：`a01ed94ed`+`9704e2356` 等） | **/btw 侧问**：主回合运行中提侧问，绑定会话与模型 | ~816+ 行，24 文件 | **✅ 已按本地架构务实版落地（2026-12-21，详录见「〇.3」）**：one-shot CLI 承载替代已移除的 daemon runtime，浮层问答不进主 transcript |
 | E 组 | `6f64c7846` | RTL 按段落定方向 | 190/11 行 | **倾向不移植**：本地 10 locale 无 RTL 语言 |
 | E 组 | `5f769fb6f`+`4b2e3cf65` | Codex 悬浮宠物重绘优化 | ~170 行 | **不移植**：本地无 pet 功能 |
 | E 组 | `a87fe2b24` | changelog 历史按需加载（perf） | 356/-65，14 文件 | 低价值：本地 changelog 交互需先确认有无卡顿诉求 |
@@ -44,6 +44,28 @@
 2. **A-2+A-3 ✅ `72cc7823e` fix(queue): carry quote and file-reference snapshots across the queue lifecycle**。本地实证病灶（比上游更重）：① `renderQuoteTags` 每次 prune 输入框外令牌，入队后用户继续打字或重启恢复即剪掉队列项引用的 quote，派发时 `expandQuoteTokens` **静默丢弃**（内容丢失）；② 队列项无 fileTags 快照，派发从已清空的输入框现取 → Codex 注入丢失；③ steer 直接发送含 PUA 令牌的原文（未展开）；④ 编辑回填丢 quotes/chips。修复 = 提交时（deferred clear 前）快照 `quotes`+`fileReferences` 随队列入队/备份/恢复（Store 已有 validateStringMap 支持，Java 零改动）+ 消费点（派发/steer/编辑）restoreQuotes + 新 `applyFileTags` imperative handle 重注册映射并重渲染 chips。**有意差异**（vs 上游终态）：不做发送前 `@displayPath`→绝对路径文本替换（本地直发语义=CLI 解析 @mention，改动影响面大收益小，留档）；不做 FileTagSpan 位置跟踪与 draftFileSpans（本地 renderQuoteTags/renderFileTags 管线已具备令牌→chip 重建能力）；不做 rekeyRestoredQuotes（原 id 重注册无冲突源）。**验证**：quoteRegistry 3 新例 + useMessageQueue 3 新例过、`tsc`、`vite build` 过。
 3. **A-4 queue 部分 ✅ `8bcf703ea` fix(queue): harden recovery store release and manifest validation**。本地 Store 与远程修复前逐字同源（A3 照搬时点），四处对照直移：release 空 items → owners.remove + sweepBlobsQuietly（留 savedAt-only 残记录的旧行为废弃）；空 owners 会话目录整体回收；manifest 读取时 validateRecord 全 owner 结构校验（revision/savedAt/items/attachment.blob，防半可读 manifest 被修剪/blob 收集破坏）；全局过期清扫 1 小时限频（原来每次 tab 切换都全扫）。测试 2 新例 + 1 断言收紧，**16/16 过**。压缩回复部分（messageSync 延迟快照匹配）→ 见 B 组定性。
 4. **A-5 ✅ `57e79b29f` fix(webview): ignore email-style @ prefixes when matching file references**。清单首轮规模记录有误（写成 ai-bridge 297 行，实为前端 14 行）。上游病灶在 messageText @解析器；本地等价病灶在 `useFileTags.findMatches`（遍历每个 `@` 与注册表匹配，`dev@app.ts` 命中 `app.ts` 文件名别名误转 chip）。同语义一行修复（@ 前是 email 字符集则跳过）。改动孤立，tsc/build 兜底，无独立单测（hook 级 DOM 依赖，成本>收益，留档）。
+
+### 〇.2 增量 B 组定性（2026-12-21，⛔ 不移植）
+
+**结论**：上游 compaction 三层修复（`d92d1ad47` 段分割 + `09e43643f` 桥/handler/webview 三层调和 + `eaf67f651` 压缩回复保留/晚到 step 更新 + `38f736355` 测试稳定化）的病灶在本地架构下**不成立**，整组不移植。
+
+逐层核对（探索报告结论）：
+- **① ai-bridge 层**：上游改 `stream-event-processor.js`/`persistent-query-service.js`（compact_boundary/compact-summary 帧 flush deltas + 重置 cursor）——两文件本地不存在；本地 Claude 交互流由 Java 直接 spawn CLI（`ClaudeCliSession` 直读 stdout），不经 ai-bridge（`claude-channel.js` 头注释明示 SDK 已移除，ai-bridge 仅服务一次性 marker 协议任务）。
+- **② Java 层**：上游改 `ClaudeMessageHandler`/`CallbackHandler`/`ClaudeSession`（关闭 live assistant 行、`onCompactionBoundary` 先于新行发布、`lastClosedAssistantMessage` usage 归属）——本地全 `src/main/java` 无任何 compaction 回调/字段；`ClaudeCliStreamParser` 帧类型 switch 无 compact 分支，未知帧 debug 丢弃。usage 归属走「最终 assistant 消息」直连路径，无拆段可发生。
+- **③ webview 层**：上游 `reconcileCompactionRows`（按 segment 重排压缩前缀）本地不存在；同主题场景（压缩后快照收缩、流式气泡与持久化副本调和）由本地自有机制覆盖：`preserveLatestMessagesOnShrink`（收缩保尾 + merge-guard 防双显，注释直接点名 compact 场景）+ `ensureStreamingAssistantInList`（__turnId 精确匹配 + 尾窗弱匹配）+ 重放路径 `attachCompactBoundaryMetadata`（compact_boundary 行与 isCompactSummary user 行配对，仅展示层）。**A-4 的「压缩回复」部分同属此范畴，一并裁定不移植**。
+- **残余观察项**（留档非欠账）：若未来 CLI 直连 stdout 输出未识别的 compaction 帧，本地会静默丢弃（仅 debug 日志）——届时该 turn 的内容/usage 可能出现缺口，需按 ClaudeCliStreamParser 帧类型补解析。
+
+### 〇.3 增量 D-1 `/btw` 侧问（2026-12-21，✅ 已按本地架构务实版落地）
+
+**远程形态**（PR #2194，`430a20acf`，~816 行/24 文件）：`/btw <问题>` 在主回合运行中提侧问，浮层面板多轮问答，独立 runtime（daemon persistent-query-service）执行、绑定来源会话与模型、effort 隔离（`cba777518`）、refusal fallback、transcript 快照授权（`bindSideQuestionSession`）。其执行承载（ClaudeSDKBridge/daemon/runtime-registry）本地已随 SDK 模式移除，无法照搬。
+
+**本地务实版（one-shot CLI 承载）**：
+- **协议**（SSOT 三件）：上行 `ask_side_question`/`cancel_side_question` + 下行 `side_question.result` + `SideQuestionRequestPayloadField`（requestId/question）/`SideQuestionResultPayloadField`（requestId/status/answer/error），生成器注册 `sideQuestionRequest/Result`。provider/model 不上送——后端按当前会话路由（与 steer 同约定）。
+- **后端**：`SideQuestionService`（session 包，可注入 QuestionRunner 单测）= 每次 ask spawn `claude -p --output-format json [--model M]` 短命进程（不经主会长驻通道、不写主 transcript，与远程「答案不进主对话」同语义）；问题经 stdin 投递并关闭、stdout 守护线程 drain、`registerAuxiliaryProcess` 纳入生命周期、150s 硬超时 + cancel 均走 `PlatformUtils.terminateProcess` 杀进程树（总则六确定性终止）；env 与主会话等价（buildBaseEnvironment + readClaudeCliEnvironment + configDir + projectPath + gateway）；`extractAnswer` 解析 `result` 字段；**所有失败路径必答 error**（empty/unsupported/model_failed/timeout/cancelled，`history.directory.result` 同承诺）。typed `SideQuestionActionHandler` 双 action 一 handler，`ChatWindowDelegate` 注册。
+- **前端**：`sideQuestionStore`（模块级外部 store：open/turns[question|answer|pending|error]，useSyncExternalStore）+ `sideQuestionBridge`（requestId 匹配 + 165s 超时兜底）+ `SideQuestionPanel`（右上浮层，MarkdownBlock 渲染答案、复制、首答 pending 禁输入、错误码→i18n 映射）+ `useLocalSlashCommands` 增 `side_question` 分支（`/btw` 开面板、`/btw <问题>` 直问）+ ChatScreen 渲染（messages-shell 锚位）+ App 会话/Provider 切换 `closeSideQuestion()`。`/btw` 经后端 `SlashCommandRegistry` 注册为 claude-only 本地命令（LOCAL_COMMANDS + LOCAL_ACTION_RULES，后端 SSOT 下发——远程是前端注入条目，本地架构更干净）。
+- **有意简化**（vs 远程，留档）：① follow-up 为独立新问（one-shot 无记忆，不携带 history 轮次）；② 无 runtime 复用/effort 隔离/refusal fallback（daemon 概念本地不存在）；③ 无 transcript 快照授权（会话切换直接关面板替代）；④ 无 `/btw` 提交的输入历史豁免（本地 useSubmitHandler 统一记历史，无害）。
+- **i18n**：10 locale × 13 键（`sideQuestion.*`）；覆盖检查 FAIL 经 stash 实证为存量债务（zh-TW missing=620 逐位一致）。
+- **验证**：Java 定向（SideQuestionServiceTest 9 例 + SideQuestionActionHandlerContractTest 4 例）、vitest（sideQuestionStore 5 + sideQuestionBridge 3）、`tsc --noEmit`、`vite build`。**核对提示**（人工）：Claude 会话中输入 `/btw 怎么用 X API` → 右上浮层打开并出现 pending → 回答流式渲染完成后可复制/继续追问；主对话 transcript 不出现该问答；切会话/切 provider 后浮层关闭。
 
 ## 一、推荐移植项
 
