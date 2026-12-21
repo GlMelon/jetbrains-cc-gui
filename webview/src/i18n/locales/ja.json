@@ -148,7 +148,12 @@
       "remove": "キューから削除",
       "editLabel": "キュー内メッセージ {{position}} を編集",
       "removeLabel": "キュー内メッセージ {{position}} を削除",
-      "mergedIntoDraft": "キュー内メッセージを入力欄に統合しました"
+      "mergedIntoDraft": "キュー内メッセージを入力欄に統合しました",
+      "steer": "ターンに注入",
+      "steerLabel": "キューのメッセージ {{position}} を実行中のターンに注入",
+      "steered": "実行中のターンに注入しました",
+      "steerFailed": "注入に失敗しました。メッセージはキューに残っています",
+      "steerUnavailable": "実行中のターンがないため注入できません"
     },
     "closePreview": "プレビューを閉じる",
     "loadingDropdown": "読み込み中...",

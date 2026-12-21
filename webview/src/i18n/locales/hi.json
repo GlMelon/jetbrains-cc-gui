@@ -148,7 +148,12 @@
       "remove": "Remove from queue",
       "editLabel": "Edit queued message {{position}}",
       "removeLabel": "Remove queued message {{position}}",
-      "mergedIntoDraft": "Queued message merged into the input box"
+      "mergedIntoDraft": "Queued message merged into the input box",
+      "steer": "चालू टर्न में भेजें",
+      "steerLabel": "कतार संदेश {{position}} को चालू टर्न में भेजें",
+      "steered": "चालू टर्न में भेज दिया गया",
+      "steerFailed": "भेजना विफल रहा, संदेश कतार में रखा गया",
+      "steerUnavailable": "भेजने के लिए कोई चालू टर्न नहीं है"
     },
     "closePreview": "पूर्वावलोकन बंद करें",
     "loadingDropdown": "लोड हो रहा है...",

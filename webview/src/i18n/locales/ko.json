@@ -148,7 +148,12 @@
       "remove": "대기열에서 제거",
       "editLabel": "대기열 메시지 {{position}} 편집",
       "removeLabel": "대기열 메시지 {{position}} 제거",
-      "mergedIntoDraft": "대기열 메시지가 입력창에 병합되었습니다"
+      "mergedIntoDraft": "대기열 메시지가 입력창에 병합되었습니다",
+      "steer": "턴에 주입",
+      "steerLabel": "대기 메시지 {{position}}을(를) 실행 중인 턴에 주입",
+      "steered": "실행 중인 턴에 주입되었습니다",
+      "steerFailed": "주입에 실패했습니다. 메시지가 대기열에 남아 있습니다",
+      "steerUnavailable": "실행 중인 턴이 없어 주입할 수 없습니다"
     },
     "closePreview": "미리보기 닫기",
     "loadingDropdown": "로딩 중...",

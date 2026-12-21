@@ -148,7 +148,12 @@
       "remove": "Remove from queue",
       "editLabel": "Edit queued message {{position}}",
       "removeLabel": "Remove queued message {{position}}",
-      "mergedIntoDraft": "Queued message merged into the input box"
+      "mergedIntoDraft": "Queued message merged into the input box",
+      "steer": "Inyectar en el turno",
+      "steerLabel": "Inyectar el mensaje en cola {{position}} en el turno en curso",
+      "steered": "Inyectado en el turno en curso",
+      "steerFailed": "Error al inyectar; el mensaje permanece en la cola",
+      "steerUnavailable": "No hay turno en curso para inyectar"
     },
     "closePreview": "Cerrar vista previa",
     "loadingDropdown": "Cargando...",

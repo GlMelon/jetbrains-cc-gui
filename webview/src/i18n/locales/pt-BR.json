@@ -148,7 +148,12 @@
       "remove": "Remover da fila",
       "editLabel": "Editar mensagem na fila {{position}}",
       "removeLabel": "Remover mensagem da fila {{position}}",
-      "mergedIntoDraft": "Mensagem da fila mesclada na caixa de entrada"
+      "mergedIntoDraft": "Mensagem da fila mesclada na caixa de entrada",
+      "steer": "Injetar no turno",
+      "steerLabel": "Injetar a mensagem em fila {{position}} no turno em andamento",
+      "steered": "Injetada no turno em andamento",
+      "steerFailed": "Falha ao injetar; a mensagem permanece na fila",
+      "steerUnavailable": "Nenhum turno em andamento para injetar"
     },
     "closePreview": "Fechar visualização",
     "loadingDropdown": "Carregando...",

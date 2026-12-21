@@ -148,7 +148,12 @@
       "remove": "Remove from queue",
       "editLabel": "Edit queued message {{position}}",
       "removeLabel": "Remove queued message {{position}}",
-      "mergedIntoDraft": "Queued message merged into the input box"
+      "mergedIntoDraft": "Queued message merged into the input box",
+      "steer": "Injecter dans le tour",
+      "steerLabel": "Injecter le message en file {{position}} dans le tour en cours",
+      "steered": "Injecté dans le tour en cours",
+      "steerFailed": "Échec de l injection ; le message reste dans la file",
+      "steerUnavailable": "Aucun tour en cours à injecter"
     },
     "closePreview": "Fermer l'aperçu",
     "loadingDropdown": "Chargement...",

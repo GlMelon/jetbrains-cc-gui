@@ -147,7 +147,12 @@
       "remove": "從佇列移除",
       "editLabel": "編輯排隊訊息 {{position}}",
       "removeLabel": "從佇列移除訊息 {{position}}",
-      "mergedIntoDraft": "排隊訊息已合併到輸入框"
+      "mergedIntoDraft": "排隊訊息已合併到輸入框",
+      "steer": "注入目前對話",
+      "steerLabel": "將排隊訊息 {{position}} 注入執行中的對話",
+      "steered": "已注入目前對話",
+      "steerFailed": "注入失敗，訊息已留在佇列",
+      "steerUnavailable": "目前沒有執行中的對話，無法注入"
     },
     "closePreview": "關閉預覽",
     "loadingDropdown": "載入中...",

@@ -148,7 +148,12 @@
       "remove": "Remove from queue",
       "editLabel": "Edit queued message {{position}}",
       "removeLabel": "Remove queued message {{position}}",
-      "mergedIntoDraft": "Queued message merged into the input box"
+      "mergedIntoDraft": "Queued message merged into the input box",
+      "steer": "Steer into turn",
+      "steerLabel": "Steer queued message {{position}} into the running turn",
+      "steered": "Steered into the running turn",
+      "steerFailed": "Steer failed, message kept in queue",
+      "steerUnavailable": "No running turn to steer into"
     },
     "closePreview": "Close preview",
     "loadingDropdown": "Loading...",

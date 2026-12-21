@@ -150,7 +150,12 @@
       "remove": "从队列移除",
       "editLabel": "编辑排队消息 {{position}}",
       "removeLabel": "从队列移除消息 {{position}}",
-      "mergedIntoDraft": "排队消息已合并到输入框"
+      "mergedIntoDraft": "排队消息已合并到输入框",
+      "steer": "注入当前对话",
+      "steerLabel": "将排队消息 {{position}} 注入运行中的对话",
+      "steered": "已注入当前对话",
+      "steerFailed": "注入失败，消息已留在队列",
+      "steerUnavailable": "当前没有运行中的对话，无法注入"
     },
     "closePreview": "关闭预览",
     "loadingDropdown": "加载中...",
