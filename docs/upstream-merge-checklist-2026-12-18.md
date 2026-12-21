@@ -27,8 +27,8 @@
 | A-4 | `8e5f09db4` | 压缩回复 + queue backups 保留（0.7.1 收口） | 116/4 行，7 文件 | **✅ queue 部分**已同源移植（`8bcf703ea`）；**压缩回复部分**并入 B 组定性 |
 | A-5 | `cdcfbef3a` | 邮箱地址旁文件引用误判修复 | 实为 14 行/2 文件（清单首轮规模记录有误） | **✅ 已按本地等价位置落地**（`57e79b29f`：病灶在 findMatches 而非 ai-bridge） |
 | B 组 | `d92d1ad47`+`09e43643f`+`eaf67f651`+`38f736355` | Claude compaction 段修复系列（live 段分割/晚到 step 更新/压缩段调和） | 合计 ~1300 行 | **⛔ 不移植（2026-12-21 对比定性）**：病灶为 SDK bridge 推流模型专属，本地 CLI 直连架构三层挂载点均不存在；同主题场景本地已有等价机制覆盖（详录见「〇.2」） |
-| C-1 | `b7e8eefdd` | Gemini step thinking 先于调用 + stream/stored cursor 分离 | 964/-149，21 文件 | 按需：本地 gemini 为全量加载路径，运行态差异需评估 |
-| C-2 | `6124a9fda` | Gemini agy CLI 无头 spawn 禁后台自动更新 | 46 行/2 文件 | 按需：小修，与本地 gemini spawn 链对照 |
+| C-1 | `b7e8eefdd` | Gemini step thinking 先于调用 + stream/stored cursor 分离 | 实为 2 文件 169 行（清单首轮规模记录有误） | **⛔ 暂不移植（2026-12-21 对比定性）**：本地 message-service.js 与远程深度分叉（1487 行差异，含本地自有 250 行块），patch 基代不存在；以终态重写需连带移植整套 tool 簿记中间结构，冲突面大；病灶为 thinking 展示级双消费，非功能损益（详录见「〇.4」） |
+| C-2 | `6124a9fda` | Gemini agy CLI 无头 spawn 禁后台自动更新 | 46 行/3 文件 | **✅ 已落地（2026-12-21，详录见「〇.4」）** |
 | D-1 | `430a20acf`（PR #2194：`a01ed94ed`+`9704e2356` 等） | **/btw 侧问**：主回合运行中提侧问，绑定会话与模型 | ~816+ 行，24 文件 | **✅ 已按本地架构务实版落地（2026-12-21，详录见「〇.3」）**：one-shot CLI 承载替代已移除的 daemon runtime，浮层问答不进主 transcript |
 | E 组 | `6f64c7846` | RTL 按段落定方向 | 190/11 行 | **倾向不移植**：本地 10 locale 无 RTL 语言 |
 | E 组 | `5f769fb6f`+`4b2e3cf65` | Codex 悬浮宠物重绘优化 | ~170 行 | **不移植**：本地无 pet 功能 |
@@ -66,6 +66,14 @@
 - **有意简化**（vs 远程，留档）：① follow-up 为独立新问（one-shot 无记忆，不携带 history 轮次）；② 无 runtime 复用/effort 隔离/refusal fallback（daemon 概念本地不存在）；③ 无 transcript 快照授权（会话切换直接关面板替代）；④ 无 `/btw` 提交的输入历史豁免（本地 useSubmitHandler 统一记历史，无害）。
 - **i18n**：10 locale × 13 键（`sideQuestion.*`）；覆盖检查 FAIL 经 stash 实证为存量债务（zh-TW missing=620 逐位一致）。
 - **验证**：Java 定向（SideQuestionServiceTest 9 例 + SideQuestionActionHandlerContractTest 4 例）、vitest（sideQuestionStore 5 + sideQuestionBridge 3）、`tsc --noEmit`、`vite build`。**核对提示**（人工）：Claude 会话中输入 `/btw 怎么用 X API` → 右上浮层打开并出现 pending → 回答流式渲染完成后可复制/继续追问；主对话 transcript 不出现该问答；切会话/切 provider 后浮层关闭。
+
+### 〇.4 增量 C 组与 E-bb0cde519 定性（2026-12-21 二轮核查）
+
+**上游增量**：`a87fe2b24` 之后仅 1 个 merge（`aad2d4f30`，PR #2197），与基线树逐字节相同，零实质新增量。
+
+1. **C-2 `6124a9fda` ✅ 已落地**：agy CLI 后台自动更新在无头 spawn 时弹 Windows 控制台窗 / update.lock 竞争。本地 `agy-binary-verifier.js` 与远程修复前逐字同源，message-service（会话 spawn）/models-service（models 探测）的 `env = {...process.env}` 三处全部裸奔——病灶成立。按远程终态对齐：新增 `agy-env.js`（`AGY_CLI_DISABLE_AUTO_UPDATE=true` 规范注入 + Windows 大小写变体清理）+ verifier probeEnv（--version/--help 两探针）+ 两 service spawn env。verifier 测试补 1 例（16/16），message/models 160/160 过。
+2. **C-1 `b7e8eefdd` ⛔ 暂不移植**：本地 `message-service.js` 与远程修复前深度分叉（1487 行差异，本地自有 250 行块），C-1 patch 依赖远程中间代结构（toolStates/pairToolId/turnBoundary/numericIdx/streamThinkingByStep）本地均不存在——patch 无法套用，以终态重写=连带移植整套 tool 簿记，冲突面大。病灶（SQLite stored 快照与 stdout thinking delta 共享归一化 cursor 致同前缀双消费/顺序错乱）在本地同族存在且更老（单一 `streamThinkingSnapshot` 跨 step 共享），但属**展示级瑕疵**（thinking 重复/顺序，不丢消息不丢数据）。留档触发条件：未来本地 gemini 通道与上游收敛、或 thinking 双消费被用户实测确认困扰时，按终态 `emitStepThinking`/`thinkingByStep{stream,stored}` 形态重写本地函数簇。
+3. **E-bb0cde519 ⛔ 无需移植**：实质代码改动仅 3 行（killTimer 的 `!child.killed` 门控移除，SIGKILL 升级判定），本地 `mcp-status/process-manager.js` 已是修复后等价形态（且注释更完整）；其余 +191 行全为 test-only（fixture IPC/OMP deadline/Gemini fixture git 隔离），随本组不移植。
 
 ## 一、推荐移植项
 
