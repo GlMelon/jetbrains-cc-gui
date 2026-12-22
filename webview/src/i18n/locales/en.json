@@ -857,6 +857,10 @@
     },
     "providers": "Provider Management",
     "providersDesc": "Manage Claude and Codex API provider configurations, switch API service providers, and check local CLI tool installation status",
+    "aiAssist": {
+      "title": "AI Assist",
+      "description": "Configure the provider, model and prompt behavior for each AI-assisted capability."
+    },
     "promptEnhancer": {
       "title": "Prompt Enhancer",
       "description": "Choose which provider and model should be used when enhancing prompts before sending them."

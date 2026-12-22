@@ -859,6 +859,10 @@
     },
     "providers": "供应商管理",
     "providersDesc": "管理 Claude 和 Codex API 供应商配置，切换不同的 API 服务提供商；以及检测本地 CLI 工具的安装状态",
+    "aiAssist": {
+      "title": "AI 辅助功能",
+      "description": "管理各辅助 AI 能力使用的 Provider 与模型，以及生成行为的附加提示词。"
+    },
     "promptEnhancer": {
       "title": "增强提示词",
       "description": "配置增强提示词功能使用的 provider 与模型，在消息发送前对输入内容进行重写增强。"

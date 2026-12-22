@@ -619,6 +619,10 @@
     },
     "providers": "Gerenciamento de Provedores",
     "providersDesc": "Gerenciar configurações de provedores de API Claude e Codex e alternar entre diferentes provedores de serviço",
+    "aiAssist": {
+      "title": "Assistente de IA",
+      "description": "Configura o provedor, o modelo e o comportamento de prompt de cada capacidade de assistência de IA."
+    },
     "promptEnhancer": {
       "title": "Prompt Enhancer",
       "description": "Choose which provider and model should be used when enhancing prompts before sending them."

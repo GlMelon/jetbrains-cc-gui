@@ -671,6 +671,10 @@
     "permissionsPanel": {
       "fireThenAskNotice": "Codex command approvals are requested after a command has already started (post-hoc abort). Denying a request aborts the turn, but the command may have already begun executing — a weaker guarantee than a pre-execution prompt."
     },
+    "aiAssist": {
+      "title": "AIアシスト",
+      "description": "各AIアシスト機能が使用するプロバイダーとモデル、および生成動作の追加プロンプトを管理します。"
+    },
     "promptEnhancer": {
       "title": "Prompt Enhancer",
       "description": "Choose which provider and model should be used when enhancing prompts before sending them."

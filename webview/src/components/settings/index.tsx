@@ -19,8 +19,7 @@ import VersionHistorySection from './VersionHistorySection';
 import UsageStatistics from '../UsageStatistics/UsageStatistics';
 import AgentSection from './AgentSection';
 import PromptSection from './PromptSection';
-import CommitSection from './CommitSection';
-import PromptEnhancerSection from './PromptEnhancerSection';
+import AiAssistSection from './AiAssistSection';
 import OtherSettingsSection from './OtherSettingsSection';
 import ModelRegistrySection from './ModelRegistrySection';
 import { SkillsSettingsSection } from '../skills';
@@ -697,18 +696,12 @@ const SettingsView = ({
 
           {/* Permissions configuration: standalone tab removed — Codex sandbox
               selector now lives in the providers page's Codex tab (ProviderTabSection) */}
-          {/* Prompt enhancer configuration */}
-          <SettingsTabPanel active={currentTab === 'promptEnhancer'}>
-            <PromptEnhancerSection
+          {/* AI assist: prompt enhancer + Commit AI merged into one page */}
+          <SettingsTabPanel active={currentTab === 'aiAssist'}>
+            <AiAssistSection
               promptEnhancerConfig={promptEnhancerConfig}
               onPromptEnhancerProviderChange={handlePromptEnhancerProviderChange}
               onPromptEnhancerModelChange={handlePromptEnhancerModelChange}
-            />
-          </SettingsTabPanel>
-
-          {/* Commit AI configuration */}
-          <SettingsTabPanel active={currentTab === 'commit'}>
-            <CommitSection
               commitAiConfig={commitAiConfig}
               onCommitAiProviderChange={handleCommitAiProviderChange}
               onCommitAiModelChange={handleCommitAiModelChange}

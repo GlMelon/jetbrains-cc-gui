@@ -668,6 +668,10 @@
       }
     },
     "mcpDesc": "Model Context Protocol 서버 설정 및 관리",
+    "aiAssist": {
+      "title": "AI 어시스트",
+      "description": "각 AI 어시스트 기능이 사용하는 공급자 및 모델, 그리고 생성 동작의 추가 프롬프트를 관리합니다."
+    },
     "promptEnhancer": {
       "title": "Prompt Enhancer",
       "description": "Choose which provider and model should be used when enhancing prompts before sending them."

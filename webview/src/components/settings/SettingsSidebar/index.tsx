@@ -2,7 +2,7 @@ import {useMemo, useState} from 'react';
 import styles from './style.module.less';
 import { useTranslation } from 'react-i18next';
 
-export type SettingsTab = 'basic' | 'usage' | 'providers' | 'models' | 'dependencies' | 'promptEnhancer' | 'commit' | 'mcp' | 'agents' | 'skills' | 'hooks' | 'prompts' | 'other' | 'versionHistory';
+export type SettingsTab = 'basic' | 'usage' | 'providers' | 'models' | 'dependencies' | 'aiAssist' | 'mcp' | 'agents' | 'skills' | 'hooks' | 'prompts' | 'other' | 'versionHistory';
 
 /** All renderable tab keys (sidebar order); used to guard stale deep-link tab values. */
 export const SETTINGS_TAB_KEYS: SettingsTab[] = [
@@ -11,8 +11,7 @@ export const SETTINGS_TAB_KEYS: SettingsTab[] = [
   'providers',
   'models',
   'dependencies',
-  'promptEnhancer',
-  'commit',
+  'aiAssist',
   'mcp',
   'agents',
   'skills',
@@ -46,8 +45,7 @@ const sidebarGroups: SidebarGroup[] = [
   {
     labelKey: 'settings.sidebar.group.ai',
     items: [
-      { key: 'promptEnhancer', icon: 'sparkles', labelKey: 'settings.promptEnhancer.title' },
-      { key: 'commit', icon: 'gitCommit', labelKey: 'settings.commit.title' },
+      { key: 'aiAssist', icon: 'sparkles', labelKey: 'settings.aiAssist.title' },
     ],
   },
   {
@@ -98,9 +96,6 @@ const iconPaths: Record<string, string> = {
   // Sparkles
   sparkles:
     '<path d="M12 2l1.5 4.5L18 8l-4.5 1.5L12 14l-1.5-4.5L6 8l4.5-1.5L12 2z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/>',
-  // Git Commit
-  gitCommit:
-    '<circle cx="12" cy="12" r="3"/><path d="M3 12h6"/><path d="M15 12h6"/>',
   // Bot / Robot
   bot:
     '<rect x="5" y="7" width="14" height="11" rx="3"/><path d="M12 3v4"/><path d="M8 12h.01"/><path d="M16 12h.01"/><path d="M9 15h6"/><path d="M2.5 11.5H5"/><path d="M19 11.5h2.5"/>',
