@@ -12,7 +12,8 @@
 
 .title {
   margin: 0;
-  font-size: 22px;
+  /* 卡内标题:合并页有页级 sectionTitle(22px),卡片标题降一级避免同级视觉重复 */
+  font-size: 16px;
   font-weight: 600;
   color: var(--text-primary);
 }
@@ -33,10 +34,6 @@
 }
 
 @media (max-width: 480px) {
-  .title {
-    font-size: 16px;
-  }
-
   .description {
     font-size: 12px;
   }
