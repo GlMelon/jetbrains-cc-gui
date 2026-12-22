@@ -94,6 +94,9 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  /* 窄容器:操作按钮组换到标题下方,与 AgentSection 头部同范式 */
+  flex-wrap: wrap;
+  row-gap: 10px;
   margin-bottom: 12px;
 }
 
@@ -108,6 +111,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  /* 导出/导入按钮 white-space: nowrap,窄容器时整组换行而非溢出 */
+  flex-wrap: wrap;
 }
 
 .loadingState {

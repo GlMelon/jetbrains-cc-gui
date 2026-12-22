@@ -73,7 +73,10 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    /* 窄容器:搜索框(min-width: 200px)整行换到信息行下方 */
+    flex-wrap: wrap;
     gap: 16px;
+    row-gap: 10px;
 }
 
 .history-header-main {
@@ -89,7 +92,9 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    flex-shrink: 0;
+    /* 按钮文字已 white-space: nowrap,flex-shrink:0 会让按钮组保持单行 max-content 宽度
+       并把内部 flex-wrap 变成死代码;放开收缩(下限=最宽单个按钮)后窄容器内按钮组换行而非溢出头部 */
+    flex-wrap: wrap;
 }
 
 .history-info {

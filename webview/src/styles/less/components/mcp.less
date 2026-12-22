@@ -2587,7 +2587,10 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    flex-shrink: 0;
+    /* 必须允许整组收缩:flex-shrink:0 会让按钮组始终保持单行 max-content 宽度,
+       内部 flex-wrap 永远不会被触发,窄容器时整行直接溢出卡片边界。
+       收缩下限取自动 min-content(最宽的单个按钮),按钮本身不会被压破。 */
+    flex-shrink: 1;
     /* 极窄容器:按钮组内部再换行(各按钮文字均已 white-space: nowrap,不会断字) */
     flex-wrap: wrap;
 }
@@ -2962,6 +2965,8 @@
 .expand-actions {
     display: flex;
     gap: 8px;
+    /* 按钮文字 white-space: nowrap,窄容器时换行而非溢出卡片 */
+    flex-wrap: wrap;
     padding-top: 12px;
     border-top: 1px solid var(--border-primary);
 }

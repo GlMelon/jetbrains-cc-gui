@@ -9,6 +9,9 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  /* 窄容器:操作按钮组换到标题下方,与 AgentSection 头部同范式 */
+  flex-wrap: wrap;
+  row-gap: 10px;
   margin-bottom: 16px;
 
   .titleGroup {
@@ -32,6 +35,8 @@
   .actions {
     display: flex;
     gap: 8px;
+    /* 导入/添加按钮组内部再换行,避免窄容器整行溢出 */
+    flex-wrap: wrap;
   }
 }
 
