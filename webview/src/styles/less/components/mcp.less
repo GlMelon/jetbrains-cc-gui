@@ -78,73 +78,6 @@
 }
 
 /* MCP 头部 */
-.mcp-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.mcp-header .header-left {
-    display: flex;
-    align-items: center;
-    flex-shrink: 0;
-    .flex-gap-horizontal(8px);
-}
-
-.mcp-header .header-title {
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--text-primary);
-}
-
-.mcp-header .help-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 20px;
-    height: 20px;
-    padding: 0;
-    border: none;
-    border-radius: 50%;
-    background: var(--accent-primary);
-    color: var(--text-white);
-    cursor: pointer;
-    font-size: 12px;
-}
-
-.mcp-header .help-btn:hover {
-    opacity: 0.8;
-}
-
-.mcp-header .header-right {
-    display: flex;
-    align-items: center;
-    .flex-gap-horizontal(8px);
-}
-
-.mcp-header .refresh-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    border: 1px solid var(--border-primary);
-    border-radius: 6px;
-    background: var(--bg-secondary);
-    color: var(--text-primary);
-    cursor: pointer;
-}
-
-.mcp-header .refresh-btn:hover:not(:disabled) {
-    background: var(--bg-hover);
-}
-
-.mcp-header .refresh-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
 /* 下拉菜单 */
 .add-dropdown {
     position: relative;
@@ -295,20 +228,6 @@
 
 .card-header:hover {
     background: var(--bg-hover);
-}
-
-.header-left-section {
-    display: flex;
-    align-items: center;
-    flex: 1;
-    min-width: 0;
-    .flex-gap-horizontal(10px);
-}
-
-.expand-icon {
-    font-size: 14px;
-    color: var(--text-tertiary);
-    transition: transform 0.15s ease;
 }
 
 .server-icon {

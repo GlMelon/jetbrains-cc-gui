@@ -14,9 +14,9 @@ import BasicConfigSection from './BasicConfigSection';
 import ProviderTabSection, { type ProviderManageTab } from './ProviderTabSection';
 import CliEnvironmentSection from './CliEnvironmentSection';
 import HooksSection from './HooksSection';
-import PlaceholderSection from './PlaceholderSection';
 import VersionHistorySection from './VersionHistorySection';
 import UsageStatistics from '../UsageStatistics/UsageStatistics';
+import { McpSettingsSection } from '../mcp/McpSettingsSection';
 import AgentSection from './AgentSection';
 import PromptSection from './PromptSection';
 import AiAssistSection from './AiAssistSection';
@@ -691,7 +691,7 @@ const SettingsView = ({
 
           {/* MCP servers */}
           <SettingsTabPanel active={currentTab === 'mcp'}>
-            <PlaceholderSection type="mcp" />
+            <McpSettingsSection />
           </SettingsTabPanel>
 
           {/* Permissions configuration: standalone tab removed — Codex sandbox
