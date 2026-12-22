@@ -715,9 +715,7 @@
       }
     },
     "agents": "Agentes",
-    "agentsDesc": "Gestionar y configurar agentes de IA",
     "skills": "Habilidades",
-    "skillsDesc": "Gestionar y configurar módulos de habilidades",
     "other": {
       "title": "Otros ajustes",
       "description": "Configurar ajustes varios",
@@ -972,8 +970,6 @@
       "importing": "Importando...",
       "localProviderHelp": "When using local provider mode:\n• The plugin will not modify your ~/.claude/settings.json file\n• You need to manually manage your configurations\n• Make sure the file exists and contains valid JSON\n• Suitable for advanced users who prefer manual control"
     },
-    "agentsComingSoon": "Configuración de agentes próximamente...",
-    "skillsComingSoon": "Configuración de habilidades próximamente...",
     "codexProvider": {
       "title": "Codex Provider Management",
       "description": "Manage Codex provider configurations, settings will be written to ~/.codex/ directory",

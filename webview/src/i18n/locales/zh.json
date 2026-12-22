@@ -1264,9 +1264,7 @@
       }
     },
     "agents": "Agents",
-    "agentsDesc": "管理和配置AI代理",
     "skills": "Skills",
-    "skillsDesc": "管理和配置技能模块",
     "other": {
       "title": "其他设置",
       "description": "配置其他杂项设置",
@@ -1572,8 +1570,6 @@
       "proxyRouteNotice": "当前请求会通过第三方或代理端点转发，而不是直接发送到 Anthropic 官方 API。",
       "localProviderHelp": "使用本地供应商模式时：\n• 插件不会修改您的 ~/.claude/settings.json 文件\n• 您需要手动管理配置\n• 确保文件存在且包含有效的 JSON\n• 适合喜欢手动控制的高级用户"
     },
-    "agentsComingSoon": "Agents配置功能即将推出...",
-    "skillsComingSoon": "Skills配置功能即将推出...",
     "codexProvider": {
       "title": "Codex 供应商管理",
       "description": "管理 Codex 供应商配置，配置将写入 ~/.codex/ 目录",

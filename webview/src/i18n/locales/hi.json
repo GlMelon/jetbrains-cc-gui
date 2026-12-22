@@ -715,9 +715,7 @@
       }
     },
     "agents": "Agents",
-    "agentsDesc": "AI एजेंट प्रबंधित और कॉन्फ़िगर करें",
     "skills": "Skills",
-    "skillsDesc": "कौशल मॉड्यूल प्रबंधित और कॉन्फ़िगर करें",
     "other": {
       "title": "अन्य सेटिंग्स",
       "description": "विविध सेटिंग्स कॉन्फ़िगर करें",
@@ -972,8 +970,6 @@
       "importing": "आयात हो रहा है...",
       "localProviderHelp": "When using local provider mode:\n• The plugin will not modify your ~/.claude/settings.json file\n• You need to manually manage your configurations\n• Make sure the file exists and contains valid JSON\n• Suitable for advanced users who prefer manual control"
     },
-    "agentsComingSoon": "Agents कॉन्फ़िगरेशन सुविधा जल्द आ रही है...",
-    "skillsComingSoon": "Skills कॉन्फ़िगरेशन सुविधा जल्द आ रही है...",
     "codexProvider": {
       "title": "Codex Provider Management",
       "description": "Manage Codex provider configurations, settings will be written to ~/.codex/ directory",

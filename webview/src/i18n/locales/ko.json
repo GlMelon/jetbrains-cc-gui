@@ -718,9 +718,7 @@
       }
     },
     "agents": "에이전트",
-    "agentsDesc": "AI 에이전트 관리 및 설정",
     "skills": "스킬",
-    "skillsDesc": "스킬 모듈 관리 및 설정",
     "other": {
       "title": "기타 설정",
       "description": "기타 설정 구성",
@@ -975,8 +973,6 @@
       "importing": "가져오는 중...",
       "localProviderHelp": "로컬 제공자 모드 사용 시:\n• 플러그인이 ~/.claude/settings.json 파일을 수정하지 않습니다\n• 설정을 수동으로 관리해야 합니다\n• 파일이 존재하고 유효한 JSON을 포함하는지 확인하세요\n• 수동 제어를 선호하는 고급 사용자에게 적합합니다"
     },
-    "agentsComingSoon": "에이전트 설정이 곧 출시됩니다...",
-    "skillsComingSoon": "스킬 설정이 곧 출시됩니다...",
     "codexProvider": {
       "title": "Codex 제공자 관리",
       "description": "Codex 제공자 설정을 관리합니다. 설정은 ~/.codex/ 디렉토리에 기록됩니다",

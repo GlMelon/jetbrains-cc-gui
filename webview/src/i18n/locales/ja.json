@@ -715,9 +715,7 @@
       }
     },
     "agents": "エージェント",
-    "agentsDesc": "AIエージェントを管理および設定",
     "skills": "スキル",
-    "skillsDesc": "スキルモジュールを管理および設定",
     "other": {
       "title": "その他の設定",
       "description": "その他の設定を構成",
@@ -977,8 +975,6 @@
       "importing": "インポート中...",
       "localProviderHelp": "When using local provider mode:\n• The plugin will not modify your ~/.claude/settings.json file\n• You need to manually manage your configurations\n• Make sure the file exists and contains valid JSON\n• Suitable for advanced users who prefer manual control"
     },
-    "agentsComingSoon": "エージェント設定は近日公開予定...",
-    "skillsComingSoon": "スキル設定は近日公開予定...",
     "codexProvider": {
       "title": "Codex Provider Management",
       "description": "Manage Codex provider configurations, settings will be written to ~/.codex/ directory",

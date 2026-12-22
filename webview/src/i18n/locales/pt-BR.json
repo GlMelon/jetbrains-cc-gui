@@ -752,9 +752,7 @@
       }
     },
     "agents": "Agentes",
-    "agentsDesc": "Gerenciar e configurar agentes de IA",
     "skills": "Skills",
-    "skillsDesc": "Gerenciar e configurar módulos de skill",
     "other": {
       "title": "Outras Configurações",
       "description": "Configurar ajustes diversos",
@@ -1027,8 +1025,6 @@
       "proxyRouteNotice": "As requisições são roteadas por um endpoint de terceiros ou proxy em vez de diretamente à API oficial da Anthropic.",
       "localProviderHelp": "Ao usar o modo de provedor local:\n• O plugin não modificará seu arquivo ~/.claude/settings.json\n• Você precisará gerenciar suas configurações manualmente\n• Certifique-se de que o arquivo existe e contém JSON válido\n• Adequado para usuários avançados que preferem controle manual"
     },
-    "agentsComingSoon": "Configuração de agentes em breve...",
-    "skillsComingSoon": "Configuração de skills em breve...",
     "codexProvider": {
       "title": "Gerenciamento de Provedores Codex",
       "description": "Gerenciar configurações de provedores Codex, as configurações serão gravadas no diretório ~/.codex/",

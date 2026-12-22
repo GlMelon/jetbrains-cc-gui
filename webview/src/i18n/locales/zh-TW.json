@@ -716,9 +716,7 @@
       }
     },
     "agents": "Agents",
-    "agentsDesc": "管理和配置AI代理",
     "skills": "Skills",
-    "skillsDesc": "管理和配置技能模組",
     "other": {
       "title": "其他設定",
       "description": "配置其他雜項設定",
@@ -978,8 +976,6 @@
       "importing": "匯入中...",
       "localProviderHelp": "When using local provider mode:\n• The plugin will not modify your ~/.claude/settings.json file\n• You need to manually manage your configurations\n• Make sure the file exists and contains valid JSON\n• Suitable for advanced users who prefer manual control"
     },
-    "agentsComingSoon": "Agents配置功能即將推出...",
-    "skillsComingSoon": "Skills配置功能即將推出...",
     "codexProvider": {
       "title": "Codex Provider Management",
       "description": "Manage Codex provider configurations, settings will be written to ~/.codex/ directory",
