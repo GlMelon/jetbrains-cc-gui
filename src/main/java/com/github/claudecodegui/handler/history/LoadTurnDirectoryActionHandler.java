@@ -8,7 +8,6 @@ import com.github.claudecodegui.session.ClaudeSession;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.util.concurrency.AppExecutorUtil;
 
-import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /**

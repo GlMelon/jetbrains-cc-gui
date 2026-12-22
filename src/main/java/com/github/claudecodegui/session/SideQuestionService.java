@@ -149,7 +149,9 @@ public final class SideQuestionService {
 
     /** 取消在途侧问:杀进程树;结果不再应答(前端 waiter 已撤,迟到回执无匹配即弃)。 */
     public void cancel(String requestId) {
-        if (requestId == null) return;
+        if (requestId == null) {
+            return;
+        }
         ActiveQuestion handle = pending.remove(requestId);
         if (handle != null) {
             handle.cancel();
@@ -165,8 +167,12 @@ public final class SideQuestionService {
     }
 
     private static String errorCodeFor(Exception e) {
-        if (e instanceof CancelledException) return "side_question_cancelled";
-        if (e instanceof TimeoutException) return "side_question_timeout";
+        if (e instanceof CancelledException) {
+            return "side_question_cancelled";
+        }
+        if (e instanceof TimeoutException) {
+            return "side_question_timeout";
+        }
         return "side_question_model_failed";
     }
 

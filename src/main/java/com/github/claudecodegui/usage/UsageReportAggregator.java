@@ -8,8 +8,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.time.LocalDate;
 
-import static com.github.claudecodegui.usage.UsageParser.Source;
-
 /**
  * Backend port of the webview report aggregation (upstream UsageStatistics/data.ts).
  * Consumes the published hourly rows (UsageCache snapshot layout) and builds the
