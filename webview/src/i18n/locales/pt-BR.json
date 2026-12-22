@@ -706,11 +706,6 @@
       }
     },
     "mcpDesc": "Configurar e gerenciar servidores do Model Context Protocol",
-    "permissions": "Permissões",
-    "permissionsDesc": "Gerenciar permissões de acesso a arquivos e operações do Claude Code",
-    "openCodePermissionsDesc": "OpenCode permissions are managed by opencode itself",
-    "openCodePermissionNotice": "OpenCode permissions are governed by its native config (opencode.json: allow/ask/deny). The toolbar Auto mode maps to opencode --auto (auto-approve anything not explicitly denied); other modes pass no flag and defer to your opencode config.",
-    "codexPermissionsDesc": "Gerenciar permissões e políticas de sandbox do Codex",
     "permissionsPanel": {
       "codexSandboxTitle": "Modo Sandbox do Codex",
       "codexSandboxDesc": "Controlar os limites de acesso ao sistema quando o Codex executa comandos. O padrão é o workspace-write mais seguro (leitura/escrita apenas no espaço de trabalho). Mude para danger-full-access para comandos de nível de sistema como adb ou docker.",
@@ -1028,7 +1023,6 @@
       "proxyRouteNotice": "As requisições são roteadas por um endpoint de terceiros ou proxy em vez de diretamente à API oficial da Anthropic.",
       "localProviderHelp": "Ao usar o modo de provedor local:\n• O plugin não modificará seu arquivo ~/.claude/settings.json\n• Você precisará gerenciar suas configurações manualmente\n• Certifique-se de que o arquivo existe e contém JSON válido\n• Adequado para usuários avançados que preferem controle manual"
     },
-    "permissionsComingSoon": "Configuração de permissões em breve...",
     "agentsComingSoon": "Configuração de agentes em breve...",
     "skillsComingSoon": "Configuração de skills em breve...",
     "codexProvider": {

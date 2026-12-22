@@ -668,10 +668,6 @@
       }
     },
     "mcpDesc": "Configurar y gestionar servidores Model Context Protocol",
-    "permissions": "Permisos",
-    "permissionsDesc": "Gestionar permisos de acceso y operación de archivos de Claude Code",
-    "openCodePermissionsDesc": "OpenCode permissions are managed by opencode itself",
-    "openCodePermissionNotice": "OpenCode permissions are governed by its native config (opencode.json: allow/ask/deny). The toolbar Auto mode maps to opencode --auto (auto-approve anything not explicitly denied); other modes pass no flag and defer to your opencode config.",
     "permissionsPanel": {
       "fireThenAskNotice": "Codex command approvals are requested after a command has already started (post-hoc abort). Denying a request aborts the turn, but the command may have already begun executing — a weaker guarantee than a pre-execution prompt."
     },
@@ -972,7 +968,6 @@
       "importing": "Importando...",
       "localProviderHelp": "When using local provider mode:\n• The plugin will not modify your ~/.claude/settings.json file\n• You need to manually manage your configurations\n• Make sure the file exists and contains valid JSON\n• Suitable for advanced users who prefer manual control"
     },
-    "permissionsComingSoon": "Configuración de permisos próximamente...",
     "agentsComingSoon": "Configuración de agentes próximamente...",
     "skillsComingSoon": "Configuración de habilidades próximamente...",
     "codexProvider": {

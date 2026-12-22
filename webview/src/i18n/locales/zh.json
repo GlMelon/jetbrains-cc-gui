@@ -1213,11 +1213,6 @@
       }
     },
     "mcpDesc": "配置和管理 Model Context Protocol 服务器",
-    "permissions": "权限配置",
-    "permissionsDesc": "管理 Claude Code 的文件访问和操作权限",
-    "openCodePermissionsDesc": "OpenCode 的权限由 opencode 自身管理",
-    "openCodePermissionNotice": "OpenCode 的权限由其原生配置(opencode.json 的 allow/ask/deny)管控。工具栏的 Auto 模式对应 opencode --auto(自动批准未被显式拒绝的操作);其余模式不传 flag,沿用你的 opencode 配置。",
-    "codexPermissionsDesc": "管理 Codex 的权限和沙箱策略",
     "permissionsPanel": {
       "codexSandboxTitle": "Codex 沙箱模式",
       "codexSandboxDesc": "控制 Codex 执行命令时的系统权限边界。默认使用更安全的 workspace-write（仅在工作区内读写），如需执行 adb、docker 等系统级命令可切换为 danger-full-access。",
@@ -1573,7 +1568,6 @@
       "proxyRouteNotice": "当前请求会通过第三方或代理端点转发，而不是直接发送到 Anthropic 官方 API。",
       "localProviderHelp": "使用本地供应商模式时：\n• 插件不会修改您的 ~/.claude/settings.json 文件\n• 您需要手动管理配置\n• 确保文件存在且包含有效的 JSON\n• 适合喜欢手动控制的高级用户"
     },
-    "permissionsComingSoon": "权限配置功能即将推出...",
     "agentsComingSoon": "Agents配置功能即将推出...",
     "skillsComingSoon": "Skills配置功能即将推出...",
     "codexProvider": {
