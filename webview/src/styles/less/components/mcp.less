@@ -2541,7 +2541,9 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    /* 窄容器:工具行整体换到标题下方,避免负空间全砸在 .panel-title(min-width:0)上把标题压成逐字断行 */
+    flex-wrap: wrap;
+    gap: 12px 16px;
     padding: 16px 20px;
     border-bottom: 1px solid var(--border-primary);
     background: linear-gradient(180deg, var(--bg-elevated), var(--bg-secondary));
@@ -2586,6 +2588,8 @@
     align-items: center;
     gap: 8px;
     flex-shrink: 0;
+    /* 极窄容器:按钮组内部再换行(各按钮文字均已 white-space: nowrap,不会断字) */
+    flex-wrap: wrap;
 }
 
 .panel-body {
