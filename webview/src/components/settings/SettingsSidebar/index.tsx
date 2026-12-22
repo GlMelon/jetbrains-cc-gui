@@ -2,7 +2,25 @@ import {useMemo, useState} from 'react';
 import styles from './style.module.less';
 import { useTranslation } from 'react-i18next';
 
-export type SettingsTab = 'basic' | 'usage' | 'providers' | 'models' | 'dependencies' | 'permissions' | 'promptEnhancer' | 'commit' | 'mcp' | 'agents' | 'skills' | 'hooks' | 'prompts' | 'other' | 'versionHistory';
+export type SettingsTab = 'basic' | 'usage' | 'providers' | 'models' | 'dependencies' | 'promptEnhancer' | 'commit' | 'mcp' | 'agents' | 'skills' | 'hooks' | 'prompts' | 'other' | 'versionHistory';
+
+/** All renderable tab keys (sidebar order); used to guard stale deep-link tab values. */
+export const SETTINGS_TAB_KEYS: SettingsTab[] = [
+  'basic',
+  'usage',
+  'providers',
+  'models',
+  'dependencies',
+  'promptEnhancer',
+  'commit',
+  'mcp',
+  'agents',
+  'skills',
+  'hooks',
+  'prompts',
+  'other',
+  'versionHistory',
+];
 
 interface SidebarItem {
   key: SettingsTab;
@@ -30,7 +48,6 @@ const sidebarGroups: SidebarGroup[] = [
     items: [
       { key: 'promptEnhancer', icon: 'sparkles', labelKey: 'settings.promptEnhancer.title' },
       { key: 'commit', icon: 'gitCommit', labelKey: 'settings.commit.title' },
-      { key: 'permissions', icon: 'shield', labelKey: 'settings.permissions' },
     ],
   },
   {
@@ -78,9 +95,6 @@ const iconPaths: Record<string, string> = {
   // Server
   server:
     '<rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/>',
-  // Shield
-  shield:
-    '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
   // Sparkles
   sparkles:
     '<path d="M12 2l1.5 4.5L18 8l-4.5 1.5L12 14l-1.5-4.5L6 8l4.5-1.5L12 2z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/>',

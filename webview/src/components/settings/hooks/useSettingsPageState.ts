@@ -1,7 +1,7 @@
 // hooks/useSettingsPageState.ts
 import { useState, useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { SettingsTab } from '../SettingsSidebar';
+import { SETTINGS_TAB_KEYS, type SettingsTab } from '../SettingsSidebar';
 import type { AlertType } from '../../AlertDialog';
 import type { ToastMessage } from '../../Toast';
 
@@ -21,7 +21,9 @@ export function useSettingsPageState({
   const { t } = useTranslation();
 
   const [currentTab, setCurrentTab] = useState<SettingsTab>(() => {
-    const initial = initialTab || 'basic';
+    // Guard stale deep-link values (e.g. the removed 'permissions' tab) → fall back to 'basic'
+    const initial =
+      initialTab && SETTINGS_TAB_KEYS.includes(initialTab) ? initialTab : 'basic';
     if (isCodexMode && disabledTabs.includes(initial)) {
       return 'basic';
     }

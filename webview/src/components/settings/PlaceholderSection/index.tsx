@@ -1,23 +1,16 @@
 import { useTranslation } from 'react-i18next';
 import { McpSettingsSection } from '../../mcp/McpSettingsSection';
-import { ShieldIcon, ServerIcon, RobotIcon, BookIcon } from '../../Icons';
+import { ServerIcon, RobotIcon, BookIcon } from '../../Icons';
 import styles from './style.module.less';
 
 interface PlaceholderSectionProps {
-  type: 'permissions' | 'mcp' | 'agents' | 'skills';
-  currentProvider?: 'claude' | 'codex' | string;
+  type: 'mcp' | 'agents' | 'skills';
 }
 
-const PlaceholderSection = ({ type, currentProvider }: PlaceholderSectionProps) => {
+const PlaceholderSection = ({ type }: PlaceholderSectionProps) => {
   const { t } = useTranslation();
 
   const sectionConfig = {
-    permissions: {
-      title: t('settings.permissions'),
-      desc: currentProvider === 'opencode' ? t('settings.openCodePermissionsDesc') : t('settings.permissionsDesc'),
-      IconComponent: ShieldIcon,
-      message: currentProvider === 'opencode' ? t('settings.openCodePermissionNotice') : t('settings.permissionsComingSoon'),
-    },
     mcp: {
       title: t('settings.mcp'),
       desc: t('settings.mcpDesc'),

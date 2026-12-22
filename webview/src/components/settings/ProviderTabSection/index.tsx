@@ -7,6 +7,7 @@ import type {
 } from '../../../types/provider';
 import ProviderManageSection from '../ProviderManageSection';
 import CodexProviderSection from '../CodexProviderSection';
+import CodexSandboxSection from '../CodexSandboxSection';
 import OpenCodeProviderSection from '../OpenCodeProviderSection';
 import GrokProviderSection from '../GrokProviderSection';
 import OmpProviderSection from '../OmpProviderSection';
@@ -100,6 +101,9 @@ interface ProviderTabSectionProps {
   onDeleteCodexProvider: (provider: CodexProviderConfig) => void;
   onSwitchCodexProvider: (id: string) => void;
   onRevokeCodexLocalConfigAuthorization: (fallbackProviderId?: string) => void;
+  // Codex sandbox mode (migrated from the removed permissions settings tab)
+  codexSandboxMode: 'workspace-write' | 'danger-full-access';
+  onCodexSandboxModeChange: (mode: 'workspace-write' | 'danger-full-access') => void;
   // OpenCode provider props
   openCodeProviders: OpenCodeProviderConfig[];
   openCodeLoading: boolean;
@@ -128,6 +132,8 @@ const ProviderTabSection = ({
   onDeleteCodexProvider,
   onSwitchCodexProvider,
   onRevokeCodexLocalConfigAuthorization,
+  codexSandboxMode,
+  onCodexSandboxModeChange,
   openCodeProviders,
   openCodeLoading,
   onAddOpenCodeProvider,
@@ -193,17 +199,23 @@ const ProviderTabSection = ({
       />
     ),
     codex: (
-      <CodexProviderSection
-        codexProviders={codexProviders}
-        codexLoading={codexLoading}
-        onAddCodexProvider={onAddCodexProvider}
-        onEditCodexProvider={onEditCodexProvider}
-        onDeleteCodexProvider={onDeleteCodexProvider}
-        onSwitchCodexProvider={onSwitchCodexProvider}
-        onRevokeCodexLocalConfigAuthorization={onRevokeCodexLocalConfigAuthorization}
-        addToast={addToast}
-        showHeader={false}
-      />
+      <>
+        <CodexProviderSection
+          codexProviders={codexProviders}
+          codexLoading={codexLoading}
+          onAddCodexProvider={onAddCodexProvider}
+          onEditCodexProvider={onEditCodexProvider}
+          onDeleteCodexProvider={onDeleteCodexProvider}
+          onSwitchCodexProvider={onSwitchCodexProvider}
+          onRevokeCodexLocalConfigAuthorization={onRevokeCodexLocalConfigAuthorization}
+          addToast={addToast}
+          showHeader={false}
+        />
+        <CodexSandboxSection
+          codexSandboxMode={codexSandboxMode}
+          onCodexSandboxModeChange={onCodexSandboxModeChange}
+        />
+      </>
     ),
     opencode: (
       <OpenCodeProviderSection

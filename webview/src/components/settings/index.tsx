@@ -15,7 +15,6 @@ import ProviderTabSection, { type ProviderManageTab } from './ProviderTabSection
 import CliEnvironmentSection from './CliEnvironmentSection';
 import HooksSection from './HooksSection';
 import PlaceholderSection from './PlaceholderSection';
-import PermissionsSection from './PermissionsSection';
 import VersionHistorySection from './VersionHistorySection';
 import UsageStatistics from '../UsageStatistics/UsageStatistics';
 import AgentSection from './AgentSection';
@@ -661,6 +660,8 @@ const SettingsView = ({
               onDeleteCodexProvider={handleDeleteCodexProvider}
               onSwitchCodexProvider={handleSwitchCodexProvider}
               onRevokeCodexLocalConfigAuthorization={handleRevokeCodexLocalConfigAuthorization}
+              codexSandboxMode={codexSandboxMode}
+              onCodexSandboxModeChange={handleCodexSandboxModeChange}
               openCodeProviders={openCodeProviders}
               openCodeLoading={openCodeLoading}
               onAddOpenCodeProvider={handleAddOpenCodeProvider}
@@ -691,21 +692,11 @@ const SettingsView = ({
 
           {/* MCP servers */}
           <SettingsTabPanel active={currentTab === 'mcp'}>
-            <PlaceholderSection type="mcp" currentProvider={currentProvider} />
+            <PlaceholderSection type="mcp" />
           </SettingsTabPanel>
 
-          {/* Permissions configuration */}
-          <SettingsTabPanel active={currentTab === 'permissions'}>
-            {currentProvider === 'codex' ? (
-              <PermissionsSection
-                codexSandboxMode={codexSandboxMode}
-                onCodexSandboxModeChange={handleCodexSandboxModeChange}
-              />
-            ) : (
-              <PlaceholderSection type="permissions" currentProvider={currentProvider} />
-            )}
-          </SettingsTabPanel>
-
+          {/* Permissions configuration: standalone tab removed — Codex sandbox
+              selector now lives in the providers page's Codex tab (ProviderTabSection) */}
           {/* Prompt enhancer configuration */}
           <SettingsTabPanel active={currentTab === 'promptEnhancer'}>
             <PromptEnhancerSection
