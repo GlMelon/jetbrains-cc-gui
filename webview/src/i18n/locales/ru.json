@@ -1325,6 +1325,7 @@
     "pagePrev": "Предыдущая страница",
     "pageNext": "Следующая страница",
     "messageCount": "{{count}} сообщений",
+    "messageCountUnknown": "Количество сообщений недоступно",
     "searchPlaceholder": "Поиск по чатам...",
     "noSearchResults": "Чаты не найдены",
     "tryOtherKeywords": "Попробуйте другие ключевые слова",

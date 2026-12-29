@@ -1322,6 +1322,7 @@
     "pagePrev": "前のページ",
     "pageNext": "次のページ",
     "messageCount": "{{count}}メッセージ",
+    "messageCountUnknown": "メッセージ数未集計",
     "searchPlaceholder": "セッションタイトルを検索...",
     "noSearchResults": "一致するセッションが見つかりません",
     "tryOtherKeywords": "他の検索キーワードを試してください",

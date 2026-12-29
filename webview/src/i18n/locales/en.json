@@ -1815,6 +1815,7 @@
     "pagePrev": "Previous page",
     "pageNext": "Next page",
     "messageCount": "{{count}} messages",
+    "messageCountUnknown": "Message count unavailable",
     "searchPlaceholder": "Search session titles...",
     "noSearchResults": "No matching sessions found",
     "tryOtherKeywords": "Try other search keywords",

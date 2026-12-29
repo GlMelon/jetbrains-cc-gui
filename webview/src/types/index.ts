@@ -232,7 +232,11 @@ export interface TodoItem {
 export interface HistorySessionSummary {
   sessionId: string;
   title: string;
-  messageCount: number;
+  /**
+   * Absent when unknown: native thread metadata has no count until history has been read,
+   * and a DSH count is left out when its history could not be read in time.
+   */
+  messageCount?: number;
   lastTimestamp?: string;
   isFavorited?: boolean;
   favoritedAt?: number;

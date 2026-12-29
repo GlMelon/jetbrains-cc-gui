@@ -1288,6 +1288,7 @@
     "pagePrev": "上一頁",
     "pageNext": "下一頁",
     "messageCount": "{{count}} 條訊息",
+    "messageCountUnknown": "訊息數未統計",
     "searchPlaceholder": "搜尋會話標題...",
     "noSearchResults": "未找到相符的會話",
     "tryOtherKeywords": "嘗試其他搜尋關鍵詞",

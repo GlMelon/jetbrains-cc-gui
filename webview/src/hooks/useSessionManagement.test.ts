@@ -103,3 +103,54 @@ describe('loadHistorySession same-session guard', () => {
     expect(types).toContain(UPSTREAM.LOAD_SESSION);
   });
 });
+
+describe('deleteHistorySession total handling', () => {
+  beforeEach(() => {
+    sendActionMock.mockClear();
+    (window as unknown as Record<string, unknown>).__sessionTransitioning = false;
+    (window as unknown as Record<string, unknown>).__sessionTransitionToken = null;
+    (window as unknown as Record<string, unknown>).__resetTransientUiState = undefined;
+  });
+
+  const createOptions = (initialData: HistoryData) => {
+    const options = baseOptions({ currentSessionId: null });
+    let historyData = initialData;
+    options.historyData = historyData;
+    options.setHistoryData = vi.fn((update: HistoryData | null | ((current: HistoryData | null) => HistoryData | null)) => {
+      if (typeof update === 'function') {
+        const next = update(historyData);
+        if (next) {
+          historyData = next;
+          options.historyData = next;
+        }
+      }
+    });
+    return { options, getHistoryData: () => historyData };
+  };
+
+  it('keeps an unknown total unknown when deleting a session without message counts', () => {
+    const { options, getHistoryData } = createOptions({ success: true, sessions: [
+      { sessionId: 'first', title: 'First' },
+      { sessionId: 'second', title: 'Second' },
+    ] });
+
+    const { result } = renderHook(() => useSessionManagement(options));
+
+    act(() => { result.current.deleteHistorySession('first'); });
+    expect(getHistoryData().total).toBeUndefined();
+    expect(getHistoryData().sessions?.map(session => session.sessionId)).toEqual(['second']);
+  });
+
+  it('decrements a known total by the deleted session count', () => {
+    const { options, getHistoryData } = createOptions({ success: true, total: 3, sessions: [
+      { sessionId: 'first', title: 'First', messageCount: 1 },
+      { sessionId: 'second', title: 'Second', messageCount: 2 },
+    ] });
+
+    const { result } = renderHook(() => useSessionManagement(options));
+
+    act(() => { result.current.deleteHistorySession('second'); });
+    expect(getHistoryData().total).toBe(1);
+    expect(getHistoryData().sessions?.map(session => session.sessionId)).toEqual(['first']);
+  });
+});

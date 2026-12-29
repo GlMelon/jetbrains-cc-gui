@@ -1405,6 +1405,7 @@
     "pagePrev": "이전 페이지",
     "pageNext": "다음 페이지",
     "messageCount": "{{count}}개 메시지",
+    "messageCountUnknown": "메시지 수 미집계",
     "searchPlaceholder": "세션 제목 검색...",
     "noSearchResults": "일치하는 세션을 찾을 수 없습니다",
     "tryOtherKeywords": "다른 검색어를 시도해보세요",

@@ -1457,6 +1457,7 @@
     "pagePrev": "Página anterior",
     "pageNext": "Próxima página",
     "messageCount": "{{count}} mensagens",
+    "messageCountUnknown": "Contagem de mensagens indisponível",
     "searchPlaceholder": "Pesquisar títulos de sessão...",
     "noSearchResults": "Nenhuma sessão encontrada",
     "tryOtherKeywords": "Tente outras palavras-chave de pesquisa",

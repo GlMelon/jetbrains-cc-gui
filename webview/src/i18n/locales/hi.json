@@ -1317,6 +1317,7 @@
     "pagePrev": "पिछला पृष्ठ",
     "pageNext": "अगला पृष्ठ",
     "messageCount": "{{count}} संदेश",
+    "messageCountUnknown": "संदेश संख्या उपलब्ध नहीं है",
     "searchPlaceholder": "सत्र शीर्षक खोजें...",
     "noSearchResults": "कोई मिलान सत्र नहीं मिला",
     "tryOtherKeywords": "अन्य खोज कीवर्ड आज़माएं",

@@ -1317,6 +1317,7 @@
     "pagePrev": "Page précédente",
     "pageNext": "Page suivante",
     "messageCount": "{{count}} messages",
+    "messageCountUnknown": "Nombre de messages indisponible",
     "searchPlaceholder": "Rechercher titre de session...",
     "noSearchResults": "Aucune session correspondante trouvée",
     "tryOtherKeywords": "Essayez d'autres mots-clés de recherche",

@@ -1856,6 +1856,7 @@
     "pagePrev": "上一页",
     "pageNext": "下一页",
     "messageCount": "{{count}} 条消息",
+    "messageCountUnknown": "消息数未统计",
     "searchPlaceholder": "搜索会话标题...",
     "noSearchResults": "未找到匹配的会话",
     "tryOtherKeywords": "尝试其他搜索关键词",

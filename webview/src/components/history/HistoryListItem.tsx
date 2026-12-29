@@ -4,6 +4,7 @@ import type { HistorySessionSummary } from '../../types';
 import { HISTORY_EXPORT_FORMAT } from '../../generated/protocol';
 import type { HistoryExportFormat } from '../../generated/protocol';
 import { extractCommandMessageContent } from '../../utils/messageUtils';
+import { isKnownHistoryMessageCount } from '../../utils/historyMessageCount';
 import { ProviderModelIcon } from '../shared/ProviderModelIcon';
 import { EditIcon, DownloadIcon, FileCodeIcon, FileTextIcon, TrashIcon, StarIcon, StarFilledIcon, CheckIcon, CloseIcon, CopyIcon, XCircleIcon, TerminalArrowIcon, InboxIcon, RefreshIcon, codiconToIcon } from '../Icons';
 
@@ -358,7 +359,8 @@ export const HistoryListItem = memo(({
         )}
       </div>
       <div className="history-item-meta">
-        <span>{t('history.messageCount', { count: session.messageCount })}</span>
+        <span>{isKnownHistoryMessageCount(session.messageCount)
+          ? t('history.messageCount', { count: session.messageCount }) : t('history.messageCountUnknown')}</span>
         {fileSize && (
           <>
             <span className="history-meta-dot">•</span>

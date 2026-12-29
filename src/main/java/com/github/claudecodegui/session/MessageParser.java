@@ -62,7 +62,7 @@ public class MessageParser {
                 if (hasToolResult(actualRaw)) {
                     return new ClaudeSession.Message(ClaudeSession.Message.Type.USER, CommonConstants.TOOL_RESULT_PLACEHOLDER, boundedRaw);
                 }
-                if (hasImageContent(actualRaw)) {
+                if (hasImageContent(actualRaw) || hasContentBlockType(actualRaw, "attachment")) {
                     return new ClaudeSession.Message(ClaudeSession.Message.Type.USER, "", boundedRaw);
                 }
                 return null;

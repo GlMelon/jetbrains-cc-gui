@@ -355,7 +355,8 @@ export function useSessionManagement({
         return {
           ...prevHistoryData,
           sessions: prevHistoryData.sessions.filter(s => s.sessionId !== sessionId),
-          total: Math.max(0, (prevHistoryData.total || 0) - (deletedSession?.messageCount || 0))
+          total: prevHistoryData.total === undefined ? undefined
+            : Math.max(0, prevHistoryData.total - (deletedSession?.messageCount || 0))
         };
       });
 
@@ -400,7 +401,8 @@ export function useSessionManagement({
         return {
           ...prevHistoryData,
           sessions: prevHistoryData.sessions.filter(session => !deletedSessionIds.has(session.sessionId)),
-          total: Math.max(0, (prevHistoryData.total || 0) - deletedMessageCount)
+          total: prevHistoryData.total === undefined ? undefined
+            : Math.max(0, prevHistoryData.total - deletedMessageCount)
         };
       });
 
