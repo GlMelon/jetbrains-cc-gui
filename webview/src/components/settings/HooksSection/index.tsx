@@ -2,6 +2,7 @@ import { sendAction, subscribeEvent } from '../../../bridge/typed';
 import { DOWNSTREAM, UPSTREAM } from '../../../generated/protocol';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useRepaintOnOverlayClose } from '../../../hooks/useRepaintOnOverlayClose';
 import { SpinLoader } from '../../react-bits/SpinLoader';
 import { AlertIcon, RefreshIcon } from '../../Icons';
 import styles from './style.module.less';
@@ -71,6 +72,8 @@ export default function HooksSection({ isActive }: HooksSectionProps) {
   const [loading, setLoading] = useState(false);
   const [togglingIds, setTogglingIds] = useState<Set<string>>(new Set());
   const [confirmTarget, setConfirmTarget] = useState<ToggleRequestContext | null>(null);
+
+  useRepaintOnOverlayClose(Boolean(confirmTarget));
   const requestIdRef = useRef(0);
   const pendingRef = useRef<Map<string, ToggleRequestContext>>(new Map());
 

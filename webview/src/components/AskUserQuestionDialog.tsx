@@ -2,6 +2,7 @@ import { useEffect, useState, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatCountdown } from '../utils/helpers';
 import { useDialogCountdownTimeout } from '../hooks/useDialogCountdownTimeout';
+import { useRepaintOnOverlayClose } from '../hooks/useRepaintOnOverlayClose';
 import { DEFAULT_PERMISSION_DIALOG_TIMEOUT_SECONDS } from '../utils/permissionDialogTimeout';
 import { isEditableEventTarget } from '../utils/isEditableEventTarget';
 import './AskUserQuestionDialog.css';
@@ -109,6 +110,8 @@ const AskUserQuestionDialog = ({
   const [customInputs, setCustomInputs] = useState<Record<string, string>>({});
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [isCollapsed, setIsCollapsed] = useState(false);
+
+  useRepaintOnOverlayClose(isOpen);
 
   const customInputRef = useRef<HTMLTextAreaElement>(null);
   const handleTimeout = useCallback(() => {

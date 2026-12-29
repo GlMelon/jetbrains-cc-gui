@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useEscapeClose } from '../../hooks/useEscapeClose';
 import { useDialogFocus } from '../../hooks/useDialogFocus';
+import { useRepaintOnOverlayClose } from '../../hooks/useRepaintOnOverlayClose';
 import { CloseIcon } from '../Icons';
 
 /**
@@ -100,6 +101,9 @@ export function BaseDialog({
 
   // 焦点管理
   const { dialogRef: focusRef } = useDialogFocus({ open: isOpen, ready: shouldRender });
+
+  // 关闭动画结束、弹窗真正离开页面时强制重绘一次（离屏 JCEF 可能残留已关闭弹窗）
+  useRepaintOnOverlayClose(shouldRender);
 
   if (!shouldRender) {
     return null;

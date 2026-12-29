@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatCountdown } from '../utils/helpers';
 import { useDialogCountdownTimeout } from '../hooks/useDialogCountdownTimeout';
+import { useRepaintOnOverlayClose } from '../hooks/useRepaintOnOverlayClose';
 import { DEFAULT_PERMISSION_DIALOG_TIMEOUT_SECONDS } from '../utils/permissionDialogTimeout';
 import MarkdownBlock from './MarkdownBlock';
 import { useDialogResize } from '../hooks/useDialogResize';
@@ -45,6 +46,8 @@ const PlanApprovalDialog = ({
   const [selectedMode, setSelectedMode] = useState('default');
   const [isCollapsed, setIsCollapsed] = useState(false);
   const { dialogRef, dialogHeight, setDialogHeight, handleResizeStart } = useDialogResize({ minHeight: 200 });
+
+  useRepaintOnOverlayClose(isOpen);
 
   const handleTimeout = useCallback(() => {
     if (request) {
