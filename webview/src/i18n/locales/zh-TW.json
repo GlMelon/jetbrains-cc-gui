@@ -1725,7 +1725,12 @@
     "bashGroupCopyCommand": "複製命令",
     "clickToOpen": "點擊打開 {{filePath}}",
     "filePath": "檔案路徑：",
-    "bashGroupBatchExecution": "Batch Execution"
+    "bashGroupBatchExecution": "Batch Execution",
+    "browserAccessHint": {
+      "title": "此瀏覽器錯誤發生在 CC GUI 之外",
+      "description": "外部瀏覽器工具無法存取該頁面。這不是 CC GUI 的錯誤。",
+      "report": "請回報給該工具的提供者。"
+    }
   },
   "todo": {
     "progress": "已完成 {{completed}}/{{total}} 個任務",

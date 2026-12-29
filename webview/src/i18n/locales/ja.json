@@ -1759,7 +1759,12 @@
     "bashGroupCopyCommand": "コマンドをコピー",
     "clickToOpen": "クリックして{{filePath}}を開く",
     "filePath": "ファイルパス：",
-    "bashGroupBatchExecution": "Batch Execution"
+    "bashGroupBatchExecution": "Batch Execution",
+    "browserAccessHint": {
+      "title": "このブラウザエラーは CC GUI の外部で発生しました",
+      "description": "外部のブラウザツールがページにアクセスできませんでした。これは CC GUI のエラーではありません。",
+      "report": "そのツールの提供元に報告してください。"
+    }
   },
   "modelConfig": {
     "title": "モデル設定",

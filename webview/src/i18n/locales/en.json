@@ -2300,7 +2300,12 @@
     "agentGroupToggle": "Toggle agent group details",
     "clickToOpen": "Click to open {{filePath}}",
     "filePath": "File path:",
-    "bashGroupBatchExecution": "Batch Execution"
+    "bashGroupBatchExecution": "Batch Execution",
+    "browserAccessHint": {
+      "title": "This browser error happened outside CC GUI",
+      "description": "An external browser tool could not access the page. This is not a CC GUI error.",
+      "report": "Please report it to the provider of that tool."
+    }
   },
   "subagent": {
     "process": {

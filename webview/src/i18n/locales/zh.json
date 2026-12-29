@@ -2341,7 +2341,12 @@
     "agentGroupToggle": "展开/收起智能体详情",
     "clickToOpen": "点击打开 {{filePath}}",
     "filePath": "文件路径：",
-    "bashGroupBatchExecution": "批量执行"
+    "bashGroupBatchExecution": "批量执行",
+    "browserAccessHint": {
+      "title": "此浏览器错误发生在 CC GUI 之外",
+      "description": "外部浏览器工具无法访问该页面。这不是 CC GUI 的错误。",
+      "report": "请反馈给该工具的提供方。"
+    }
   },
   "subagent": {
     "process": {

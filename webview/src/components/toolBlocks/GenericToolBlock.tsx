@@ -5,6 +5,8 @@ import type { ToolInput, ToolResultBlock } from '../../types';
 import { useIsToolDenied } from '../../hooks/useIsToolDenied';
 import { useResolvedFileLinkTooltip } from '../../hooks/useResolvedFileLinkTooltip';
 import { openFile } from '../../utils/bridge';
+import { isBrowserAccessError } from '../../utils/browserAccessError';
+import BrowserAccessHint from './BrowserAccessHint';
 import { formatParamValue, truncate, truncatePathFromStart } from '../../utils/helpers';
 import { extractToolResultImages } from '../../utils/toolResultImages';
 import { isToolLifecycleTerminal } from '../../utils/toolLifecycle';
@@ -407,6 +409,7 @@ const GenericToolBlock = memo(function GenericToolBlock({ name, input, result, t
 
         <StatusIndicator isError={isError} isCompleted={isCompleted} />
       </div>
+      {isBrowserAccessError(name, input, result) && <BrowserAccessHint />}
       {hasExpandableContent && (
         <div className={`task-details-accordion ${expanded ? 'expanded' : ''}`}>
           <div className="task-details">

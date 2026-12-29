@@ -1754,7 +1754,12 @@
     "bashGroupCopyCommand": "Copy command",
     "clickToOpen": "Haz clic para abrir {{filePath}}",
     "filePath": "Ruta del archivo:",
-    "bashGroupBatchExecution": "Batch Execution"
+    "bashGroupBatchExecution": "Batch Execution",
+    "browserAccessHint": {
+      "title": "Este error del navegador ocurrió fuera de CC GUI",
+      "description": "Una herramienta de navegador externa no pudo acceder a la página. No es un error de CC GUI.",
+      "report": "Informa de ello al proveedor de esa herramienta."
+    }
   },
   "modelConfig": {
     "title": "Configuración del modelo",
