@@ -23,8 +23,12 @@ export interface CodexSubscriptionQuotaSnapshot {
   fetchedAt: number;
   source?: string;
   error?: string;
+  /** Cached reading returned after a failed refresh. */
+  stale?: boolean;
   /** Machine-readable reason for unavailability, e.g. 'api_key_mode'. */
   reasonCode?: string;
+  /** Plan tier reported by the account, shown in the usage tooltip. */
+  planType?: string;
   windows: {
     fiveHour: CodexSubscriptionQuotaWindow;
     weekly: CodexSubscriptionQuotaWindow;
