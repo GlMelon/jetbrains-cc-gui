@@ -6,6 +6,7 @@ import { openFile } from '../../utils/bridge';
 import { useResolvedFileLinkTooltip } from '../../hooks/useResolvedFileLinkTooltip';
 import { getFileIcon, getFolderIcon } from '../../utils/fileIcons';
 import { getToolLineInfo, resolveToolTarget } from '../../utils/toolPresentation';
+import { normalizeToolInput } from '../../utils/toolInputNormalization';
 import { isToolLifecycleTerminal } from '../../utils/toolLifecycle';
 import { FileCodeIcon } from '../Icons';
 import { StatusIndicator } from './StatusIndicator';
@@ -97,14 +98,14 @@ function getFileListItemStyle(isDirectory: boolean): React.CSSProperties {
 /**
  * Parse item to FileItem
  */
-const parseFileItem = (item: { input?: ToolInput; result?: ToolResultBlock | null; toolStatus?: MessageBlockToolStatus }): Omit<FileItem, 'key'> | null => {
-  const input = item.input;
+const parseFileItem = (item: { name?: string; input?: ToolInput; result?: ToolResultBlock | null; toolStatus?: MessageBlockToolStatus }): Omit<FileItem, 'key'> | null => {
+  const { name = 'read', input } = item;
   if (!input) return null;
 
-  const target = resolveToolTarget(input, 'read');
+  const target = resolveToolTarget(input, name);
   if (!target) return null;
 
-  const lineInfoValue = getToolLineInfo(input, target);
+  const lineInfoValue = getToolLineInfo(normalizeToolInput(name, input) ?? input, target);
   const lineInfo = lineInfoValue.start
     ? (lineInfoValue.end && lineInfoValue.end !== lineInfoValue.start
       ? `L${lineInfoValue.start}-${lineInfoValue.end}`

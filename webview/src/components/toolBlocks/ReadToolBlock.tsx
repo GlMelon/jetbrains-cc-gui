@@ -7,11 +7,13 @@ import { openFile } from '../../utils/bridge';
 import { useResolvedFileLinkTooltip } from '../../hooks/useResolvedFileLinkTooltip';
 import { getFileIcon, getFolderIcon } from '../../utils/fileIcons';
 import { getToolLineInfo, resolveToolTarget } from '../../utils/toolPresentation';
+import { normalizeToolInput } from '../../utils/toolInputNormalization';
 import { isToolLifecycleTerminal } from '../../utils/toolLifecycle';
 import { ToolBlockShell } from './ToolBlockShell';
 import { codiconToIcon } from '../Icons';
 
 interface ReadToolBlockProps {
+  name?: string;
   input?: ToolInput;
   result?: ToolResultBlock | null;
   toolStatus?: MessageBlockToolStatus;
@@ -64,14 +66,15 @@ const PARAM_VALUE_STYLE: React.CSSProperties = {
   flex: 1,
 };
 
-const ReadToolBlock = memo(function ReadToolBlock({ input, result, toolStatus, toolId }: ReadToolBlockProps) {
+const ReadToolBlock = memo(function ReadToolBlock({ name = 'read', input, result, toolStatus, toolId }: ReadToolBlockProps) {
   const [expanded, setExpanded] = useState(false);
   const { t } = useTranslation();
   const isDenied = useIsToolDenied(toolId);
 
   // Resolve target defensively so the tooltip hook below can run
   // unconditionally (rules of hooks), even while input is still streaming in.
-  const target = input ? resolveToolTarget(input, 'read') : undefined;
+  // agy reports its tool arguments in PascalCase; normalize before reading them.
+  const target = input ? resolveToolTarget(input, name) : undefined;
   const filePath = target?.rawPath;
   const isDirectory = target?.isDirectory ?? false;
 
@@ -93,7 +96,7 @@ const ReadToolBlock = memo(function ReadToolBlock({ input, result, toolStatus, t
   const isCompleted = isToolLifecycleTerminal(toolStatus, result) || isDenied;
   const isError = isDenied || (isCompleted && result?.is_error === true);
 
-  const lineInfo = getToolLineInfo(input, target);
+  const lineInfo = getToolLineInfo(normalizeToolInput(name, input) ?? input, target);
   const iconClass = isDirectory ? 'codicon-folder' : 'codicon-file-code';
   const actionText = isDirectory ? t('permission.tools.readDirectory') : t('permission.tools.Read');
 

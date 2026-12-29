@@ -25,4 +25,14 @@ export const statusClassMap: Record<TodoItem['status'], string> = {
   pending: 'status-pending',
   in_progress: 'status-in-progress',
   completed: 'status-completed',
+  skipped: 'status-skipped',
+  failed: 'status-failed',
 };
+
+/**
+ * A plan step the provider will not change again. `failed` and `skipped` are
+ * terminal as well, so the tab progress must count them or a plan that ends in
+ * one of them looks stuck below N/N after the turn settles.
+ */
+export const isSettledTodoStatus = (status: TodoItem['status']): boolean =>
+  status === 'completed' || status === 'failed' || status === 'skipped';

@@ -842,6 +842,19 @@
       animation: drawCheck var(--dur-enter) var(--ease-out) forwards;
     }
   }
+
+  // agy plans also report terminal failed/skipped steps.
+  &.status-skipped {
+    background: transparent;
+    border: 1.5px solid var(--border-primary);
+    color: var(--text-secondary);
+  }
+
+  &.status-failed {
+    background: var(--error-bg, rgba(244, 84, 84, .12));
+    border: 1.5px solid var(--color-error, #f45454);
+    color: var(--color-error, #f45454);
+  }
 }
 
 .status-panel-todo-body {

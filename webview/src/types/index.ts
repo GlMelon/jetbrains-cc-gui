@@ -224,7 +224,8 @@ export interface ClaudeMessage {
 export interface TodoItem {
   id?: string;
   content: string;
-  status: 'pending' | 'in_progress' | 'completed';
+  /** agy plans also report terminal failed/skipped steps. */
+  status: 'pending' | 'in_progress' | 'completed' | 'failed' | 'skipped';
   /** IDs of tasks that block this task (numeric string format from TaskCreate/TaskUpdate, e.g., "1", "2") */
   blockedBy?: string[];
 }
