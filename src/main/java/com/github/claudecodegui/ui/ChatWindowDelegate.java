@@ -424,6 +424,8 @@ nodeService.setSessionId(sessionId);
         typedHandlers.add(new SetAvatarConfigActionHandler(avatarConfigService));
         typedHandlers.add(new UploadCustomAvatarActionHandler(avatarConfigService));
         typedHandlers.add(new GetCodexSubscriptionQuotaActionHandler());
+        // Antigravity 账号额度快照(provider 菜单悬停 + context bar 额度池用量)
+        typedHandlers.add(new com.github.claudecodegui.handler.provider.gemini.GetGeminiPlanUsageActionHandler());
         // 模型拉取 RPC(第三方/代理预设:baseUrl+key → 动态拉取真实模型列表)
         typedHandlers.add(new FetchProviderModelsActionHandler());
         // CLI provider 动态模型目录(kimi/grok/pi/omp/dsh/codex → window.setCliModels)

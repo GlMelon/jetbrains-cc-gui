@@ -227,6 +227,7 @@ public enum DownstreamEvent implements ProtocolValue {
 
     // ── Codex ──
     CODEX_SUBSCRIPTION_QUOTA("codex.subscription_quota"),
+    GEMINI_PLAN_USAGE("gemini.plan_usage"),
     ;
 
     private final String value;
