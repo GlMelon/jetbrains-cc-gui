@@ -2,6 +2,8 @@ import React, { useRef, useState, useEffect, useCallback, memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getFileIcon } from '../../utils/fileIcons';
 import { useClaudePlanUsage } from '../../hooks/useClaudePlanUsage';
+import { useCodexPlanUsageIndicator } from '../../hooks/useCodexPlanUsage';
+import { useGeminiPlanUsageIndicator } from '../../hooks/useGeminiPlanUsage';
 import { PlanUsageIndicator } from './PlanUsageIndicator';
 import { TokenIndicator } from './TokenIndicator';
 import type { SelectedAgent } from './types';
@@ -74,6 +76,8 @@ export const ContextBar: React.FC<ContextBarProps> = memo(({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const isClaude = currentProvider === 'claude';
   const claudePlanUsage = useClaudePlanUsage(currentProvider);
+  const codexPlanUsage = useCodexPlanUsageIndicator(currentProvider);
+  const geminiPlanUsage = useGeminiPlanUsageIndicator(currentProvider, selectedModel);
   const popoverRef = useRef<HTMLDivElement>(null);
   const [showEnablePopover, setShowEnablePopover] = useState(false);
 
@@ -283,6 +287,22 @@ export const ContextBar: React.FC<ContextBarProps> = memo(({
           <PlanUsageIndicator
             snapshot={claudePlanUsage.snapshot}
             status={claudePlanUsage.status}
+          />
+        )}
+
+        {/* Codex subscription quota in the context bar; the plan tier rides the shared tooltip */}
+        {currentProvider === 'codex' && (
+          <PlanUsageIndicator
+            snapshot={codexPlanUsage.snapshot}
+            status={codexPlanUsage.status}
+          />
+        )}
+
+        {/* Antigravity account quota: the selected model's billing family only */}
+        {currentProvider === 'gemini' && (
+          <PlanUsageIndicator
+            snapshot={geminiPlanUsage.snapshot}
+            status={geminiPlanUsage.status}
           />
         )}
 
