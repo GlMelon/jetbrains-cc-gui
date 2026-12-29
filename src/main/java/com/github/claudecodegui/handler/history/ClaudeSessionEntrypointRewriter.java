@@ -20,6 +20,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
+import java.nio.file.attribute.PosixFileAttributeView;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Supplier;
@@ -105,8 +106,10 @@ public final class ClaudeSessionEntrypointRewriter {
 
             Path sessionDir = sessionFile.getParent();
             backupFile = Files.createTempFile(sessionDir, sessionId + ".jsonl.backup.", ".tmp");
+            copyPosixPermissions(sessionFile, backupFile);
             copyLockedFile(fileChannel, backupFile);
             tempFile = Files.createTempFile(sessionDir, sessionId + ".jsonl.rewrite.", ".tmp");
+            copyPosixPermissions(sessionFile, tempFile);
 
             RewriteSummary summary = this.rewriteFile(
                     fileChannel,
@@ -246,6 +249,23 @@ public final class ClaudeSessionEntrypointRewriter {
             }
         }
         source.position(0);
+    }
+
+    /**
+     * Give a file that will hold session content, or replace the session, the session's own
+     * permissions. A temporary file's default is not the same everywhere: IJent on WSL paths
+     * creates it readable by other users. Does nothing where there are no POSIX permissions.
+     *
+     * @param source the session file.
+     * @param target the temporary file, still empty.
+     * @throws IOException if the permissions cannot be read or applied.
+     */
+    private static void copyPosixPermissions(Path source, Path target) throws IOException {
+        PosixFileAttributeView sourceView = Files.getFileAttributeView(source, PosixFileAttributeView.class);
+        PosixFileAttributeView targetView = Files.getFileAttributeView(target, PosixFileAttributeView.class);
+        if (sourceView != null && targetView != null) {
+            targetView.setPermissions(sourceView.readAttributes().permissions());
+        }
     }
 
     private static void restoreBackup(Path backupFile, Path sessionFile) {

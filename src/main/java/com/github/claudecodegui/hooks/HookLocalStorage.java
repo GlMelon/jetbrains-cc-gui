@@ -1,5 +1,7 @@
 package com.github.claudecodegui.hooks;
 
+import com.github.claudecodegui.util.MarkerFileLock;
+
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -23,7 +25,32 @@ final class HookLocalStorage {
 
     private static final Map<Path, Semaphore> LOCAL_LOCKS = new ConcurrentHashMap<>();
 
+    private static final ChannelOpener DEFAULT_OPENER = file -> java.nio.channels.FileChannel.open(file,
+            java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS);
+    private static volatile ChannelOpener channelOpener = DEFAULT_OPENER;
+    private static volatile FileLockAttempt lockAttempt = java.nio.channels.FileChannel::tryLock;
+
+    @FunctionalInterface
+    interface ChannelOpener {
+        java.nio.channels.FileChannel open(Path file) throws IOException;
+    }
+
+    @FunctionalInterface
+    interface FileLockAttempt {
+        java.nio.channels.FileLock tryLock(java.nio.channels.FileChannel channel) throws IOException;
+    }
+
     private HookLocalStorage() {
+    }
+
+    @org.jetbrains.annotations.TestOnly
+    static void setChannelOpener(ChannelOpener opener) {
+        channelOpener = opener != null ? opener : DEFAULT_OPENER;
+    }
+
+    @org.jetbrains.annotations.TestOnly
+    static void setLockAttempt(FileLockAttempt attempt) {
+        lockAttempt = attempt != null ? attempt : java.nio.channels.FileChannel::tryLock;
     }
 
     static Path directory(Path userHome, String kind, Path source) {
@@ -91,19 +118,42 @@ final class HookLocalStorage {
         java.nio.channels.FileLock lock = null;
         boolean retained = false;
         try {
-            channel = java.nio.channels.FileChannel.open(file, java.nio.file.StandardOpenOption.CREATE,
-                    java.nio.file.StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS);
             try {
-                lock = channel.tryLock();
+                channel = channelOpener.open(file);
+                lock = lockAttempt.tryLock(channel);
             } catch (java.nio.channels.OverlappingFileLockException error) {
                 return null;
+            } catch (UnsupportedOperationException | kotlin.NotImplementedError unsupported) {
+                // JetBrains 的 IJent 文件系统(WSL 路径)对这里的 open(WRITE + NOFOLLOW_LINKS)
+                // 与 tryLock 均未实现,退化为 marker 文件锁。
+                MarkerFileLock marker = MarkerFileLock.acquire(file, 0);
+                if (marker == null) {
+                    return null;
+                }
+                retained = true;
+                java.nio.channels.FileChannel unlocked = channel;
+                return new SourceLock(() -> {
+                    try (marker) {
+                        if (unlocked != null) {
+                            unlocked.close();
+                        }
+                    }
+                }, local);
             }
             if (lock == null) {
                 return null;
             }
             restrictFile(file);
             retained = true;
-            return new SourceLock(channel, lock, local);
+            java.nio.channels.FileChannel lockedChannel = channel;
+            java.nio.channels.FileLock heldLock = lock;
+            return new SourceLock(() -> {
+                try {
+                    heldLock.release();
+                } finally {
+                    lockedChannel.close();
+                }
+            }, local);
         } finally {
             if (!retained) {
                 try {
@@ -123,15 +173,18 @@ final class HookLocalStorage {
         }
     }
 
+    @FunctionalInterface
+    private interface Release {
+        void run() throws IOException;
+    }
+
     static final class SourceLock implements AutoCloseable {
-        private final java.nio.channels.FileChannel channel;
-        private final java.nio.channels.FileLock lock;
+        private final Release release;
         private final Semaphore local;
         private final java.util.concurrent.atomic.AtomicBoolean closed = new java.util.concurrent.atomic.AtomicBoolean();
 
-        private SourceLock(java.nio.channels.FileChannel channel, java.nio.channels.FileLock lock, Semaphore local) {
-            this.channel = channel;
-            this.lock = lock;
+        private SourceLock(Release release, Semaphore local) {
+            this.release = release;
             this.local = local;
         }
 
@@ -139,13 +192,9 @@ final class HookLocalStorage {
         public void close() throws IOException {
             if (closed.compareAndSet(false, true)) {
                 try {
-                    lock.release();
+                    release.run();
                 } finally {
-                    try {
-                        channel.close();
-                    } finally {
-                        local.release();
-                    }
+                    local.release();
                 }
             }
         }
