@@ -62,12 +62,6 @@ public final class CliConstants {
     public static final String CLI_CONTROL_SUBTYPE_CANCEL_ASYNC_MESSAGE = "cancel_async_message";
     /** steer 结算:cancel_async_message 往返上限(result 收尾路径,须有界)。 */
     public static final long CLI_STEER_CANCEL_TIMEOUT_MS = 1_000L;
-    /** steer 结算:未收到任何结算信号时的兜底时长轮后宽限窗。 */
-    public static final long CLI_STEER_SETTLE_WINDOW_MS = 2_000L;
-    /** steer 折叠帧判定:CLI 消费排队消息后在流中落 queued_command 附件。 */
-    public static final String STEER_FOLD_ATTACHMENT_TYPE = "queued_command";
-    /** steer 折叠帧判定:附件内锚定注入 uuid 的字段名(严禁按 prompt 文本匹配)。 */
-    public static final String STEER_FOLD_SOURCE_UUID_KEY = "source_uuid";
 
     // ── 长驻路径决策日志 reason 值(path/fallbackReason 字段) ──
 
@@ -188,7 +182,6 @@ public final class CliConstants {
     public static final String CODEX_FIELD_ARGUMENTS = "arguments";
     public static final String CODEX_FIELD_TODOS = "todos";
     public static final String CODEX_FIELD_TASKS = "tasks";
-    public static final String CODEX_FIELD_CALL_ID = "call_id";
 
     // ── Codex CLI item.status 值（失败状态） ──────────────────────────────────
 
@@ -235,7 +228,6 @@ public final class CliConstants {
     public static final String CODEX_APPSERVER_METHOD_TURN_STEER = "turn/steer";
 
     // server → client 通知方法
-    public static final String CODEX_APPSERVER_NOTIFY_THREAD_STARTED = "thread/started";
     public static final String CODEX_APPSERVER_NOTIFY_TURN_STARTED = "turn/started";
     public static final String CODEX_APPSERVER_NOTIFY_TURN_COMPLETED = "turn/completed";
     public static final String CODEX_APPSERVER_NOTIFY_ITEM_STARTED = "item/started";
@@ -265,14 +257,12 @@ public final class CliConstants {
     public static final String CODEX_APPSERVER_ITEM_WEB_SEARCH = "webSearch";
 
     // turn.status 值(turn/completed 携带)
-    public static final String CODEX_APPSERVER_TURN_STATUS_COMPLETED = "completed";
     public static final String CODEX_APPSERVER_TURN_STATUS_INTERRUPTED = "interrupted";
     public static final String CODEX_APPSERVER_TURN_STATUS_FAILED = "failed";
 
 
     // ── Codex 历史回放消息 type 值（HistoryMessageInjector 解析） ──────────────
 
-    public static final String CODEX_MSG_SESSION_META = "session_meta";
     public static final String CODEX_MSG_PROVIDER_ERROR = "provider_error";
 
     // ── Codex response payload 扩展 type 值 ───────────────────────────────────
@@ -376,8 +366,6 @@ public final class CliConstants {
     public static final String OPENCODE_ARG_MODEL = "-m";
     /** -s/--session：续接指定 session id。 */
     public static final String OPENCODE_ARG_SESSION = "-s";
-    /** -c/--continue：续接上一会话。 */
-    public static final String OPENCODE_ARG_CONTINUE = "-c";
     /** -f/--file：附件（数组，可多次）。 */
     public static final String OPENCODE_ARG_FILE = "-f";
     /** --variant：provider 特定推理级别（minimal/high/max）。 */
@@ -386,10 +374,6 @@ public final class CliConstants {
     public static final String OPENCODE_ARG_THINKING = "--thinking";
     /** --dir：运行目录。 */
     public static final String OPENCODE_ARG_DIR = "--dir";
-    /** --agent：使用的 agent。 */
-    public static final String OPENCODE_ARG_AGENT = "--agent";
-    /** --attach：连接运行中的 opencode serve（避免 MCP 冷启动）。 */
-    public static final String OPENCODE_ARG_ATTACH = "--attach";
     /** --auto:自动批准未被 opencode permission 配置显式拒绝(deny)的权限请求(对应 bypass/yolo)。
      *  opencode 官方 bypass 等价物,见 https://opencode.ai/docs/permissions/ 。
      *  注:opencode 无 --dangerously-skip-permissions(那是 Claude/Codex 的 flag,opencode 不识别),
@@ -413,11 +397,6 @@ public final class CliConstants {
     public static final long OPENCODE_SERVE_SSE_WATCHDOG_INTERVAL_MS = 30_000L;
     /** npm 全局结构下 opencode 的包目录名(one-shot resolver 与 serve manager 共用,禁重复定义)。 */
     public static final String OPENCODE_NPM_DIR = "opencode-ai";
-
-    // ── OpenCode 环境变量 ───────────────────────────────────────────────────────
-
-    /** opencode 权限配置（内联 JSON），映射本项目 permissionMode。 */
-    public static final String ENV_OPENCODE_PERMISSION = "OPENCODE_PERMISSION";
 
     // ── Grok CLI 参数（headless 模式,对齐 docs.x.ai/build/cli/headless-scripting） ──
     // 真实命令：grok -p <prompt> --output-format streaming-json --always-approve
@@ -550,10 +529,6 @@ public final class CliConstants {
     public static final String ENV_CODEX_SANDBOX = "CODEX_SANDBOX";
     public static final String ENV_CODEX_SANDBOX_MODE = "CODEX_SANDBOX_MODE";
     public static final String ENV_CODEX_SANDBOX_NETWORK_DISABLED = "CODEX_SANDBOX_NETWORK_DISABLED";
-    public static final String ENV_CODEX_USE_STDIN = "CODEX_USE_STDIN";
-    public static final String ENV_CODEX_APPROVAL_POLICY = "CODEX_APPROVAL_POLICY";
-    public static final String ENV_CODEX_CI = "CODEX_CI";
-    public static final String ENV_CLAUDE_USE_STDIN = "CLAUDE_USE_STDIN";
     public static final String ENV_OPENCODE_USE_STDIN = "OPENCODE_USE_STDIN";
     /** Gemini(Antigravity agy)空闲收割静默窗口(分钟),每回合经 extraEnv 注入 channel。 */
     public static final String ENV_GEMINI_IDLE_REAP_MINUTES = "GEMINI_IDLE_REAP_MINUTES";
@@ -585,7 +560,6 @@ public final class CliConstants {
     /** Claude CLI 进程身份标识，影响 session 文件 entrypoint 字段。 */
     public static final String ENV_CLAUDE_CODE_ENTRYPOINT = "CLAUDE_CODE_ENTRYPOINT";
     /** entrypoint 值：CLI 模式（由插件启动的 claude -p 子进程）。 */
-    public static final String ENV_CLAUDE_ENTRYPOINT_CLI = "cli";
     public static final String ENV_IDEA_PROJECT_PATH = "IDEA_PROJECT_PATH";
     public static final String ENV_PROJECT_PATH = "PROJECT_PATH";
 

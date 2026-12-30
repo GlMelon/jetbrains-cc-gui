@@ -182,11 +182,6 @@ public final class OpenCodeConfigReader {
             contextWindow = limit.get("context").getAsInt();
         }
 
-        // 获取 output token 限制（目前未使用，但保留用于将来）
-        // int outputLimit = limit != null && limit.has("output")
-        //         ? limit.get("output").getAsInt()
-        //         : 0;
-
         // 构建描述
         String description = "只读 · 来自 ~/.config/opencode/opencode.json (" + providerDisplayName + ")";
 

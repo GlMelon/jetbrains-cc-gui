@@ -65,11 +65,6 @@ public class SettingsHandlerTypedWiringTest {
     /**
      * The wired dispatcher must: (a) construct without a duplicate-action exception — proving the
      * typed handlers do not collide; (b) miss unknown actions.
-     *
-     * <p>The legacy SettingsHandler string-dispatch (SUPPORTED_TYPES + 49-case switch) and the
-     * BaseMessageHandler / LegacyMessageHandlerAdapter framework have both been retired. Actions
-     * are now served exclusively by dedicated typed handlers; typed-handler dispatch behaviour is
-     * covered by ModelRegistryActionHandlerTest / AppearanceConfigActionHandlerTest.
      */
     @Test
     public void wiredDispatcherConstructsWithoutDuplicatesAndMissesUnknown() {

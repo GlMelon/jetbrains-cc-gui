@@ -326,42 +326,6 @@ public class PathUtils {
         return path;
     }
 
-    // ==================== Temporary Directory Detection ====================
-
-    /**
-     * Get all possible temporary directory paths.
-     *
-     * @return list of temporary directory paths
-     */
-    public static List<String> getTempPaths() {
-        Set<String> paths = new HashSet<>();
-
-        // Primary temp directory from PlatformUtils (handles TEMP/TMP/TMPDIR/java.io.tmpdir)
-        String primaryTemp = PlatformUtils.getTempDirectory();
-        if (!primaryTemp.isEmpty()) {
-            paths.add(normalizeToUnix(primaryTemp).toLowerCase());
-        }
-
-        // java.io.tmpdir as additional fallback
-        String javaTmpDir = System.getProperty("java.io.tmpdir");
-        if (javaTmpDir != null && !javaTmpDir.isEmpty()) {
-            paths.add(normalizeToUnix(javaTmpDir).toLowerCase());
-        }
-
-        if (PlatformUtils.isWindows()) {
-            String localAppData = PlatformUtils.getEnvIgnoreCase("LOCALAPPDATA");
-            if (localAppData != null && !localAppData.isEmpty()) {
-                paths.add(normalizeToUnix(localAppData + "\\Temp").toLowerCase());
-            }
-        } else {
-            paths.add("/tmp");
-            paths.add("/var/tmp");
-            paths.add("/private/tmp"); // macOS
-        }
-
-        return new ArrayList<>(paths);
-    }
-
     /**
      * Get the parent directory of a path.
      *

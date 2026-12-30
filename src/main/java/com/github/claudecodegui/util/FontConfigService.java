@@ -327,23 +327,6 @@ public class FontConfigService {
     }
 
     /**
-     * Get the editor line spacing.
-     *
-     * @return the line spacing
-     */
-    public static float getEditorLineSpacing() {
-        try {
-            EditorColorsScheme scheme = EditorColorsManager.getInstance().getGlobalScheme();
-            if (scheme != null) {
-                return scheme.getLineSpacing();
-            }
-        } catch (Exception e) {
-            LOG.error("[FontConfig] Failed to get line spacing: " + e.getMessage());
-        }
-        return 1.2f;
-    }
-
-    /**
      * Convert an IDE-reported font size to logical (CSS) pixels.
      * In the IDE-managed HiDPI mode (e.g. Linux with JRE HiDPI scaling disabled) font
      * sizes are expressed in dpi-dependent points and Swing renders them unscaled, while

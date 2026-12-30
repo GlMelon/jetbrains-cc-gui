@@ -163,8 +163,6 @@ public final class CommonConstants {
     public static final String MSG_TYPE_THINKING = "thinking";
     /** 文本内容消息类型（非流式完整文本块） */
     public static final String MSG_TYPE_TEXT = "text";
-    /** 图片内容消息类型 */
-    public static final String MSG_TYPE_IMAGE = "image";
     /** 系统消息类型(前端会话消息:系统提示/通知,与 ClaudeSession.Message.Type.SYSTEM 对齐) */
     public static final String MSG_TYPE_SYSTEM = "system";
     /** 通用工具消息类型 */
@@ -335,27 +333,6 @@ public final class CommonConstants {
     /** 命令参数标签 */
     public static final String TAG_COMMAND_ARGS = "<command-args>";
 
-    // ===== JavaScript 函数名 =====
-    // 后端调用前端 WebView 中的 JavaScript 函数名
-
-    /** 权限模式变更通知 */
-    public static final String JS_ON_MODE_RECEIVED = "window.onModeReceived";
-    /** 模型确认通知 */
-    public static final String JS_ON_MODEL_CONFIRMED = "window.onModelConfirmed";
-    /** 显示错误信息 */
-    public static final String JS_SHOW_ERROR = "window.showError";
-    /** 后端通知频道 */
-    public static final String JS_BACKEND_NOTIFICATION = "backend_notification";
-    /** 添加错误消息到聊天 */
-    public static final String JS_ADD_ERROR_MESSAGE = "addErrorMessage";
-
-    // ===== JavaScript 布尔值 =====
-
-    /** JavaScript 布尔值：真 */
-    public static final String JS_TRUE = "true";
-    /** JavaScript 布尔值：假 */
-    public static final String JS_FALSE = "false";
-
     // ===== 终端协议 =====
 
     /** 终端选区协议前缀，用于标识来自终端的上下文内容 */
@@ -396,18 +373,6 @@ public final class CommonConstants {
     /** 环境变量：API key helper 脚本 */
     public static final String ENV_ANTHROPIC_API_KEY_HELPER = "ANTHROPIC_API_KEY_HELPER";
 
-    // ===== 代理环境变量名 =====
-    // HTTP/HTTPS 代理配置
-
-    /** 环境变量：HTTP 代理地址 */
-    public static final String ENV_HTTP_PROXY = "HTTP_PROXY";
-    /** 环境变量：HTTPS 代理地址 */
-    public static final String ENV_HTTPS_PROXY = "HTTPS_PROXY";
-    /** 环境变量：通用代理地址 */
-    public static final String ENV_ALL_PROXY = "ALL_PROXY";
-    /** 环境变量：不使用代理的地址列表 */
-    public static final String ENV_NO_PROXY = "NO_PROXY";
-
     // ===== Windows 主目录环境变量 =====
 
     /** 环境变量：Windows 主目录驱动器（如 C:） */
@@ -428,10 +393,6 @@ public final class CommonConstants {
     // ===== 配置文件名 =====
     // CLI 工具的配置文件和目录名
 
-    /** Claude CLI 配置目录名 */
-    public static final String DIR_CLAUDE = ".claude";
-    /** Claude CLI 设置文件名 */
-    public static final String FILE_SETTINGS_JSON = "settings.json";
     /** Codex CLI 配置目录名 */
     public static final String DIR_CODEX = ".codex";
     /** Codex CLI 认证文件名 */
@@ -500,18 +461,4 @@ public final class CommonConstants {
     public static final String MCP_STATUS_PENDING = "pending";
     /** MCP 服务器连接状态：已禁用 */
     public static final String MCP_STATUS_DISABLED = "disabled";
-
-    // ===== 前端请求动作类型（前端→后端 message type） =====
-    // 前端通过 JSON message 的 type 字段标识请求的动作，由对应 Handler 路由处理。
-
-    public static final String REQUEST_TYPE_PERMISSION_DECISION = "permission_decision";
-    public static final String REQUEST_TYPE_ASK_USER_QUESTION_RESPONSE = "ask_user_question_response";
-    public static final String REQUEST_TYPE_PLAN_APPROVAL_RESPONSE = "plan_approval_response";
-    public static final String REQUEST_TYPE_REWIND_FILES = "rewind_files";
-    public static final String REQUEST_TYPE_UNDO_FILE_CHANGES = "undo_file_changes";
-    public static final String REQUEST_TYPE_UNDO_ALL_FILE_CHANGES = "undo_all_file_changes";
-    public static final String REQUEST_TYPE_SAVE_MARKDOWN = "save_markdown";
-    public static final String REQUEST_TYPE_SAVE_JSON = "save_json";
-    public static final String REQUEST_TYPE_CREATE_NEW_TAB = "create_new_tab";
-    public static final String REQUEST_TYPE_ENHANCE_PROMPT = "enhance_prompt";
 }

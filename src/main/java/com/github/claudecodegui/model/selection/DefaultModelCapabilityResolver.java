@@ -9,7 +9,7 @@ import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public class DefaultModelCapabilityResolver implements ModelCapabilityResolver {
+public class DefaultModelCapabilityResolver {
     // 默认 / 1M 上下文窗口阈值的 SSOT 已上移至 CommonConstants（全局共享，消除散落硬编码）。
     private static final Pattern CAPACITY_SUFFIX = Pattern.compile("\\s*\\[([0-9.]+)([kKmM])\\]\\s*$");
 
@@ -19,7 +19,6 @@ public class DefaultModelCapabilityResolver implements ModelCapabilityResolver {
         this.registry = registry == null ? ModelRegistryConfig.getDefault() : registry;
     }
 
-    @Override
     public ModelSelectionResult resolve(ModelSelectionRequest request) {
         String provider = normalizeProvider(request.provider());
         String selectedModel = ModelRegistryConfig.stripCapacitySuffix(request.selectedModel());

@@ -110,16 +110,6 @@ public class IgnoreRuleMatcher {
     }
 
     /**
-     * Load rules from string content.
-     */
-    public void loadRulesFromContent(String content) {
-        List<IgnoreRule> rules = IgnoreRuleParser.parseContent(content);
-        for (IgnoreRule rule : rules) {
-            compiledRules.add(new CompiledRule(rule));
-        }
-    }
-
-    /**
      * Determine whether a path should be ignored.
      */
     public boolean isIgnored(String path, boolean isDirectory) {

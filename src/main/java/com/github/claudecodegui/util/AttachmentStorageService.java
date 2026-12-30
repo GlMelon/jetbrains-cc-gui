@@ -175,17 +175,6 @@ public final class AttachmentStorageService {
         }
     }
 
-    public List<AttachmentRecord> loadSessionRecords(String provider, String sessionId) {
-        try {
-            ensureDirectories();
-            JsonObject root = readIndex(indexPath(provider, sessionId));
-            return parseRecords(root);
-        } catch (Exception e) {
-            LOG.warn("[AttachmentStorage] Failed to load session attachment index: " + e.getMessage(), e);
-            return List.of();
-        }
-    }
-
     public void deleteSessionRecords(String provider, String sessionId) {
         try {
             ensureDirectories();

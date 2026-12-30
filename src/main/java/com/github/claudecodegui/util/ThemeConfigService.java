@@ -110,15 +110,6 @@ public class ThemeConfigService implements Disposable {
     }
 
     /**
-     * Get the theme configuration as a JSON string.
-     *
-     * @see #getIdeThemeConfigJsonInternal()
-     */
-    public static String getIdeThemeConfigJson() {
-        return getInstance().getIdeThemeConfigJsonInternal();
-    }
-
-    /**
      * Get the Swing background color corresponding to the current IDE theme.
      *
      * @see #getBackgroundColorInternal()
@@ -126,6 +117,7 @@ public class ThemeConfigService implements Disposable {
     public static Color getBackgroundColor() {
         return getInstance().getBackgroundColorInternal();
     }
+
 
     /**
      * Get the hex color value corresponding to the current IDE theme.
@@ -249,22 +241,6 @@ public class ThemeConfigService implements Disposable {
         }
 
         return config;
-    }
-
-    /**
-     * Get the theme configuration as a JSON string.
-     * Also updates the cached theme state to ensure accurate subsequent change detection.
-     *
-     * @return the theme configuration as a JSON string
-     */
-    private String getIdeThemeConfigJsonInternal() {
-        JsonObject config = getIdeThemeConfigInternal();
-
-        // Update cache to ensure accurate subsequent change detection
-        // After initial load, only actual changes will trigger notifications
-        lastKnownIsDark = config.get("isDark").getAsBoolean();
-
-        return GsonHolder.GSON.toJson(config);
     }
 
     /**

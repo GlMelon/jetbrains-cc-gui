@@ -110,22 +110,6 @@ public class SystemNotificationService {
     }
 
     /**
-     * Show the AskUserQuestion reminder toast. Gated by the
-     * {@code askUserQuestionNotificationEnabled} setting (opt-in, default false).
-     * Reuses the same notification channel as the task-completion notification so
-     * the visual effect matches it exactly.
-     *
-     * @param source the chat tab that is waiting for an answer, or {@code null}
-     */
-    public void showAskUserQuestionReminderToast(@NotNull Project project, @Nullable NotificationSource source) {
-        showVisualNotificationToast(project,
-            ClaudeCodeGuiBundle.message("notifier.askUserQuestion.title"),
-            ClaudeCodeGuiBundle.message("notifier.askUserQuestion.message"),
-            source,
-            isAskUserQuestionEnabled());
-    }
-
-    /**
      * Core toast renderer. The {@code enabled} flag is resolved by the caller against
      * the appropriate setting so a single notification feature's opt-in gate cannot
      * accidentally drive another feature's toast.
@@ -157,15 +141,6 @@ public class SystemNotificationService {
             return new CodemossSettingsService().getTaskCompletionNotificationEnabled();
         } catch (Exception e) {
             LOG.debug("[SystemNotification] Failed to read task completion flag, defaulting to false: " + e.getMessage());
-            return false;
-        }
-    }
-
-    private boolean isAskUserQuestionEnabled() {
-        try {
-            return new CodemossSettingsService().getAskUserQuestionNotificationEnabled();
-        } catch (Exception e) {
-            LOG.debug("[SystemNotification] Failed to read ask user question flag, defaulting to false: " + e.getMessage());
             return false;
         }
     }

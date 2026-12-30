@@ -166,28 +166,4 @@ public class IgnoreRuleParser {
     public static List<IgnoreRule> parse(Path gitignorePath) throws IOException {
         return parse(gitignorePath.toFile());
     }
-
-    /**
-     * Parse rules from string content.
-     */
-    public static List<IgnoreRule> parseContent(String content) {
-        List<IgnoreRule> rules = new ArrayList<>();
-
-        if (content == null || content.isEmpty()) {
-            return rules;
-        }
-
-        for (String line : content.split("\n")) {
-            line = line.trim();
-
-            // Skip empty lines and comments
-            if (line.isEmpty() || line.startsWith("#")) {
-                continue;
-            }
-
-            rules.add(new IgnoreRule(line));
-        }
-
-        return rules;
-    }
 }

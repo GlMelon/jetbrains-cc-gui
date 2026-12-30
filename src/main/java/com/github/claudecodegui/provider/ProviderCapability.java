@@ -12,7 +12,7 @@ package com.github.claudecodegui.provider;
  * <ul>
  *   <li>{@code ProviderCapability}（本枚举）—— Provider 维度的横切能力；</li>
  *   <li>{@code HistoryCapability} —— 历史域内细粒度能力（DELETE/ARCHIVE），历史操作细分的单一真相；</li>
- *   <li>{@code ModelCapabilityResolver} —— 模型级能力（reasoning levels）。</li>
+ *   <li>{@code DefaultModelCapabilityResolver} —— 模型级能力（reasoning levels）。</li>
  * </ul>
  *
  * <p>本枚举的 {@link #HISTORY} 为粗粒度（“支持历史读取”），删除/归档细分继续由

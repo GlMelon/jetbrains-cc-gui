@@ -239,15 +239,6 @@ public class PlatformUtils {
         return null;
     }
 
-    /**
-     * Get the PATH environment variable (handles both "Path" and "PATH" on Windows).
-     *
-     * @return the PATH environment variable value
-     */
-    public static String getPathEnv() {
-        return getEnvIgnoreCase("PATH");
-    }
-
     // ==================== File Operations ====================
 
     /**
@@ -651,15 +642,6 @@ public class PlatformUtils {
     }
 
     // ==================== Helper Methods ====================
-
-    /**
-     * Get the operating system name.
-     *
-     * @return the OS name
-     */
-    public static String getOsName() {
-        return System.getProperty("os.name", "Unknown");
-    }
 
     /**
      * Get the user's home directory, bypassing any JVM-level user.home overrides.
