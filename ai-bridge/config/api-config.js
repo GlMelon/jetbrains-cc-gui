@@ -52,20 +52,6 @@ export function getCliVersion() {
   return process.env.CLAUDE_CLI_VERSION || resolveFallbackCliVersion();
 }
 
-/**
- * Build CLI-style User-Agent header value.
- * Format: claude-cli/{VERSION} ({USER_TYPE}, {ENTRYPOINT})
- *
- * Does NOT include agent-sdk version suffix — we simulate a pure CLI client.
- * @returns {string} User-Agent header value
- */
-export function getCliUserAgent() {
-  const version = getCliVersion();
-  const userType = process.env.USER_TYPE || 'external';
-  const entrypoint = process.env.CLAUDE_CODE_ENTRYPOINT || 'cli';
-  return `claude-cli/${version} (${userType}, ${entrypoint})`;
-}
-
 // Cloud-provider routing switches in settings.json. When any of these is
 // enabled, the user's settings.json — not the plugin — owns inference routing,
 // so the plugin must NOT advertise host-managed provider control (see
@@ -140,40 +126,6 @@ const CLI_ENV_OVERRIDE_VAR_SET = new Set(
  */
 export function isWebviewControlledEnvVar(varName) {
   return WEBVIEW_CONTROLLED_ENV_VAR_SET.has(String(varName ?? '').toUpperCase());
-}
-
-// Security (C): environment variables that can hijack process startup or load arbitrary
-// native/JS code. These must NEVER be accepted from request params / settings.json env,
-// otherwise a malicious project's .claude/settings.json {env:{NODE_OPTIONS:'--require ...'}}
-// would achieve code execution in this bridge process or any child process it spawns.
-// NOTE: PATH is intentionally NOT listed — the bridge's legitimate PATH is supplied by the
-// Java EnvironmentConfigurator, and blanket-rejecting PATH would risk breaking it.
-const DANGEROUS_ENV_VAR_SET = new Set([
-  'NODE_OPTIONS',
-  'NODE_REPL_EXTERNAL_MODULE',
-  'NODE_EXTRA_CA_CERTS',
-  'ELECTRON_RUN_AS_NODE',
-  'LD_PRELOAD',
-  'LD_LIBRARY_PATH',
-  'LD_AUDIT',
-  'DYLD_INSERT_LIBRARIES',
-  'DYLD_LIBRARY_PATH',
-  'DYLD_FRAMEWORK_PATH',
-  'BASH_ENV',
-  'ENV',
-  'PERL5LIB',
-  'PYTHONPATH',
-  'PYTHONSTARTUP',
-  'GIT_SSH_COMMAND',
-  'GIT_EXTERNAL_DIFF',
-]);
-
-/**
- * @param {*} varName
- * @returns {boolean}
- */
-export function isDangerousEnvVar(varName) {
-  return DANGEROUS_ENV_VAR_SET.has(String(varName ?? '').toUpperCase());
 }
 
 /**
@@ -326,7 +278,6 @@ const STARTUP_ENV_VARS = [
 
 const LOCAL_SETTINGS_PROVIDER_ID = '__local_settings_json__';
 const CLI_LOGIN_PROVIDER_ID = '__cli_login__';
-const CODEX_CLI_LOGIN_PROVIDER_ID = '__codex_cli_login__';
 /** @type {Map<string, string>} */
 const injectedStartupEnvVars = new Map();
 
@@ -396,24 +347,6 @@ export function getClaudeRuntimeState() {
 
   if (!hasExplicitCurrent && providerIds.length > 0) {
     return { access: 'managed', currentId: providerIds[0] };
-  }
-
-  return { access: 'inactive', currentId };
-}
-
-export function getCodexRuntimeState() {
-  const config = loadCodemossConfig();
-  const codex = config?.codex && typeof config.codex === 'object' ? config.codex : null;
-  const providers = codex?.providers && typeof codex.providers === 'object' ? codex.providers : {};
-  const hasExplicitCurrent = !!codex && Object.prototype.hasOwnProperty.call(codex, 'current') && codex.current !== null;
-  const currentId = hasExplicitCurrent ? String(codex.current).trim() : '';
-
-  if (currentId === CODEX_CLI_LOGIN_PROVIDER_ID) {
-    return { access: 'cli_login', currentId };
-  }
-
-  if (currentId && Object.prototype.hasOwnProperty.call(providers, currentId)) {
-    return { access: 'managed', currentId };
   }
 
   return { access: 'inactive', currentId };
@@ -633,19 +566,4 @@ export function setupApiKey() {
   debugLog('[DEBUG] Auth type:', authType);
 
   return { apiKey, baseUrl, authType, apiKeySource, baseUrlSource };
-}
-
-/**
- * Detect whether a custom Base URL (non-official Anthropic API) is being used.
- * @param {string} baseUrl - Base URL
- * @returns {boolean} Whether the URL is custom
- */
-export function isCustomBaseUrl(baseUrl) {
-  if (!baseUrl) return false;
-  const officialUrls = [
-    'https://api.anthropic.com',
-    'https://api.anthropic.com/',
-    'api.anthropic.com'
-  ];
-  return !officialUrls.some(url => baseUrl.toLowerCase().includes('api.anthropic.com'));
 }

@@ -56,37 +56,6 @@ export function hasValidMcpResponse(stdout) {
   return stdout.includes('"jsonrpc"') || stdout.includes('"result"');
 }
 
-/**
- * Parse an SSE (Server-Sent Events) response
- * @param {string} text - SSE response text
- * @returns {SseEvent[]} Array of parsed events
- */
-export function parseSSE(text) {
-  const events = [];
-  const lines = text.split('\n');
-  let currentEvent = /** @type {SseEvent} */ ({});
-
-  for (const line of lines) {
-    const trimmedLine = line.trim();
-
-    if (trimmedLine === '') {
-      if (Object.keys(currentEvent).length > 0) {
-        events.push(currentEvent);
-        currentEvent = {};
-      }
-    } else {
-      currentEvent = parseSseLine(trimmedLine, currentEvent);
-    }
-  }
-
-  // Don't forget the last event if there's no trailing newline
-  if (Object.keys(currentEvent).length > 0) {
-    events.push(currentEvent);
-  }
-
-  return events;
-}
-
 const ALLOWED_PROTOCOLS = new Set(['http:', 'https:']);
 
 /**

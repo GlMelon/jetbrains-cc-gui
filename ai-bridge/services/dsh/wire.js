@@ -79,10 +79,6 @@ export function normalizeDialectId(value) {
   return DIALECT_IDS.includes(trimmed) ? trimmed : null;
 }
 
-export function isKnownDialect(id) {
-  return DIALECT_IDS.includes(id);
-}
-
 export function dialectDescriptor(id) {
   const descriptor = DIALECTS[id];
   if (!descriptor) {

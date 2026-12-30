@@ -24,9 +24,6 @@
 import { randomUUID } from 'node:crypto';
 import { DshWebSocket } from './ws-client.js';
 
-/** Endpoint carrying forwarded Cordis events (approvals, questions, session list changes). */
-export const REMOTE_EVENTS_ENDPOINT = '$events';
-
 const RECONNECT_BASE_MS = 500;
 const RECONNECT_MAX_MS = 10_000;
 

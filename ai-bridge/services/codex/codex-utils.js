@@ -190,90 +190,11 @@ export function normalizeCodexPermissionMode(mode) {
   return trimmed;
 }
 
-/** @param {string | null | undefined} mode @returns {boolean} */
-export function isAutoEditPermissionMode(mode) {
-  const normalized = normalizeCodexPermissionMode(mode);
-  return normalized === 'acceptEdits';
-}
-
-/** @param {string | null | undefined} message @returns {boolean} */
-export const isReconnectNotice = (message) =>
-  typeof message === 'string' && /Reconnecting\.\.\./i.test(message);
-
-/** @param {string | null | undefined} message @returns {string} */
-export const extractReconnectStatus = (message) => {
-  if (typeof message !== 'string') return '';
-  const match = message.match(/Reconnecting\.\.\.\s*\d+\/\d+/i);
-  return match ? match[0] : message;
-};
-
-/**
- * @param {(message: object) => void} emitMessage
- * @param {string} message
- * @returns {void}
- */
-export const emitStatusMessage = (emitMessage, message) => {
-  const status = extractReconnectStatus(message);
-  if (!status) return;
-  emitMessage({ type: 'status', message: status });
-};
-
-export const MAX_TOOL_RESULT_CHARS = 20000;
-export const RAW_EVENT_LOG_MAX_CHARS = 12000;
-
-/**
- * Regular expression to match the exact Windows taskkill termination message.
- * A structural fallback handles mojibake variants that can appear when the
- * localized output is decoded with the wrong console encoding.
- */
-export const WINDOWS_TERMINATION_NOISE_RE =
-  /^(?:SUCCESS:\s+The process with PID \d+(?: \(child process of PID \d+\))? has been terminated\.|成功:\s+已终止 PID \d+(?: \(属于 PID \d+ 子进程\))? 的进程。)$/i;
-
-/**
- * Check if a line is ignorable Windows termination noise.
- *
- * Uses a conservative heuristic to avoid filtering legitimate log lines:
- * - First checks against the exact termination message patterns
- * - Then checks for the taskkill-shaped mojibake variants seen on Windows
- *
- * @param {string} line - The line to check
- * @returns {boolean} True if the line should be ignored
- */
-export function isIgnorableWindowsTerminationNoiseLine(line) {
-  if (typeof line !== 'string') return false;
-  const trimmed = line.trim();
-  if (!trimmed) return false;
-
-  // Check against known termination message patterns first
-  if (WINDOWS_TERMINATION_NOISE_RE.test(trimmed)) {
-    return true;
-  }
-
-  // Don't filter JSON lines
-  if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
-    return false;
-  }
-
-  // Check for taskkill-shaped mojibake variants to reduce false positives.
-  const pidMatches = trimmed.match(/\bPID \d+\b/g) || [];
-  if (pidMatches.length < 2) {
-    return false;
-  }
-  if (!/\([^()]*\bPID \d+\b[^()]*\)/.test(trimmed)) {
-    return false;
-  }
-
-  return /[�锟\uFFFD]|success|terminated|成功|已终止|进程|子进程/i.test(trimmed);
-}
-
 // AGENTS.md max read size in bytes (32KB, consistent with Codex CLI)
 export const MAX_AGENTS_MD_BYTES = 32 * 1024;
 
 // AGENTS.md filename search order
 export const AGENTS_FILE_NAMES = ['AGENTS.override.md', 'AGENTS.md', 'CLAUDE.md'];
-export const SESSION_PATCH_SCAN_MAX_LINES = 2000;
-export const SESSION_PATCH_SCAN_MAX_FILES = 5000;
-export const SESSION_CONTEXT_SCAN_MAX_LINES = 1200;
 
 /**
  * Build error response with helpful diagnostics

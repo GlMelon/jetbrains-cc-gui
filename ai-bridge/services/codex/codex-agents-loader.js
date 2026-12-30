@@ -1,65 +1,13 @@
 // @ts-check
 /**
- * AGENTS.md discovery and session file management for Codex.
- * Collects agent instructions from project directories and finds session files.
+ * AGENTS.md discovery for Codex.
+ * Collects agent instructions from project directories.
  */
 
-import { existsSync, readFileSync, readdirSync, statSync } from 'fs';
+import { existsSync, readFileSync, statSync } from 'fs';
 import { join, dirname } from 'path';
 import { getRealHomeDir } from '../../utils/path-utils.js';
-import { MAX_AGENTS_MD_BYTES, AGENTS_FILE_NAMES, SESSION_PATCH_SCAN_MAX_FILES, logWarn, logInfo, logDebug } from './codex-utils.js';
-
-function getCodexSessionsRoot() {
-  return process.env.CODEX_SESSIONS_DIR && process.env.CODEX_SESSIONS_DIR.trim()
-    ? process.env.CODEX_SESSIONS_DIR.trim()
-    : join(getRealHomeDir(), '.codex', 'sessions');
-}
-
-/**
- * Finds a session file containing the threadId under ~/.codex/sessions.
- * @param {string} threadId - Thread id to search for
- * @returns {string | null} Matching session file path, or null
- */
-export function findSessionFileByThreadId(threadId) {
-  if (!threadId || typeof threadId !== 'string') {
-    return null;
-  }
-
-  const sessionsRoot = getCodexSessionsRoot();
-  if (!existsSync(sessionsRoot)) {
-    return null;
-  }
-
-  const stack = [sessionsRoot];
-  let visited = 0;
-
-  while (stack.length > 0 && visited < SESSION_PATCH_SCAN_MAX_FILES) {
-    const current = stack.pop();
-    if (!current) continue;
-    visited += 1;
-
-    let entries = [];
-    try {
-      entries = readdirSync(current, { withFileTypes: true });
-    } catch {
-      continue;
-    }
-
-    for (const entry of entries) {
-      const fullPath = join(current, entry.name);
-      if (entry.isDirectory()) {
-        stack.push(fullPath);
-        continue;
-      }
-      if (!entry.isFile()) continue;
-      if (entry.name.endsWith('.jsonl') && entry.name.includes(threadId)) {
-        return fullPath;
-      }
-    }
-  }
-
-  return null;
-}
+import { MAX_AGENTS_MD_BYTES, AGENTS_FILE_NAMES, logWarn, logInfo, logDebug } from './codex-utils.js';
 
 /**
  * Find the Git repository root directory.

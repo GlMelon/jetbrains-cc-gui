@@ -421,17 +421,6 @@ export function buildCliSpawnEnv(bin, home = homedir(), baseEnv = process.env) {
   return env;
 }
 
-export function resolveGrokCliPath() {
-  return resolveCliPath({
-    binaryName: 'grok',
-    envKeys: ['GROK_BIN', 'GROK_PATH', 'GROK_CLI_PATH'],
-    homeCandidates: [
-      '{home}/.grok/bin/{bin}',
-      '{home}/.local/bin/{bin}',
-    ],
-  });
-}
-
 /**
  * Node version-manager global bin dirs. IDEs launched from Finder/launchd get
  * a sparse PATH, so npm CLIs installed under nvm/fnm/mise/asdf version dirs are
@@ -541,21 +530,6 @@ export function commonCliBinDirs(home = homedir()) {
   return dirs;
 }
 
-export function resolveKimiCliPath() {
-  return resolveCliPath({
-    binaryName: 'kimi',
-    envKeys: ['KIMI_BIN', 'KIMI_PATH', 'KIMI_CLI_PATH', 'KIMI_CODE_BIN'],
-    homeCandidates: [
-      // Official kimi-code install location (current)
-      '{home}/.kimi-code/bin/{bin}',
-      '{home}/.local/bin/{bin}',
-      // Legacy install paths
-      '{home}/.kimi/bin/{bin}',
-      '{home}/.moonshot/bin/{bin}',
-    ],
-  });
-}
-
 export function resolveOpenCodeCliPath() {
   return resolveCliPath({
     binaryName: 'opencode',
@@ -591,35 +565,6 @@ export function resolveOmpCliPath() {
       '{home}/.local/bin/{bin}',
     ],
   });
-}
-
-export function resolveMiniMaxCliPath() {
-  // Official installer exposes `minimax`; npm global installs expose `mcode`.
-  // Try the official name first, then fall back to the npm bin name.
-  const envKeys = ['MINIMAX_BIN', 'MINIMAX_PATH', 'MINIMAX_CLI_PATH', 'MCODE_BIN'];
-  const minimax = resolveCliPath({
-    binaryName: 'minimax',
-    envKeys,
-    homeCandidates: [
-      '{home}/.minimax/bin/{bin}',
-      '{home}/.local/bin/{bin}',
-    ],
-  });
-  if (minimax !== 'minimax') {
-    return minimax;
-  }
-  const mcode = resolveCliPath({
-    binaryName: 'mcode',
-    envKeys,
-    homeCandidates: [
-      '{home}/.minimax-code/{bin}',
-      '{home}/.minimax/bin/{bin}',
-      '{home}/.local/bin/{bin}',
-    ],
-  });
-  // resolveCliPath returns the bare name when nothing resolved; prefer mcode's
-  // result (it may be a real path) and only fall back to `minimax` at the very end.
-  return mcode !== 'mcode' ? mcode : minimax;
 }
 
 export function resolveGeminiCliPath() {

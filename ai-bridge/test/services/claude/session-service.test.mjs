@@ -6,18 +6,21 @@ import path from 'node:path';
 
 import { getSessionMessages, getLatestUserMessage } from '../../../services/claude/session-service.js';
 
-test('getSessionMessages returns an empty history when the session file is missing', async () => {
+test('getSessionMessages reports a missing session file without messages', async () => {
   const originalHome = process.env.HOME;
   const tempHome = fs.mkdtempSync(path.join(os.tmpdir(), 'cc-gui-claude-session-'));
   const output = [];
-  const originalLog = console.log;
+  const originalWrite = process.stdout.write;
 
   process.env.HOME = tempHome;
-  console.log = (message) => output.push(message);
+  process.stdout.write = (...args) => {
+    output.push(String(args[0]));
+    return true;
+  };
   try {
     await getSessionMessages('missing-session', '/workspace/missing-history');
   } finally {
-    console.log = originalLog;
+    process.stdout.write = originalWrite;
     if (originalHome === undefined) {
       delete process.env.HOME;
     } else {
@@ -28,7 +31,9 @@ test('getSessionMessages returns an empty history when the session file is missi
 
   assert.equal(output.length, 1);
   assert.deepEqual(JSON.parse(output[0]), {
-    success: true,
+    success: false,
+    missing: true,
+    error: 'Session history file not found',
     messages: []
   });
 });

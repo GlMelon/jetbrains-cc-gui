@@ -78,23 +78,3 @@ export function registerActiveQueryResult(sessionId, queryResult) {
   activeQueryResults.set(sessionId, { queryResult, createdAt: Date.now() });
   return true;
 }
-
-/**
- * Get the active query result for a session
- * @param {string} sessionId - The session ID
- * @returns {object|undefined} The query result or undefined
- */
-export function getActiveQueryResult(sessionId) {
-  const entry = activeQueryResults.get(sessionId);
-  return entry?.queryResult;
-}
-
-/**
- * Set/update the active query result for a session
- * @param {string} sessionId - The session ID
- * @param {object} queryResult - The query result object
- */
-export function setActiveQueryResult(sessionId, queryResult) {
-  evictStaleEntries();
-  activeQueryResults.set(sessionId, { queryResult, createdAt: Date.now() });
-}

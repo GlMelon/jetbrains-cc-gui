@@ -108,23 +108,6 @@ export function hasClaudeProjectSessionFile(sessionId, cwd) {
 }
 
 /**
- * @param {string} sessionId
- * @param {string} [cwd]
- * @param {number} [timeoutMs=1500]
- * @param {number} [intervalMs=100]
- * @returns {Promise<boolean>}
- */
-export async function waitForClaudeProjectSessionFile(sessionId, cwd, timeoutMs = 1500, intervalMs = 100) {
-  if (hasClaudeProjectSessionFile(sessionId, cwd)) return true;
-  const start = Date.now();
-  while (Date.now() - start < timeoutMs) {
-    await sleep(intervalMs);
-    if (hasClaudeProjectSessionFile(sessionId, cwd)) return true;
-  }
-  return false;
-}
-
-/**
  * Truncate a string to a maximum length, appending a suffix if truncated.
  * @param {string} str - The string to truncate
  * @param {number} maxLen - Maximum allowed length (default 1000)

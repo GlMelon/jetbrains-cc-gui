@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { createPreToolUseHook } from '../../../services/claude/permission-mode.js';
-import { validateHookOutput, assertSdkAcceptsHookOutput } from '../../../services/claude/permission-mode-schema.js';
+import { validateHookOutput, assertSdkAcceptsHookOutput } from './permission-mode-schema.js';
 
 // Wrap the hook so every test invocation also runs hook-shape validation.
 // This is the regression guard for PR #1121 → #1126 → #1213: returning a value

@@ -24,15 +24,3 @@ export function tokenFromRequest(req) {
 export function requireToken(req, token) {
   return tokenFromRequest(req) === token;
 }
-
-/**
- * 把文本中出现的 token 替换为 `[redacted-token]`,避免日志/错误泄漏。
- *
- * @param {string} text 原始文本
- * @param {string} token 需脱敏的 token(空串则原样返回)
- * @returns {string} 脱敏后的文本
- */
-export function redactToken(text, token) {
-  if (!token) return text;
-  return String(text).split(token).join('[redacted-token]');
-}

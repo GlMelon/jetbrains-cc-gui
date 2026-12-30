@@ -74,9 +74,6 @@ function probeCliVersion(bin) {
 let activeCodexAbortController = null;
 let activeCodexTurnInProgress = false;
 let activeCodexAbortRequested = false;
-/** @type {Promise<void> | null} */
-let activeCodexTurnCompletionPromise = null;
-
 export async function abortCurrentCodexTurn() {
   activeCodexAbortRequested = true;
   const controller = activeCodexAbortController;
@@ -86,11 +83,6 @@ export async function abortCurrentCodexTurn() {
   activeCodexAbortController = null;
   controller.abort();
   return true;
-}
-
-/** @returns {Promise<void>} */
-export function waitForCodexTurnCompletion() {
-  return activeCodexTurnCompletionPromise || Promise.resolve();
 }
 
 /** @param {any} error @returns {boolean} */
@@ -236,8 +228,6 @@ export async function sendMessage(
   let streamStarted = false;
   let streamEnded = false;
   let turnAbortController = new AbortController();
-  let turnCompletionResolve = /** @type {null | (() => void)} */ (null);
-  activeCodexTurnCompletionPromise = new Promise(resolve => { turnCompletionResolve = resolve; });
   activeCodexTurnInProgress = true;
   activeCodexAbortRequested = false;
   activeCodexAbortController = turnAbortController;
@@ -489,13 +479,6 @@ export async function sendMessage(
     }
     activeCodexTurnInProgress = false;
     activeCodexAbortRequested = false;
-    if (activeCodexTurnCompletionPromise) {
-      activeCodexTurnCompletionPromise = null;
-    }
-    if (turnCompletionResolve) {
-      turnCompletionResolve();
-      turnCompletionResolve = null;
-    }
   }
 }
 

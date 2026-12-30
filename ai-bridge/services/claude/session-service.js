@@ -53,50 +53,6 @@ function parseJsonlContent(content) {
 }
 
 /**
- * Load session history messages (used to maintain context when resuming a session).
- * Returns an array of messages in the Anthropic Messages API format.
- *
- * @param {string} sessionId Session ID
- * @param {string | null} [cwd]  Current working directory
- * @returns {Array<{ role: string, content: unknown }>}
- */
-export function loadSessionHistory(sessionId, cwd) {
-  try {
-    const sessionFile = getExistingClaudeProjectSessionFilePath(sessionId, cwd);
-
-    if (!existsSync(sessionFile)) {
-      return [];
-    }
-
-    // Rewind keeps dead branches on disk; only the parentUuid chain from the
-    // newest leaf is the live conversation the API should see.
-    // Keep the model context compact: the UI reader intentionally restores the
-    // pre-compact transcript, but the API must rely on Claude's summary instead.
-    const messages = selectConversationChain(
-      parseJsonlContent(readFileSync(sessionFile, 'utf8')),
-      { includePreCompactHistory: false }
-    )
-      .filter(msg =>
-        (msg.type === 'user' || msg.type === 'assistant') &&
-        msg.message && msg.message.content)
-      .map(msg => ({
-        role: msg.type,
-        content: msg.message.content
-      }));
-
-    // Exclude the last user message (since we already persisted the current user message before calling this function)
-    if (messages.length > 0 && messages[messages.length - 1].role === 'user') {
-      messages.pop();
-    }
-
-    return messages;
-  } catch (e) {
-    console.error('[LOAD_HISTORY_ERROR]', e instanceof Error ? e.message : String(e));
-    return [];
-  }
-}
-
-/**
  * Build the getSessionMessages response payload by reading a JSONL session
  * file. Exported (not just inlined) so the parse + carrier-rewrite logic is
  * unit-testable without going through process.stdout: the test only needs a

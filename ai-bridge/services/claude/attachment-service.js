@@ -5,7 +5,7 @@
  */
 
 import fs from 'fs';
-import { mkdir, writeFile, readdir, stat as statAsync, unlink } from 'fs/promises';
+import { mkdir, writeFile } from 'fs/promises';
 import path from 'path';
 import os from 'os';
 import crypto from 'crypto';
@@ -13,8 +13,6 @@ import { modelSupportsVision } from '../../utils/model-utils.js';
 
 // Image temp directory shared across the bridge process lifetime.
 const TEMP_IMAGE_SUBDIR = 'cc-gui-images';
-// Files older than 24h are removed at bridge startup to bound disk growth.
-const TEMP_IMAGE_TTL_MS = 24 * 60 * 60 * 1000;
 
 /**
  * 附件记录(Java 侧经 stdin/env 文件传入)。
@@ -184,35 +182,6 @@ async function saveImageToTemp(base64Data, mediaType, fileName) {
   } catch (e) {
     console.error('[ATTACHMENTS] Failed to save image to temp:', e instanceof Error ? e.message : e);
     return null;
-  }
-}
-
-/**
- * Best-effort cleanup of old temp image files (>24h old). Called at bridge
- * startup so failed/abandoned writes from previous sessions don't accumulate.
- * Errors are swallowed — cleanup is non-critical.
- *
- * @returns {Promise<void>}
- */
-export async function cleanupStaleTempImages() {
-  try {
-    const tempDir = path.join(os.tmpdir(), TEMP_IMAGE_SUBDIR);
-    const entries = await readdir(tempDir).catch(() => null);
-    if (!entries) return;
-    const now = Date.now();
-    await Promise.all(entries.map(async (name) => {
-      const filePath = path.join(tempDir, name);
-      try {
-        const info = await statAsync(filePath);
-        if (info.isFile() && now - info.mtimeMs > TEMP_IMAGE_TTL_MS) {
-          await unlink(filePath);
-        }
-      } catch {
-        // Ignore individual cleanup failures (file may be in use or already gone).
-      }
-    }));
-  } catch {
-    // Cleanup is best-effort.
   }
 }
 
