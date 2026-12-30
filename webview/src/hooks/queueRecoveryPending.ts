@@ -5,15 +5,6 @@ import type { QueueBackup } from './queueRecoveryBridge';
 const prefix = 'ccgui.queue.pending.';
 const maxAge = 7 * 24 * 60 * 60 * 1000;
 
-export function setQueuePending(id: string, pending: boolean) {
-  try {
-    if (pending) localStorage.setItem(prefix + id, String(Date.now()));
-    else localStorage.removeItem(prefix + id);
-  } catch {
-    // The IDE dispatch marker remains authoritative when browser storage is disabled.
-  }
-}
-
 export function pruneQueuePending() {
   try {
     const cutoff = Date.now() - maxAge;

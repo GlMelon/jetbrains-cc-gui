@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 // 注意:bridgeHub 为模块单例。测试用 reset()/clear() 在用例间复位状态。
 // 总线语义:透明字符串管道 —— 订阅者收到原始 payloadJson 字符串(逐字节等价于旧 window.xxx(json))。
 import { bridgeHub, installBridge } from '../../../src/bridge';
-import { bridgeState } from '../../../src/bridge/store';
 import {
   registerLegacyAlias,
   unregisterLegacyAlias,
@@ -226,24 +225,5 @@ describe('compat — legacy alias forwarding', () => {
     (window as unknown as { addToast: (j: string) => void }).addToast('"hi"');
     expect(spy).toHaveBeenCalledWith('"hi"');
     unregisterLegacyAlias('addToast');
-  });
-});
-
-describe('BridgeStateStore — synchronous mutable flags', () => {
-  beforeEach(() => {
-    bridgeState.clear();
-  });
-
-  it('get/set/remove are synchronous', () => {
-    expect(bridgeState.get('k')).toBeUndefined();
-    bridgeState.set('k', 1);
-    expect(bridgeState.get('k')).toBe(1);
-    expect(bridgeState.has('k')).toBe(true);
-    bridgeState.remove('k');
-    expect(bridgeState.has('k')).toBe(false);
-  });
-
-  it('set returns the stored value', () => {
-    expect(bridgeState.set('flag', true)).toBe(true);
   });
 });

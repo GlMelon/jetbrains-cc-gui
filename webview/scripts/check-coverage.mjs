@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * check-coverage.mjs — webview Vitest 覆盖率防倒退 gate(docs §11.5 / §T1 第二阶段)。
- * 对称 ai-bridge/scripts/check-coverage.mjs 与 webview/scripts/check-locale-coverage.mjs。
+ * 对称 ai-bridge/scripts/check-coverage.mjs。
  *
  * 方向:coverage baseline = 最小覆盖率(越大越好),
  * actual<branches|lines> < baseline = FAIL(与 locale gate 相反)。

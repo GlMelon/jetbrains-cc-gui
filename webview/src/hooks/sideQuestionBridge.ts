@@ -58,13 +58,3 @@ export function askSideQuestion(question: string): string {
   sendAction(UPSTREAM.ASK_SIDE_QUESTION, JSON.stringify({ requestId, question }));
   return requestId;
 }
-
-/** Cancel a pending side question; the backend kills the CLI process tree. */
-export function cancelSideQuestion(requestId: string): void {
-  const timer = timers.get(requestId);
-  if (timer) {
-    clearTimeout(timer);
-    timers.delete(requestId);
-  }
-  sendAction(UPSTREAM.CANCEL_SIDE_QUESTION, JSON.stringify({ requestId }));
-}

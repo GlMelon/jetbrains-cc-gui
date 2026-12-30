@@ -290,15 +290,6 @@ export const UploadPlusIcon = createIcon(
   </>
 );
 
-// Panel collapse icon - for collapsing status panel
-export const PanelCollapseIcon = createIcon(
-  <>
-    <rect x="3" y="3" width="18" height="18" rx="2" />
-    <line x1="3" y1="15" x2="21" y2="15" />
-    <polyline points="15 19 12 16 9 19" />
-  </>
-);
-
 // ==================== Settings & Config ====================
 
 export const SettingsIcon = createIcon(
@@ -1201,17 +1192,6 @@ export const KeyIcon = createIcon(
   </>
 );
 
-export const NumberIcon = createIcon(
-  <>
-    <path d="M4 17l2-4m2 4l2-8m2 8l2-6m2 6l2-4" />
-    <circle cx="4" cy="17" r="1" fill="currentColor" stroke="none" />
-    <circle cx="8" cy="13" r="1" fill="currentColor" stroke="none" />
-    <circle cx="12" cy="17" r="1" fill="currentColor" stroke="none" />
-    <circle cx="16" cy="11" r="1" fill="currentColor" stroke="none" />
-    <circle cx="20" cy="17" r="1" fill="currentColor" stroke="none" />
-  </>
-);
-
 export const RocketIcon = createIcon(
   <>
     <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 00-2.91-.09z" />
@@ -1227,27 +1207,6 @@ export const ServerProcessIcon = createIcon(
     <rect x="2" y="14" width="20" height="8" rx="2" ry="2" />
     <line x1="6" y1="6" x2="6.01" y2="6" />
     <line x1="6" y1="18" x2="6.01" y2="18" />
-  </>
-);
-
-export const CreditCardIcon = createIcon(
-  <>
-    <rect x="1" y="4" width="22" height="16" rx="2" ry="2" />
-    <line x1="1" y1="10" x2="23" y2="10" />
-  </>
-);
-
-export const FolderLibraryIcon = createIcon(
-  <>
-    <path d="M4 20h16a2 2 0 002-2V8a2 2 0 00-2-2h-7.93a2 2 0 01-1.66-.9l-.82-1.2A2 2 0 007.93 3H4a2 2 0 00-2 2v13c0 1.1.9 2 2 2z" />
-    <path d="M8 12h8M8 16h5" />
-  </>
-);
-
-export const GraphLineIcon = createIcon(
-  <>
-    <path d="M3 3v18h18" />
-    <path d="M7 16l4-4 4 2 5-6" />
   </>
 );
 
@@ -1301,10 +1260,6 @@ export const KeyboardIcon = createIcon(
     <line x1="18" y1="12" x2="18.01" y2="12" />
     <line x1="8" y1="16" x2="16" y2="16" />
   </>
-);
-
-export const GitHubIcon = createIcon(
-  <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22" />
 );
 
 export const WrenchIcon = createIcon(

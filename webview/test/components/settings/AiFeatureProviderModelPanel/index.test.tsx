@@ -121,7 +121,7 @@ describe('AiFeatureProviderModelPanel', () => {
   });
 
   it('recomputes model options when model registry updates', async () => {
-    const { subscribeModelRegistry, getModelsForProvider } = await import('../../../../../src/utils/modelRegistry');
+    const { subscribeModelRegistry, getModelsForProvider } = await import('../../../../src/utils/modelRegistry');
     const mockedSubscribe = vi.mocked(subscribeModelRegistry);
     const mockedGetModels = vi.mocked(getModelsForProvider);
     let registryListener: (() => void) | undefined;

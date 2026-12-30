@@ -4,13 +4,6 @@ import { normalizeTodoStatus } from './todoShared';
 import type { RawTodoItem } from './todoShared';
 
 type ToolInputRecord = ToolInput & Record<string, unknown>;
-const PAIRED_EDIT_TOOL_NAMES = new Set(['edit_file', 'replace_file_content', 'multi_replace_file_content']);
-
-/** Missing normalized arguments are pending enrichment, not an explicit empty edit. */
-export function hasIncompleteEditPair(name: string | undefined, input: ToolInput | undefined): boolean {
-  return PAIRED_EDIT_TOOL_NAMES.has(normalizeToolName(name ?? ''))
-    && (typeof input?.old_string !== 'string' || typeof input?.new_string !== 'string');
-}
 
 function normalizePlanEntries(input: ToolInputRecord): ToolInput {
   const plan = Array.isArray(input.plan) ? input.plan : [];
