@@ -11,7 +11,7 @@
     <actions>
         <action id="ClaudeCodeGUI.SendTerminalSelectionToInputAction"
                 class="com.github.claudecodegui.terminal.SendTerminalSelectionToInputAction"
-                icon="/icons/cc-gui-icon.svg">
+                icon="/icons/terminal-to-input.svg">
             <!-- Only the EditorPopupMenu is registered statically because it exists
                  across all supported IDE builds. Terminal.OutputContextMenu and
                  Terminal.PromptContextMenu were introduced in later IDE versions and
