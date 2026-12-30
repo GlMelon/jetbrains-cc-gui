@@ -696,6 +696,9 @@ nodeService.setSessionId(sessionId);
         typedHandlers.add(new RevokeCodexLocalConfigAuthorizationActionHandler(providerHandlers));
         typedHandlers.add(new GetActiveCodexProviderActionHandler(providerHandlers));
         typedHandlers.add(new SortCodexProvidersActionHandler(providerHandlers));
+        typedHandlers.add(new PreviewCodexCcSwitchImportActionHandler(providerHandlers));
+        typedHandlers.add(new OpenFileChooserForCodexCcSwitchActionHandler(providerHandlers));
+        typedHandlers.add(new SaveImportedCodexProvidersActionHandler(providerHandlers));
         // OpenCode provider handlers (对称 codex, Principle 6)
         typedHandlers.add(new GetOpenCodeProvidersActionHandler(providerHandlers));
         typedHandlers.add(new GetCurrentOpenCodeConfigActionHandler(providerHandlers));
