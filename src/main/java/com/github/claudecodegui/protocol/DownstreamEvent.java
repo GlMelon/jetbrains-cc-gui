@@ -78,7 +78,6 @@ public enum DownstreamEvent implements ProtocolValue {
     STREAM_BLOCK_RESET("stream.block_reset"),
 
     // ── Font ──
-    FONT_APPLY_EDITOR("font.apply_editor"),
     FONT_APPLY_UI("font.apply_ui"),
     FONT_APPLY_CODE("font.apply_code"),
     FONT_EDITOR_CONFIG_RECEIVED("font.editor_config_received"),
@@ -161,7 +160,6 @@ public enum DownstreamEvent implements ProtocolValue {
     // ── MCP Market (Smithery Registry) ──
     MCP_MARKET_LIST("mcp.market_list"),
     MCP_MARKET_DETAIL("mcp.market_detail"),
-    MCP_MARKET_ERROR("mcp.market_error"),
 
     // ── CLI Environment ──
     CLI_ENVIRONMENT_STATUS("cli_environment.status"),

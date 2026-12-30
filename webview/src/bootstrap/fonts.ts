@@ -215,17 +215,11 @@ export function applyCodeFontConfig(config: CodeFontConfig | string) {
  * Register global font config handlers and apply any pending configs that
  * were delivered by the Java side before JS finished loading.
  *
- * [归一化重构] applyIdeaFontConfig/applyUiFontConfig 经 compat 别名转发到 bridgeHub,
+ * [归一化重构] applyUiFontConfig/applyCodeFontConfig 经 compat 别名转发到 bridgeHub,
  * 订阅者直接调用 DOM 操作函数(不进 React state)。pending drain 保留(Java 可在 JS 加载前推送)。
  */
 export function initFonts() {
-  // [归一化] applyIdeaFontConfig → font.apply_editor / applyUiFontConfig → font.apply_ui
-  registerLegacyAlias('applyIdeaFontConfig', DOWNSTREAM.FONT_APPLY_EDITOR);
-  subscribeEvent(DOWNSTREAM.FONT_APPLY_EDITOR, (raw) => {
-    // 后端发送 JSON 对象(非字符串),hub 传递原始 payloadJson 字符串,需解析。
-    const config = typeof raw === 'string' ? JSON.parse(raw) : raw;
-    applyEditorTypographyConfig(config);
-  });
+  // [归一化] applyUiFontConfig → font.apply_ui
   registerLegacyAlias('applyUiFontConfig', DOWNSTREAM.FONT_APPLY_UI);
   subscribeEvent(DOWNSTREAM.FONT_APPLY_UI, (raw) => applyUiFontConfig(raw as string));
 
